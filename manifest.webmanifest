@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Hushfren — Anonymous Timeline & Safe DM",
+  "short_name": "Hushfren",
+  "description": "Real-time anonymous social timeline (Global & Indonesia) with Texting & Highlight cards, live reply threads, and safe 1-on-1 DM.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F4EF",
+  "theme_color": "#0F766E",
+  "categories": ["social", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

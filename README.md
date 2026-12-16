@@ -28,8 +28,13 @@
   - Incoming messages arrive as **DM Requests** with explicit **Accept** (`ACTIVE`) or **Decline & Block** (`BLOCKED`) controls, plus an unread badge in the bottom navigation bar.
 - **Ephemeral Anonymous Identity**
   - Automatic session alias (`Anon #XX`) with deterministic color avatars backed by Supabase Anonymous Sign-Ins.
-- **Client + Server Moderation**
+- **Client + Server Moderation & UGC Safety**
   - Enforces character limits (280 chars for posts/replies, 500 chars for DMs), anti-spam checks (repeated characters & excessive hashtags), keyword filtering, and server-side rate limiting.
+  - First-time **Community Guidelines** acceptance gate before posting, replying, or sending DMs.
+  - **Report & Block** flow with structured violation reasons for both posts and replies, instant local hiding, full user blocking across feed/replies/DMs, and unblock management inside the **Privacy & Rules** panel.
+  - Public bilingual **Privacy Policy & Community Guidelines** page (`/privacy.html`).
+- **Installable Progressive Web App (PWA)**
+  - Includes web app manifest (`manifest.webmanifest`), maskable Android icons, offline-resilient app-shell Service Worker (`sw.js`), and in-app **Install App** prompt — ready for Android Home Screen or Google Play TWA packaging.
 
 ---
 
@@ -38,6 +43,7 @@
 | Layer | Technology |
 | :--- | :--- |
 | **Frontend** | Standalone single-file `index.html` (Vanilla JS, semantic HTML, responsive CSS) |
+| **PWA & Offline Shell** | `manifest.webmanifest`, `sw.js`, standard & maskable PNG icons |
 | **Typography & Theme** | `Plus Jakarta Sans` + `Newsreader`, warm editorial paper (`#F6F4EF`) & deep pine-teal (`#0F766E`) |
 | **Backend & Realtime** | [Supabase](https://supabase.com/) (PostgreSQL, Row-Level Security, Realtime WebSockets, RPC & triggers) |
 | **Authentication** | Supabase Anonymous Sign-Ins |
@@ -49,10 +55,16 @@
 
 ```text
 hushfren/
-├── index.html            # Complete standalone application (markup, styles, i18n, Supabase client & UI)
-├── og-image.png          # Open Graph / X social link preview card (1200x630)
-├── apple-touch-icon.png  # Home screen app icon (1024x1024)
-└── README.md             # Project overview & documentation
+├── index.html              # Complete standalone application (markup, styles, i18n, Supabase client & UI)
+├── privacy.html            # Public bilingual Privacy Policy & UGC Community Guidelines
+├── manifest.webmanifest    # PWA manifest (standalone mode, icons, theme colors)
+├── sw.js                   # Service Worker (app-shell caching, Supabase realtime passthrough)
+├── icon-192.png            # PWA icon (192x192)
+├── icon-512.png            # PWA icon (512x512)
+├── icon-512-maskable.png   # Android adaptive maskable icon (512x512)
+├── og-image.png            # Open Graph / X social link preview card (1200x630)
+├── apple-touch-icon.png    # Home screen app icon (1024x1024)
+└── README.md               # Project overview & documentation
 ```
 
 ---

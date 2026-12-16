@@ -44,6 +44,11 @@
     />
     <meta name="twitter:image" content="https://hushfren.pages.dev/og-image.png" />
 
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Hushfren" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link
       rel="icon"
@@ -1685,6 +1690,205 @@ input:focus-visible {
 }
 
 /* ==========================================================================
+   UGC SAFETY FOOTER, REPORT & PRIVACY MODALS, PWA INSTALL
+   ========================================================================== */
+
+.app-safety-footer {
+  width: 100%;
+  max-width: var(--container-feed);
+  margin: 4px auto 12px;
+  padding: 0 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.safety-footer-btn,
+.safety-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--border-subtle);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.safety-footer-btn:hover,
+.safety-footer-link:hover {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border-color: var(--border-medium);
+}
+
+.safety-footer-btn.install-btn {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border-color: rgba(15, 118, 110, 0.24);
+}
+
+.safety-footer-btn.install-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.reply-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.reply-meta-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.reply-report-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--ink-tertiary);
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.reply-report-btn:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.modal-desc {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.report-reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.report-reason-btn {
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-soft);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.report-reason-btn:hover {
+  background: var(--bg-hover);
+}
+
+.report-reason-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.ugc-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  cursor: pointer;
+  margin-bottom: 12px;
+  user-select: none;
+}
+
+.ugc-check-row input {
+  margin-top: 2px;
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.safety-rules-list {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  line-height: 1.48;
+}
+
+.safety-section-title {
+  margin: 14px 0 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.blocked-users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 160px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+
+.blocked-user-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.blocked-empty {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  color: var(--ink-tertiary);
+}
+
+.safety-link-inline {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ==========================================================================
    RESPONSIVE BREAKPOINTS (TABLET & DESKTOP)
    ========================================================================== */
 
@@ -1966,6 +2170,12 @@ const icons = {
   shield: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
   </svg>`,
+
+  download: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+    <polyline points="7 10 12 15 17 10"/>
+    <line x1="12" y1="15" x2="12" y2="3"/>
+  </svg>`,
 };
 
 
@@ -2105,12 +2315,60 @@ const DICTIONARY = {
 
     toastPublished: 'Postingan anonim berhasil dipublikasikan!',
     toastAlreadyLiked: 'Kamu sudah menyukai postingan ini.',
-    toastReported: 'Postingan dilaporkan & disembunyikan dari feed kamu.',
+    toastReported: 'Konten dilaporkan & langsung disembunyikan dari tampilanmu.',
+    toastReportedAndBlocked: (alias) =>
+      `Konten dilaporkan & ${alias} diblokir dari feed, balasan, serta DM kamu.`,
+    toastUserUnblocked: (alias) => `${alias} berhasil dibuka blokirnya.`,
+    toastConsentAccepted: 'Aturan komunitas disetujui. Selamat bercerita!',
+    toastInstalled: 'Hushfren berhasil dipasang ke perangkat kamu!',
     toastDmSent: 'Permintaan DM terkirim!',
     toastDmAccepted: 'Permintaan DM diterima. Kamu bisa mulai membalas!',
     toastDmBlocked: 'Permintaan DM ditolak & diblokir.',
     toastNewRequest: (alias) => `Permintaan DM baru dari ${alias}`,
     toastSwitchedRegion: 'Beralih ke Timeline Indonesia 🇮🇩',
+
+    installAppBtn: 'Install Aplikasi',
+    privacyRulesBtn: 'Privasi & Aturan',
+    privacyFullLink: 'Kebijakan Privasi',
+    reportReplyTitle: 'Laporkan atau blokir pembalas ini',
+
+    reportModalTitle: (kind) =>
+      kind === 'reply' ? 'Laporkan Balasan' : 'Laporkan Postingan',
+    reportModalDesc:
+      'Pilih alasan pelaporan. Konten ini akan langsung disembunyikan dari tampilanmu.',
+    reportReasons: [
+      { id: 'spam', label: 'Spam, promosi, atau buzzer' },
+      { id: 'harassment', label: 'Pelecehan, bullying, atau ujaran kebencian' },
+      { id: 'explicit', label: 'Konten pornografi / dewasa eksplisit' },
+      { id: 'illegal', label: 'Kekerasan, konten berbahaya, atau ilegal' },
+      { id: 'doxxing', label: 'Penyebaran data pribadi (doxxing)' },
+    ],
+    reportAlsoBlock: (alias) =>
+      `Sekalian blokir ${alias} (sembunyikan semua post, balasan, dan DM darinya)`,
+    reportSubmitBtn: 'Kirim Laporan',
+
+    consentTitle: 'Aturan Komunitas Hushfren',
+    consentDesc:
+      'Sebelum mengirim postingan, balasan, atau DM pertama kali, mohon setujui aturan keselamatan bersama:',
+    consentRules: [
+      'Dilarang melecehkan, mengancam, merundung (bullying), atau menyebarkan ujaran kebencian.',
+      'Dilarang keras konten pornografi, kekerasan grafis, konten berbahaya, atau melanggar hukum.',
+      'Dilarang menyebarkan data pribadi orang lain (doxxing) maupun info sensitif pribadi.',
+      'Dilarang spam, tautan penipuan, atau manipulasi buzzer terkoordinasi.',
+    ],
+    consentPrivacyNote: 'Baca selengkapnya di',
+    consentAgreeBtn: 'Saya Setuju & Lanjut',
+
+    safetyTitle: 'Privasi, Aturan & Keamanan',
+    safetyPrivacyDesc:
+      'Hushfren tidak meminta nama asli, email, nomor HP, atau password. Sesi kamu bersifat anonim (Anon #XX), seluruh koneksi terenkripsi HTTPS, dan DM 1-on-1 dibatasi oleh Row-Level Security (RLS).',
+    safetyRulesHeading: 'Aturan Komunitas (UGC)',
+    safetyBlockedHeading: (n) => `Pengguna Diblokir (${n})`,
+    safetyBlockedEmpty: 'Belum ada pengguna yang kamu blokir.',
+    safetyUnblockBtn: 'Buka Blokir',
+    safetyContactNote:
+      'Butuh peninjauan moderasi mendesak? Buka halaman Kebijakan Privasi & Kontak Moderasi.',
+    safetyCloseBtn: 'Tutup',
   },
 
   global: {
@@ -2207,12 +2465,60 @@ const DICTIONARY = {
 
     toastPublished: 'Anonymous post published!',
     toastAlreadyLiked: 'You already liked this post.',
-    toastReported: 'Post reported & hidden from your feed.',
+    toastReported: 'Content reported & immediately hidden from your view.',
+    toastReportedAndBlocked: (alias) =>
+      `Content reported & ${alias} blocked from your feed, replies, and DMs.`,
+    toastUserUnblocked: (alias) => `${alias} has been unblocked.`,
+    toastConsentAccepted: 'Community rules accepted. Welcome to Hushfren!',
+    toastInstalled: 'Hushfren installed to your device!',
     toastDmSent: 'DM request sent!',
     toastDmAccepted: 'DM request accepted. You can reply now!',
     toastDmBlocked: 'DM request declined & blocked.',
     toastNewRequest: (alias) => `New DM request from ${alias}`,
     toastSwitchedRegion: 'Switched to Global Timeline (EN) 🌐',
+
+    installAppBtn: 'Install App',
+    privacyRulesBtn: 'Privacy & Rules',
+    privacyFullLink: 'Privacy Policy',
+    reportReplyTitle: 'Report or block this reply author',
+
+    reportModalTitle: (kind) =>
+      kind === 'reply' ? 'Report Reply' : 'Report Post',
+    reportModalDesc:
+      'Choose a reason below. This content will be immediately hidden from your view.',
+    reportReasons: [
+      { id: 'spam', label: 'Spam, promotion, or coordinated manipulation' },
+      { id: 'harassment', label: 'Harassment, bullying, or hate speech' },
+      { id: 'explicit', label: 'Sexually explicit / adult content' },
+      { id: 'illegal', label: 'Violence, self-harm, or illegal content' },
+      { id: 'doxxing', label: 'Sharing private personal info (doxxing)' },
+    ],
+    reportAlsoBlock: (alias) =>
+      `Also block ${alias} (hide all posts, replies, and DMs from this user)`,
+    reportSubmitBtn: 'Submit Report',
+
+    consentTitle: 'Hushfren Community Guidelines',
+    consentDesc:
+      'Before posting, replying, or sending a DM for the first time, please agree to keep Hushfren safe:',
+    consentRules: [
+      'No harassment, bullying, threats, or hate speech.',
+      'Zero tolerance for explicit/NSFW content, graphic violence, self-harm, or illegal content.',
+      'Do not share private personal info (doxxing) or sensitive personal data.',
+      'No spam, scam links, or coordinated manipulation.',
+    ],
+    consentPrivacyNote: 'Read full details in our',
+    consentAgreeBtn: 'I Agree & Continue',
+
+    safetyTitle: 'Privacy, Rules & Safety',
+    safetyPrivacyDesc:
+      'Hushfren never asks for your real name, email, phone number, or password. Sessions are anonymous (Anon #XX), encrypted in transit via HTTPS, and 1-on-1 DMs are isolated by Row-Level Security (RLS).',
+    safetyRulesHeading: 'Community Guidelines (UGC)',
+    safetyBlockedHeading: (n) => `Blocked Users (${n})`,
+    safetyBlockedEmpty: 'You have not blocked any users.',
+    safetyUnblockBtn: 'Unblock',
+    safetyContactNote:
+      'Need urgent moderation review? Visit our Privacy Policy & Moderation Contact page.',
+    safetyCloseBtn: 'Close',
   },
 };
 
@@ -2367,8 +2673,11 @@ function formatSafeText(str) {
   return escapeHtml(str).replace(/\n/g, '<br />');
 }
 
-// Penyimpanan lokal untuk post yang dilaporkan/disembunyikan oleh pengguna ini
+// Penyimpanan lokal untuk post/balasan yang dilaporkan, blokir pengguna, dan persetujuan UGC
 const HIDDEN_POSTS_KEY = 'hushfren_hidden_posts_v1';
+const HIDDEN_REPLIES_KEY = 'hushfren_hidden_replies_v1';
+const BLOCKED_USERS_KEY = 'hushfren_blocked_users_v1';
+const UGC_CONSENT_KEY = 'hushfren_ugc_accepted_v1';
 const LIKED_POSTS_KEY = 'hushfren_liked_posts_v1';
 
 function getHiddenPostIds() {
@@ -2389,6 +2698,78 @@ function addHiddenPostId(postId) {
     // Abaikan jika storage penuh
   }
   return set;
+}
+
+function getHiddenReplyIds() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(HIDDEN_REPLIES_KEY) || '[]');
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function addHiddenReplyId(replyId) {
+  const set = getHiddenReplyIds();
+  set.add(replyId);
+  try {
+    localStorage.setItem(HIDDEN_REPLIES_KEY, JSON.stringify([...set]));
+  } catch {
+    // Abaikan jika storage penuh
+  }
+  return set;
+}
+
+function getBlockedUsersMap() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(BLOCKED_USERS_KEY) || '{}');
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return new Map(Object.entries(parsed));
+    }
+  } catch {
+    // Abaikan
+  }
+  return new Map();
+}
+
+function saveBlockedUsersMap(map) {
+  try {
+    localStorage.setItem(BLOCKED_USERS_KEY, JSON.stringify(Object.fromEntries(map)));
+  } catch {
+    // Abaikan
+  }
+}
+
+function addBlockedUser(uid, alias) {
+  const map = getBlockedUsersMap();
+  if (uid) {
+    map.set(uid, alias || 'Anon');
+    saveBlockedUsersMap(map);
+  }
+  return map;
+}
+
+function removeBlockedUser(uid) {
+  const map = getBlockedUsersMap();
+  map.delete(uid);
+  saveBlockedUsersMap(map);
+  return map;
+}
+
+function hasAcceptedUgcRules() {
+  try {
+    return localStorage.getItem(UGC_CONSENT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markAcceptedUgcRules() {
+  try {
+    localStorage.setItem(UGC_CONSENT_KEY, '1');
+  } catch {
+    // Abaikan
+  }
 }
 
 function getLikedPostIds() {
@@ -3440,6 +3821,9 @@ const state = {
 
   posts: [],
   hiddenPostIds: getHiddenPostIds(),
+  hiddenReplyIds: getHiddenReplyIds(),
+  blockedUsers: getBlockedUsersMap(),
+  ugcAccepted: hasAcceptedUgcRules(),
   likedPostIds: getLikedPostIds(),
 
   expandedPostIds: new Set(),
@@ -3464,6 +3848,29 @@ const state = {
     error: '',
     submitting: false,
   },
+
+  reportModal: {
+    open: false,
+    kind: 'post', // 'post' | 'reply'
+    targetId: null,
+    postId: null,
+    authorUid: null,
+    authorAlias: '',
+    quote: '',
+    reason: 'spam',
+    alsoBlock: false,
+  },
+
+  consentModal: {
+    open: false,
+    pendingAction: null,
+  },
+
+  safetyModal: {
+    open: false,
+  },
+
+  deferredInstallPrompt: null,
 
   toasts: [],
 };
@@ -3504,6 +3911,7 @@ function getVisiblePosts() {
   const filtered = state.posts.filter((post) => {
     if (post.is_hidden) return false;
     if (state.hiddenPostIds.has(post.id)) return false;
+    if (post.author_uid && state.blockedUsers.has(post.author_uid)) return false;
     const postRegion = post.region || 'id';
     if (postRegion !== state.region) return false;
     if (state.topicFilter !== 'Semua' && post.topic_tag !== state.topicFilter) {
@@ -3528,13 +3936,19 @@ function getVisiblePosts() {
 
 function getVisibleConversations() {
   return state.conversations
-    .filter((c) => c.status !== 'BLOCKED')
+    .filter((c) => {
+      if (c.status === 'BLOCKED') return false;
+      const peerUid =
+        c.initiator_uid === state.session.uid ? c.recipient_uid : c.initiator_uid;
+      if (peerUid && state.blockedUsers.has(peerUid)) return false;
+      return true;
+    })
     .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
 }
 
 function getIncomingRequestCount() {
   const uid = state.session.uid;
-  return state.conversations.filter(
+  return getVisibleConversations().filter(
     (c) => c.status === 'REQUEST' && c.recipient_uid === uid
   ).length;
 }
@@ -3623,6 +4037,8 @@ function renderShell() {
 
       <main class="main-content" id="main-content"></main>
 
+      <footer class="app-safety-footer" id="app-safety-footer" aria-label="Privacy, safety, and app install"></footer>
+
       <nav class="bottom-nav" aria-label="Main navigation">
         <div class="bottom-nav-inner" id="bottom-nav-inner"></div>
       </nav>
@@ -3634,6 +4050,31 @@ function renderShell() {
 
   bindGlobalEvents();
   renderAll();
+}
+
+function renderSafetyFooter() {
+  const el = document.getElementById('app-safety-footer');
+  if (!el) return;
+
+  const t = getCopy(state.region);
+  const blockedCount = state.blockedUsers.size;
+  const installBtnHtml = state.deferredInstallPrompt
+    ? `<button type="button" class="safety-footer-btn install-btn" data-action="install-pwa">
+         ${icons.download}
+         <span>${escapeHtml(t.installAppBtn)}</span>
+       </button>`
+    : '';
+
+  el.innerHTML = `
+    ${installBtnHtml}
+    <button type="button" class="safety-footer-btn" data-action="open-safety-modal">
+      ${icons.shield}
+      <span>${escapeHtml(t.privacyRulesBtn)}${blockedCount > 0 ? ` (${blockedCount})` : ''}</span>
+    </button>
+    <a class="safety-footer-link" href="/privacy.html" target="_blank" rel="noopener">
+      <span>${escapeHtml(t.privacyFullLink)}</span>
+    </a>
+  `;
 }
 
 function renderHeaderMeta() {
@@ -4065,7 +4506,11 @@ function renderPostCard(post) {
 
 function renderReplyThread(postId) {
   const t = getCopy(state.region);
-  const replies = state.repliesByPost[postId] || [];
+  const replies = (state.repliesByPost[postId] || []).filter(
+    (r) =>
+      !state.hiddenReplyIds.has(r.id) &&
+      !(r.author_uid && state.blockedUsers.has(r.author_uid))
+  );
   const loading = state.loadingRepliesFor.has(postId);
   const draft = state.replyDrafts[postId] || '';
   const err = state.replyErrors[postId] || '';
@@ -4079,22 +4524,38 @@ function renderReplyThread(postId) {
       ? `<p class="reply-empty">${escapeHtml(t.emptyReplies)}</p>`
       : `<div class="reply-list">
           ${replies
-            .map(
-              (r) => `
+            .map((r) => {
+              const isOwnReply = r.author_uid === state.session.uid;
+              return `
             <div class="reply-item">
               ${renderAvatar(r.anon_label, r.author_uid || r.anon_label, 'sm')}
               <div class="reply-content-wrap">
                 <div class="reply-meta">
-                  <span class="reply-alias">${escapeHtml(r.anon_label)}</span>
-                  <span class="reply-time">· ${escapeHtml(
-                    formatRelativeTime(r.created_at, state.region)
-                  )}</span>
+                  <span class="reply-meta-left">
+                    <span class="reply-alias">${escapeHtml(r.anon_label)}</span>
+                    <span class="reply-time">· ${escapeHtml(
+                      formatRelativeTime(r.created_at, state.region)
+                    )}</span>
+                  </span>
+                  ${
+                    isOwnReply
+                      ? ''
+                      : `<button
+                          type="button"
+                          class="reply-report-btn"
+                          data-action="report-reply"
+                          data-post-id="${escapeHtml(postId)}"
+                          data-reply-id="${escapeHtml(r.id)}"
+                          title="${escapeHtml(t.reportReplyTitle)}"
+                          aria-label="${escapeHtml(t.reportReplyTitle)}"
+                        >${icons.flag}</button>`
+                  }
                 </div>
                 <p class="reply-text">${formatSafeText(r.content)}</p>
               </div>
             </div>
-          `
-            )
+          `;
+            })
             .join('')}
         </div>`;
 
@@ -4403,16 +4864,213 @@ function scrollChatToBottom() {
   }
 }
 
+function closeAllModals() {
+  state.dmModal.open = false;
+  state.reportModal.open = false;
+  state.consentModal.open = false;
+  state.consentModal.pendingAction = null;
+  state.safetyModal.open = false;
+  renderDmModal();
+}
+
 function renderDmModal() {
   const root = document.getElementById('modal-root');
   if (!root) return;
 
+  const t = getCopy(state.region);
+
+  // 1. Report & Block Modal (UGC Compliance)
+  if (state.reportModal.open) {
+    const rm = state.reportModal;
+    const canBlockAuthor =
+      Boolean(rm.authorUid) && rm.authorUid !== state.session.uid;
+
+    root.innerHTML = `
+      <div class="modal-backdrop" data-action="close-modal-backdrop">
+        <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+          <div class="modal-header">
+            <h2 class="modal-title" id="report-modal-title">${escapeHtml(
+              t.reportModalTitle(rm.kind)
+            )}</h2>
+            <button type="button" class="icon-btn-subtle" data-action="close-modal" aria-label="Close modal">
+              ${icons.close}
+            </button>
+          </div>
+
+          <p class="modal-desc">${escapeHtml(t.reportModalDesc)}</p>
+
+          ${
+            rm.quote
+              ? `<div class="modal-quote">"${escapeHtml(
+                  rm.quote.length > 120 ? `${rm.quote.slice(0, 120)}…` : rm.quote
+                )}"</div>`
+              : ''
+          }
+
+          <div class="report-reasons" role="radiogroup" aria-label="Report reason">
+            ${t.reportReasons
+              .map(
+                (item) => `
+              <button
+                type="button"
+                class="report-reason-btn ${rm.reason === item.id ? 'active' : ''}"
+                data-action="select-report-reason"
+                data-reason="${escapeHtml(item.id)}"
+                role="radio"
+                aria-checked="${rm.reason === item.id}"
+              >
+                <span>${escapeHtml(item.label)}</span>
+                ${rm.reason === item.id ? icons.check : ''}
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+
+          ${
+            canBlockAuthor
+              ? `<label class="ugc-check-row">
+                   <input type="checkbox" id="report-also-block-checkbox" ${
+                     rm.alsoBlock ? 'checked' : ''
+                   } />
+                   <span>${escapeHtml(t.reportAlsoBlock(rm.authorAlias || 'Anon'))}</span>
+                 </label>`
+              : ''
+          }
+
+          <div class="modal-actions" style="justify-content:flex-end;">
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn-secondary" data-action="close-modal">${escapeHtml(
+                t.modalCancel
+              )}</button>
+              <button type="button" class="btn-danger-soft" data-action="submit-report-modal">
+                ${icons.flag}
+                <span>${escapeHtml(t.reportSubmitBtn)}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // 2. First-Time UGC Community Guidelines Consent Modal
+  if (state.consentModal.open) {
+    root.innerHTML = `
+      <div class="modal-backdrop" data-action="close-modal-backdrop">
+        <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="consent-modal-title">
+          <div class="modal-header">
+            <h2 class="modal-title" id="consent-modal-title">${escapeHtml(
+              t.consentTitle
+            )}</h2>
+            <button type="button" class="icon-btn-subtle" data-action="close-modal" aria-label="Close modal">
+              ${icons.close}
+            </button>
+          </div>
+
+          <p class="modal-desc">${escapeHtml(t.consentDesc)}</p>
+
+          <ul class="safety-rules-list">
+            ${t.consentRules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join('')}
+          </ul>
+
+          <p class="modal-desc" style="font-size:0.8rem;">
+            ${escapeHtml(t.consentPrivacyNote)}
+            <a class="safety-link-inline" href="/privacy.html" target="_blank" rel="noopener">${escapeHtml(
+              t.privacyFullLink
+            )}</a>.
+          </p>
+
+          <div class="modal-actions" style="justify-content:flex-end;">
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn-secondary" data-action="close-modal">${escapeHtml(
+                t.modalCancel
+              )}</button>
+              <button type="button" class="btn-primary" data-action="accept-ugc-consent">
+                ${icons.check}
+                <span>${escapeHtml(t.consentAgreeBtn)}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // 3. Privacy, Rules & Blocked Users Modal
+  if (state.safetyModal.open) {
+    const blockedEntries = [...state.blockedUsers.entries()];
+    root.innerHTML = `
+      <div class="modal-backdrop" data-action="close-modal-backdrop">
+        <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="safety-modal-title">
+          <div class="modal-header">
+            <h2 class="modal-title" id="safety-modal-title">${escapeHtml(
+              t.safetyTitle
+            )}</h2>
+            <button type="button" class="icon-btn-subtle" data-action="close-modal" aria-label="Close modal">
+              ${icons.close}
+            </button>
+          </div>
+
+          <p class="modal-desc">${escapeHtml(t.safetyPrivacyDesc)}</p>
+
+          <h3 class="safety-section-title">${escapeHtml(t.safetyRulesHeading)}</h3>
+          <ul class="safety-rules-list">
+            ${t.consentRules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join('')}
+          </ul>
+
+          <h3 class="safety-section-title">${escapeHtml(
+            t.safetyBlockedHeading(blockedEntries.length)
+          )}</h3>
+          ${
+            blockedEntries.length === 0
+              ? `<p class="blocked-empty">${escapeHtml(t.safetyBlockedEmpty)}</p>`
+              : `<div class="blocked-users-list">
+                  ${blockedEntries
+                    .map(
+                      ([uid, alias]) => `
+                    <div class="blocked-user-row">
+                      <span>${escapeHtml(alias)}</span>
+                      <button
+                        type="button"
+                        class="btn-secondary"
+                        style="padding:4px 10px;font-size:0.75rem;"
+                        data-action="unblock-user"
+                        data-uid="${escapeHtml(uid)}"
+                      >${escapeHtml(t.safetyUnblockBtn)}</button>
+                    </div>
+                  `
+                    )
+                    .join('')}
+                </div>`
+          }
+
+          <p class="modal-desc" style="font-size:0.8rem;">
+            ${escapeHtml(t.safetyContactNote)}
+            <a class="safety-link-inline" href="/privacy.html" target="_blank" rel="noopener">${escapeHtml(
+              t.privacyFullLink
+            )}</a>
+          </p>
+
+          <div class="modal-actions" style="justify-content:flex-end;">
+            <button type="button" class="btn-primary" data-action="close-modal">${escapeHtml(
+              t.safetyCloseBtn
+            )}</button>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // 4. DM Request Modal
   if (!state.dmModal.open || !state.dmModal.post) {
     root.innerHTML = '';
     return;
   }
 
-  const t = getCopy(state.region);
   const post = state.dmModal.post;
   const counterCls =
     state.dmModal.text.length > LIMITS.message
@@ -4422,13 +5080,13 @@ function renderDmModal() {
         : '';
 
   root.innerHTML = `
-    <div class="modal-backdrop" data-action="close-dm-modal-backdrop">
+    <div class="modal-backdrop" data-action="close-modal-backdrop">
       <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="dm-modal-title">
         <div class="modal-header">
           <h2 class="modal-title" id="dm-modal-title">${escapeHtml(
             t.modalTitle(post.anon_label)
           )}</h2>
-          <button type="button" class="icon-btn-subtle" data-action="close-dm-modal" aria-label="Close modal">
+          <button type="button" class="icon-btn-subtle" data-action="close-modal" aria-label="Close modal">
             ${icons.close}
           </button>
         </div>
@@ -4465,7 +5123,7 @@ function renderDmModal() {
               state.dmModal.text.length
             }/${LIMITS.message}</span>
             <div style="display:flex;gap:8px;">
-              <button type="button" class="btn-secondary" data-action="close-dm-modal">${escapeHtml(
+              <button type="button" class="btn-secondary" data-action="close-modal">${escapeHtml(
                 t.modalCancel
               )}</button>
               <button type="submit" id="dm-modal-submit" class="btn-primary" ${
@@ -4497,6 +5155,7 @@ function renderAll() {
   } else {
     renderDmView();
   }
+  renderSafetyFooter();
   renderDmModal();
 }
 
@@ -4548,6 +5207,50 @@ function updateModalErrorUI() {
 // ACTIONS
 // =============================================================================
 
+function requireUgcConsent(onProceed) {
+  if (state.ugcAccepted) {
+    onProceed();
+    return;
+  }
+  state.consentModal = {
+    open: true,
+    pendingAction: onProceed,
+  };
+  renderDmModal();
+}
+
+function handleAcceptUgcConsent() {
+  const t = getCopy(state.region);
+  markAcceptedUgcRules();
+  state.ugcAccepted = true;
+  const next = state.consentModal.pendingAction;
+  state.consentModal = { open: false, pendingAction: null };
+  renderDmModal();
+  showToast(t.toastConsentAccepted, 'success');
+  if (typeof next === 'function') {
+    next();
+  }
+}
+
+async function handleInstallPwa() {
+  const promptEvent = state.deferredInstallPrompt;
+  if (!promptEvent) return;
+
+  const t = getCopy(state.region);
+  try {
+    promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    state.deferredInstallPrompt = null;
+    renderSafetyFooter();
+    if (choice?.outcome === 'accepted') {
+      showToast(t.toastInstalled, 'success');
+    }
+  } catch {
+    state.deferredInstallPrompt = null;
+    renderSafetyFooter();
+  }
+}
+
 async function handleCreatePost() {
   if (state.composer.submitting) return;
   const t = getCopy(state.region);
@@ -4556,6 +5259,11 @@ async function handleCreatePost() {
   if (!check.ok) {
     state.composer.error = check.message;
     updateComposerErrorUI();
+    return;
+  }
+
+  if (!state.ugcAccepted) {
+    requireUgcConsent(() => handleCreatePost());
     return;
   }
 
@@ -4652,6 +5360,11 @@ async function handleCreateReply(postId) {
     return;
   }
 
+  if (!state.ugcAccepted) {
+    requireUgcConsent(() => handleCreateReply(postId));
+    return;
+  }
+
   state.replyErrors[postId] = '';
   state.replySubmitting.add(postId);
   renderFeedList();
@@ -4672,12 +5385,96 @@ async function handleCreateReply(postId) {
   }
 }
 
-function handleReportPost(postId) {
+function openReportPostModal(postId) {
+  const post = state.posts.find((p) => p.id === postId);
+  if (!post) return;
+  state.reportModal = {
+    open: true,
+    kind: 'post',
+    targetId: post.id,
+    postId: post.id,
+    authorUid: post.author_uid || null,
+    authorAlias: post.anon_label || 'Anon',
+    quote: post.content || '',
+    reason: 'spam',
+    alsoBlock: false,
+  };
+  renderDmModal();
+}
+
+function openReportReplyModal(postId, replyId) {
+  const list = state.repliesByPost[postId] || [];
+  const reply = list.find((r) => r.id === replyId);
+  if (!reply) return;
+  state.reportModal = {
+    open: true,
+    kind: 'reply',
+    targetId: reply.id,
+    postId,
+    authorUid: reply.author_uid || null,
+    authorAlias: reply.anon_label || 'Anon',
+    quote: reply.content || '',
+    reason: 'spam',
+    alsoBlock: false,
+  };
+  renderDmModal();
+}
+
+function handleSubmitReportModal() {
+  const rm = state.reportModal;
+  if (!rm.open || !rm.targetId) return;
+
   const t = getCopy(state.region);
-  state.hiddenPostIds = addHiddenPostId(postId);
-  state.expandedPostIds.delete(postId);
-  renderFeedList();
-  showToast(t.toastReported);
+  if (rm.kind === 'reply') {
+    state.hiddenReplyIds = addHiddenReplyId(rm.targetId);
+  } else {
+    state.hiddenPostIds = addHiddenPostId(rm.targetId);
+    state.expandedPostIds.delete(rm.targetId);
+  }
+
+  let blockedAlias = '';
+  if (rm.alsoBlock && rm.authorUid && rm.authorUid !== state.session.uid) {
+    blockedAlias = rm.authorAlias || 'Anon';
+    state.blockedUsers = addBlockedUser(rm.authorUid, blockedAlias);
+    if (state.activeConversationId) {
+      const activeConv = state.conversations.find(
+        (c) => c.id === state.activeConversationId
+      );
+      if (
+        activeConv &&
+        (activeConv.initiator_uid === rm.authorUid ||
+          activeConv.recipient_uid === rm.authorUid)
+      ) {
+        state.activeConversationId = null;
+      }
+    }
+  }
+
+  state.reportModal = {
+    open: false,
+    kind: 'post',
+    targetId: null,
+    postId: null,
+    authorUid: null,
+    authorAlias: '',
+    quote: '',
+    reason: 'spam',
+    alsoBlock: false,
+  };
+
+  renderAll();
+  showToast(
+    blockedAlias ? t.toastReportedAndBlocked(blockedAlias) : t.toastReported
+  );
+}
+
+function handleUnblockUser(uid) {
+  if (!uid) return;
+  const t = getCopy(state.region);
+  const alias = state.blockedUsers.get(uid) || 'Anon';
+  state.blockedUsers = removeBlockedUser(uid);
+  renderAll();
+  showToast(t.toastUserUnblocked(alias));
 }
 
 async function handleStartDmSubmit() {
@@ -4688,6 +5485,11 @@ async function handleStartDmSubmit() {
   if (!check.ok) {
     state.dmModal.error = check.message;
     updateModalErrorUI();
+    return;
+  }
+
+  if (!state.ugcAccepted) {
+    requireUgcConsent(() => handleStartDmSubmit());
     return;
   }
 
@@ -4746,6 +5548,17 @@ async function handleUpdateConversationStatus(convId, nextStatus) {
     if (nextStatus === 'ACTIVE') {
       showToast(t.toastDmAccepted, 'success');
     } else if (nextStatus === 'BLOCKED') {
+      const peerUid =
+        updated.initiator_uid === state.session.uid
+          ? updated.recipient_uid
+          : updated.initiator_uid;
+      const peerAlias =
+        updated.initiator_uid === state.session.uid
+          ? updated.recipient_alias
+          : updated.initiator_alias;
+      if (peerUid && peerUid !== state.session.uid) {
+        state.blockedUsers = addBlockedUser(peerUid, peerAlias || 'Anon');
+      }
       if (state.activeConversationId === convId) {
         state.activeConversationId = null;
       }
@@ -4753,7 +5566,9 @@ async function handleUpdateConversationStatus(convId, nextStatus) {
     }
 
     renderBottomNav();
+    renderSafetyFooter();
     if (state.activeTab === 'dm') renderDmView();
+    else renderFeedList();
   } catch (err) {
     showToast(err.message, 'error');
   }
@@ -4767,6 +5582,11 @@ async function handleSendDmMessage() {
   if (!check.ok) {
     state.dmError = check.message;
     updateDmErrorUI();
+    return;
+  }
+
+  if (!state.ugcAccepted) {
+    requireUgcConsent(() => handleSendDmMessage());
     return;
   }
 
@@ -4919,7 +5739,49 @@ function bindGlobalEvents() {
         break;
 
       case 'report-post':
-        handleReportPost(actionEl.dataset.postId);
+        openReportPostModal(actionEl.dataset.postId);
+        break;
+
+      case 'report-reply':
+        openReportReplyModal(actionEl.dataset.postId, actionEl.dataset.replyId);
+        break;
+
+      case 'open-safety-modal':
+        state.safetyModal.open = true;
+        renderDmModal();
+        break;
+
+      case 'install-pwa':
+        handleInstallPwa();
+        break;
+
+      case 'select-report-reason':
+        if (actionEl.dataset.reason) {
+          state.reportModal.reason = actionEl.dataset.reason;
+          renderDmModal();
+        }
+        break;
+
+      case 'submit-report-modal':
+        handleSubmitReportModal();
+        break;
+
+      case 'accept-ugc-consent':
+        handleAcceptUgcConsent();
+        break;
+
+      case 'unblock-user':
+        handleUnblockUser(actionEl.dataset.uid);
+        break;
+
+      case 'close-modal':
+        closeAllModals();
+        break;
+
+      case 'close-modal-backdrop':
+        if (e.target === actionEl) {
+          closeAllModals();
+        }
         break;
 
       case 'open-dm-modal': {
@@ -4955,19 +5817,6 @@ function bindGlobalEvents() {
 
       default:
         break;
-    }
-  });
-
-  document.addEventListener('click', (e) => {
-    const closeBtn = e.target.closest('[data-action="close-dm-modal"]');
-    if (closeBtn) {
-      state.dmModal.open = false;
-      renderDmModal();
-      return;
-    }
-    if (e.target.matches('[data-action="close-dm-modal-backdrop"]')) {
-      state.dmModal.open = false;
-      renderDmModal();
     }
   });
 
@@ -5038,6 +5887,10 @@ function bindGlobalEvents() {
   document.addEventListener('change', (e) => {
     if (e.target.id === 'allow-dm-checkbox') {
       state.composer.allowDm = e.target.checked;
+      return;
+    }
+    if (e.target.id === 'report-also-block-checkbox') {
+      state.reportModal.alsoBlock = e.target.checked;
     }
   });
 
@@ -5067,10 +5920,38 @@ function bindGlobalEvents() {
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.dmModal.open) {
-      state.dmModal.open = false;
-      renderDmModal();
+    if (
+      e.key === 'Escape' &&
+      (state.dmModal.open ||
+        state.reportModal.open ||
+        state.consentModal.open ||
+        state.safetyModal.open)
+    ) {
+      closeAllModals();
     }
+  });
+}
+
+// =============================================================================
+// PWA REGISTRATION & INSTALL PROMPT
+// =============================================================================
+
+function initPwa() {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    state.deferredInstallPrompt = e;
+    renderSafetyFooter();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    state.deferredInstallPrompt = null;
+    renderSafetyFooter();
   });
 }
 
@@ -5079,6 +5960,7 @@ function bindGlobalEvents() {
 // =============================================================================
 
 async function bootstrap() {
+  initPwa();
   renderShell();
 
   try {
@@ -5121,7 +6003,8 @@ async function bootstrap() {
         if (
           !hadReq &&
           conv.status === 'REQUEST' &&
-          conv.recipient_uid === state.session.uid
+          conv.recipient_uid === state.session.uid &&
+          !state.blockedUsers.has(conv.initiator_uid)
         ) {
           showToast(getCopy(state.region).toastNewRequest(conv.initiator_alias));
         }
