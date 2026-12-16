@@ -49,8 +49,10 @@
 
 ```text
 hushfren/
-├── index.html   # Complete standalone application (markup, styles, i18n, Supabase client & UI)
-└── README.md    # Project overview & documentation
+├── index.html            # Complete standalone application (markup, styles, i18n, Supabase client & UI)
+├── og-image.png          # Open Graph / X social link preview card (1200x630)
+├── apple-touch-icon.png  # Home screen app icon (1024x1024)
+└── README.md             # Project overview & documentation
 ```
 
 ---
