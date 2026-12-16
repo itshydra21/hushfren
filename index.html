@@ -1,0 +1,5033 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Hushline — Real-Time Anonymous Timeline &amp; Safe DM</title>
+
+    <!-- ===================================================================
+         KONFIGURASI SUPABASE — CUKUP GANTI 2 BARIS DI BAWAH INI!
+         Ambil dari Supabase Dashboard -> Project Settings -> API
+         =================================================================== -->
+    <script>
+      window.HUSHLINE_CONFIG = {
+        SUPABASE_URL: 'https://hcczskxqgebnwquzdhkh.supabase.co',
+        SUPABASE_ANON_KEY: 'sb_publishable_X7ol0OC-VGKIe_B4WQK4Fg_q5piV5YJ',
+      };
+    </script>
+
+    <meta
+      name="description"
+      content="Hushline is a real-time anonymous social app with Global &amp; Indonesia timelines, Texting &amp; Highlight cards, Reply Threads, and Anonymous DM powered by Supabase."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230F766E'/%3E%3Cpath d='M9 10.5h3v11H9zm11 0h3v11h-3zM12 14.75h8v2.5h-8z' fill='%23F7F6F2'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+:root {
+  /* Core Palette - Warm Editorial Paper & Deep Pine Ink */
+  --bg-canvas: #f6f4ef;
+  --bg-surface: #ffffff;
+  --bg-surface-soft: #faf9f6;
+  --bg-muted: #eeebe4;
+  --bg-hover: #f2efe8;
+
+  --ink-primary: #17171a;
+  --ink-secondary: #595962;
+  --ink-tertiary: #878792;
+
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #e6f4f2;
+  --accent-ink: #0c5852;
+
+  --like-color: #d92d57;
+  --like-soft: #fdecf1;
+
+  --success: #15803d;
+  --success-dot: #16a34a;
+  --success-soft: #eaf8ef;
+
+  --warning: #b45309;
+  --warning-soft: #fef5e7;
+
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+
+  --border-subtle: rgba(23, 23, 26, 0.08);
+  --border-medium: rgba(23, 23, 26, 0.14);
+
+  --shadow-xs: 0 1px 2px rgba(20, 20, 24, 0.04);
+  --shadow-sm: 0 2px 8px rgba(20, 20, 24, 0.05), 0 1px 2px rgba(20, 20, 24, 0.04);
+  --shadow-md: 0 10px 30px rgba(20, 20, 24, 0.09), 0 2px 8px rgba(20, 20, 24, 0.04);
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Newsreader', Georgia, serif;
+
+  --header-height: 62px;
+  --bottom-bar-height: 66px;
+  --container-feed: 660px;
+  --container-dm: 880px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-primary);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(15, 118, 110, 0.055), transparent 42%),
+    radial-gradient(circle at 88% 8%, rgba(217, 119, 6, 0.045), transparent 36%),
+    var(--bg-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+}
+
+button:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   APP SHELL & HEADER
+   ========================================================================== */
+
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom, 0px) + 18px);
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-height);
+  background: rgba(246, 244, 239, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.header-inner {
+  max-width: var(--container-dm);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: #f6f4ef;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+  flex-shrink: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink-primary);
+  line-height: 1;
+}
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.session-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 5px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  box-shadow: var(--shadow-xs);
+}
+
+.session-pill-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border: 1px solid transparent;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.status-badge.connected {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: rgba(21, 128, 61, 0.18);
+}
+
+.status-badge.connecting {
+  background: var(--bg-muted);
+  color: var(--ink-secondary);
+  border-color: var(--border-subtle);
+}
+
+.status-badge.setup_required,
+.status-badge.disconnected {
+  background: var(--warning-soft);
+  color: var(--warning);
+  border-color: rgba(180, 83, 9, 0.2);
+}
+
+.status-badge.setup_required:hover {
+  transform: translateY(-1px);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.status-badge.connected .status-dot {
+  background: var(--success-dot);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+}
+
+/* ==========================================================================
+   MAIN CONTENT & SETUP INFO BANNER
+   ========================================================================== */
+
+.main-content {
+  width: 100%;
+  max-width: var(--container-feed);
+  margin: 0 auto;
+  padding: 16px 14px 20px;
+  flex: 1;
+  transition: max-width 0.25s ease;
+}
+
+.main-content.view-dm {
+  max-width: var(--container-dm);
+}
+
+.setup-banner {
+  background: var(--bg-surface);
+  border: 1px solid rgba(180, 83, 9, 0.24);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.setup-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.setup-banner-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--warning);
+}
+
+.setup-banner-body {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.setup-banner-steps {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.setup-banner code {
+  font-size: 0.78rem;
+  background: var(--bg-muted);
+  padding: 1px 6px;
+  border-radius: 6px;
+  color: var(--ink-primary);
+}
+
+.icon-btn-subtle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-tertiary);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.icon-btn-subtle:hover {
+  background: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+/* ==========================================================================
+   HEADER REGION TOGGLE (🇮🇩 / 🌐)
+   ========================================================================== */
+
+.header-region-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+  gap: 2px;
+}
+
+.header-region-btn {
+  width: 30px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  line-height: 1;
+  opacity: 0.6;
+  transition: background-color 0.16s ease, opacity 0.16s ease, transform 0.12s ease;
+}
+
+.header-region-btn:hover {
+  opacity: 0.9;
+  background: var(--bg-surface-soft);
+}
+
+.header-region-btn.active {
+  opacity: 1;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(15, 118, 110, 0.24);
+}
+
+/* ==========================================================================
+   COMPOSER CARD
+   ========================================================================== */
+
+.composer-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+
+.composer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.composer-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+  border: 1.5px solid transparent;
+  user-select: none;
+}
+
+.avatar.avatar-sm {
+  width: 30px;
+  height: 30px;
+  font-size: 0.7rem;
+}
+
+.composer-alias {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--ink-primary);
+  display: block;
+  line-height: 1.2;
+}
+
+.composer-sub {
+  font-size: 0.76rem;
+  color: var(--ink-tertiary);
+}
+
+.style-switcher {
+  display: inline-flex;
+  background: var(--bg-muted);
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  gap: 2px;
+}
+
+.style-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.style-option.active {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.composer-input-wrap {
+  position: relative;
+  border-radius: var(--radius-md);
+  transition: background 0.25s ease, padding 0.2s ease, border-color 0.2s ease;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-soft);
+}
+
+.composer-input-wrap:focus-within {
+  border-color: rgba(15, 118, 110, 0.45);
+  background: var(--bg-surface);
+}
+
+.composer-input-wrap.preview-highlight {
+  border-color: rgba(23, 23, 26, 0.08);
+  padding: 8px 6px;
+}
+
+.composer-input-wrap.preview-highlight textarea {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  line-height: 1.5;
+  text-align: center;
+  min-height: 112px;
+}
+
+.composer-textarea {
+  width: 100%;
+  min-height: 88px;
+  max-height: 220px;
+  resize: vertical;
+  border: none;
+  background: transparent;
+  padding: 12px 14px;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: var(--ink-primary);
+  outline: none;
+}
+
+.composer-textarea::placeholder {
+  color: var(--ink-tertiary);
+}
+
+.composer-error {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  border: 1px solid rgba(185, 28, 28, 0.18);
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 500;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.45;
+  animation: fadeSlideIn 0.18s ease;
+}
+
+.composer-error svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.composer-controls {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.topic-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.topic-pill-btn {
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--bg-muted);
+  color: var(--ink-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.topic-pill-btn:hover {
+  background: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+.topic-pill-btn.active {
+  background: var(--ink-primary);
+  color: #ffffff;
+}
+
+.composer-footer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dm-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.toggle-track {
+  position: absolute;
+  inset: 0;
+  background: #d4d1c9;
+  border-radius: var(--radius-pill);
+  transition: background-color 0.2s ease;
+}
+
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease;
+}
+
+.toggle-switch input:checked + .toggle-track {
+  background: var(--accent);
+}
+
+.toggle-switch input:checked + .toggle-track::after {
+  transform: translateX(16px);
+}
+
+.composer-submit-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.char-counter {
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-tertiary);
+}
+
+.char-counter.warn {
+  color: var(--warning);
+}
+
+.char-counter.over {
+  color: var(--danger);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.24);
+  transition: background-color 0.16s ease, transform 0.12s ease, opacity 0.15s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-muted);
+  color: var(--ink-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #e3dfd5;
+}
+
+.btn-danger-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid rgba(185, 28, 28, 0.18);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+.btn-danger-soft:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+/* ==========================================================================
+   FEED CONTROLS (SORT SUB-TABS + TOPIC CHIPS)
+   ========================================================================== */
+
+.feed-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sort-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg-surface);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+}
+
+.sort-tab-btn {
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.sort-tab-btn:hover {
+  color: var(--ink-primary);
+}
+
+.sort-tab-btn.active {
+  background: var(--ink-primary);
+  color: #ffffff;
+}
+
+.topic-chips-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.topic-chips-row::-webkit-scrollbar {
+  display: none;
+}
+
+.topic-chip {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.topic-chip:hover {
+  border-color: var(--border-medium);
+  color: var(--ink-primary);
+}
+
+.topic-chip.active {
+  background: var(--accent-soft);
+  border-color: rgba(15, 118, 110, 0.3);
+  color: var(--accent-ink);
+}
+
+/* ==========================================================================
+   POST CARDS (TWITTER TIMELINE + WHISPER HIGHLIGHT)
+   ========================================================================== */
+
+.feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.post-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-xs);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  animation: fadeSlideIn 0.22s ease;
+}
+
+.post-card:hover {
+  border-color: var(--border-medium);
+  box-shadow: var(--shadow-sm);
+}
+
+.post-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+
+.post-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.post-author-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.post-author-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.post-alias {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--ink-primary);
+}
+
+.post-self-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.post-time {
+  font-size: 0.77rem;
+  color: var(--ink-tertiary);
+}
+
+.topic-badge {
+  flex-shrink: 0;
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  letter-spacing: 0.01em;
+}
+
+.topic-badge[data-topic='Curhat'] {
+  background: #fdeee8;
+  color: #a93f24;
+}
+
+.topic-badge[data-topic='Opini'] {
+  background: #e7f6f2;
+  color: #0e695f;
+}
+
+.topic-badge[data-topic='Kerja'] {
+  background: #eaf3fb;
+  color: #1e5686;
+}
+
+.topic-badge[data-topic='Random'] {
+  background: #fdf4dc;
+  color: #966008;
+}
+
+/* Gaya Twitter: teks bersih ala timeline */
+.post-body-twitter {
+  font-size: 0.98rem;
+  line-height: 1.62;
+  color: var(--ink-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0 0 12px;
+}
+
+/* Kartu Highlight: kotak bergradasi lembut ala Whisper */
+.post-body-highlight {
+  position: relative;
+  border-radius: var(--radius-md);
+  padding: 28px 24px;
+  margin: 4px 0 12px;
+  min-height: 138px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 1.26rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  word-break: break-word;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  overflow: hidden;
+}
+
+.post-body-highlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.48), transparent 55%);
+  pointer-events: none;
+}
+
+.post-body-highlight span {
+  position: relative;
+  z-index: 1;
+}
+
+.highlight-curhat {
+  background: linear-gradient(135deg, #fff2ec 0%, #ffe1d5 54%, #fad1c6 100%);
+  color: #411d18;
+}
+
+.highlight-opini {
+  background: linear-gradient(135deg, #edfbf5 0%, #d4f4e8 54%, #c6ece5 100%);
+  color: #103932;
+}
+
+.highlight-kerja {
+  background: linear-gradient(135deg, #eff8ff 0%, #dceeff 54%, #cfe4fc 100%);
+  color: #162e4d;
+}
+
+.highlight-random {
+  background: linear-gradient(135deg, #fefce8 0%, #fef0c7 54%, #fde293 100%);
+  color: #462608;
+}
+
+/* Action Bar */
+.post-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.post-actions-main {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.action-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+.action-btn.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.action-btn.is-liked {
+  color: var(--like-color);
+  background: var(--like-soft);
+}
+
+.action-btn.is-liked svg {
+  animation: heartPop 0.28s ease;
+}
+
+.action-btn.report-btn {
+  color: var(--ink-tertiary);
+}
+
+.action-btn.report-btn:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.action-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   REPLY THREAD
+   ========================================================================== */
+
+.reply-thread {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-medium);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: fadeSlideIn 0.2s ease;
+}
+
+.reply-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reply-item {
+  display: flex;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+}
+
+.reply-content-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.reply-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.reply-alias {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.reply-time {
+  font-size: 0.72rem;
+  color: var(--ink-tertiary);
+}
+
+.reply-text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-primary);
+  word-break: break-word;
+}
+
+.reply-empty {
+  margin: 2px 0;
+  font-size: 0.82rem;
+  color: var(--ink-tertiary);
+  text-align: center;
+  padding: 8px;
+}
+
+.reply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reply-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.reply-input {
+  flex: 1;
+  min-height: 40px;
+  max-height: 120px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+}
+
+.reply-input:focus {
+  border-color: var(--accent);
+}
+
+.reply-form-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--ink-tertiary);
+  padding: 0 2px;
+}
+
+/* ==========================================================================
+   DM ANONIM VIEW (LIST + MESSAGE REQUESTS + 1-ON-1 CHAT ROOM)
+   ========================================================================== */
+
+.dm-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  min-height: calc(100dvh - var(--header-height) - var(--bottom-bar-height) - 56px);
+}
+
+.dm-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 480px;
+}
+
+.dm-panel-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg-surface);
+}
+
+.dm-panel-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.dm-section-label {
+  padding: 10px 16px 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-tertiary);
+  background: var(--bg-surface-soft);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.conv-list {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.conv-item {
+  width: 100%;
+  text-align: left;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 0.15s ease;
+}
+
+.conv-item:hover {
+  background: var(--bg-surface-soft);
+}
+
+.conv-item.active {
+  background: var(--accent-soft);
+}
+
+.conv-item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.conv-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.conv-peer-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.conv-status-pill {
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+}
+
+.conv-status-pill.request-in {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.conv-status-pill.request-out {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.conv-time {
+  font-size: 0.74rem;
+  color: var(--ink-tertiary);
+  flex-shrink: 0;
+}
+
+.conv-preview {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Chat Room */
+.chat-room-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.chat-peer-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.chat-back-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-primary);
+  background: var(--bg-muted);
+  flex-shrink: 0;
+}
+
+.chat-peer-subtitle {
+  font-size: 0.74rem;
+  color: var(--ink-tertiary);
+  display: block;
+}
+
+.request-decision-bar {
+  padding: 14px 16px;
+  background: var(--warning-soft);
+  border-bottom: 1px solid rgba(180, 83, 9, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.request-decision-text {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #78350f;
+  line-height: 1.45;
+}
+
+.request-decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--bg-surface-soft);
+  min-height: 280px;
+  max-height: 56dvh;
+}
+
+.msg-row {
+  display: flex;
+  flex-direction: column;
+  max-width: 82%;
+}
+
+.msg-row.me {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.msg-row.peer {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.msg-bubble {
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  word-break: break-word;
+  box-shadow: var(--shadow-xs);
+}
+
+.msg-row.me .msg-bubble {
+  background: var(--accent);
+  color: #ffffff;
+  border-bottom-right-radius: 5px;
+}
+
+.msg-row.peer .msg-bubble {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-subtle);
+  border-bottom-left-radius: 5px;
+}
+
+.msg-time {
+  margin-top: 4px;
+  font-size: 0.7rem;
+  color: var(--ink-tertiary);
+  padding: 0 4px;
+}
+
+.chat-composer {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chat-composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.chat-input {
+  flex: 1;
+  min-height: 42px;
+  max-height: 120px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+}
+
+.chat-input:focus {
+  border-color: var(--accent);
+  background: var(--bg-surface);
+}
+
+.chat-notice {
+  padding: 10px 14px;
+  font-size: 0.81rem;
+  color: var(--ink-secondary);
+  background: var(--bg-surface-soft);
+  border-top: 1px solid var(--border-subtle);
+  text-align: center;
+}
+
+/* Mobile DM pane visibility */
+.dm-layout.has-active-chat .dm-list-pane {
+  display: none;
+}
+
+.dm-layout:not(.has-active-chat) .dm-chat-pane {
+  display: none;
+}
+
+/* ==========================================================================
+   EMPTY STATES & LOADING
+   ========================================================================== */
+
+.empty-state {
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-medium);
+  border-radius: var(--radius-lg);
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--ink-secondary);
+}
+
+.empty-state-inner {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--ink-secondary);
+  margin: auto;
+}
+
+.empty-title {
+  margin: 0 0 6px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.empty-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-tertiary);
+}
+
+/* ==========================================================================
+   BOTTOM NAVIGATION BAR
+   ========================================================================== */
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border-subtle);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.bottom-nav-inner {
+  max-width: 460px;
+  height: var(--bottom-bar-height);
+  margin: 0 auto;
+  padding: 6px 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.nav-tab-btn {
+  position: relative;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-tertiary);
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.nav-tab-btn:hover {
+  color: var(--ink-primary);
+  background: var(--bg-surface-soft);
+}
+
+.nav-tab-btn.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.nav-icon-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.nav-badge {
+  position: absolute;
+  top: -5px;
+  right: -11px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(220, 38, 38, 0.35);
+}
+
+/* ==========================================================================
+   MODAL (START NEW DM REQUEST)
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(20, 20, 24, 0.44);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.16s ease;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 480px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-subtle);
+  animation: sheetUp 0.2s ease;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.modal-quote {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-soft);
+  border-left: 3px solid var(--accent);
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+  margin-bottom: 12px;
+  line-height: 1.45;
+}
+
+.modal-actions {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   TOASTS
+   ========================================================================== */
+
+.toast-stack {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom, 0px) + 14px);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: var(--ink-primary);
+  color: #ffffff;
+  font-size: 0.83rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  animation: fadeSlideIn 0.2s ease;
+  line-height: 1.4;
+}
+
+.toast.error {
+  background: #991b1b;
+}
+
+.toast.success {
+  background: #0f5132;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (TABLET & DESKTOP)
+   ========================================================================== */
+
+@media (min-width: 640px) {
+  .main-content {
+    padding: 20px 20px 24px;
+  }
+
+  .modal-backdrop {
+    align-items: center;
+  }
+
+  .post-body-highlight {
+    padding: 34px 32px;
+    font-size: 1.38rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .dm-layout {
+    grid-template-columns: 320px 1fr;
+    align-items: stretch;
+  }
+
+  .dm-layout.has-active-chat .dm-list-pane,
+  .dm-layout:not(.has-active-chat) .dm-chat-pane {
+    display: flex;
+  }
+
+  .chat-back-btn {
+    display: none;
+  }
+
+  .chat-messages {
+    max-height: calc(100dvh - 300px);
+  }
+}
+
+@media (max-width: 440px) {
+  .session-pill-label {
+    display: none;
+  }
+
+  .style-option span {
+    display: none;
+  }
+
+  .action-btn {
+    padding: 6px 8px;
+    font-size: 0.77rem;
+  }
+}
+
+/* ==========================================================================
+   KEYFRAMES
+   ========================================================================== */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <script>
+      (() => {
+        const SUPABASE_URL = window.HUSHLINE_CONFIG?.SUPABASE_URL || "";
+        const SUPABASE_ANON_KEY = window.HUSHLINE_CONFIG?.SUPABASE_ANON_KEY || "";
+
+        function isSupabaseConfigured() {
+          const hasSdk =
+            typeof window.supabase !== "undefined" &&
+            typeof window.supabase.createClient === "function";
+          const urlValid =
+            typeof SUPABASE_URL === "string" &&
+            SUPABASE_URL.startsWith("https://") &&
+            !SUPABASE_URL.includes("YOUR_PROJECT_REF");
+          const keyValid =
+            typeof SUPABASE_ANON_KEY === "string" &&
+            SUPABASE_ANON_KEY.trim().length > 20 &&
+            !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
+          return hasSdk && urlValid && keyValid;
+        }
+
+const icons = {
+  brand: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M5.5 5.5v13M18.5 5.5v13M5.5 12h13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="18.5" cy="5.5" r="2.1" fill="currentColor"/>
+  </svg>`,
+
+  feed: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 6h16M4 12h16M4 18h10"/>
+  </svg>`,
+
+  dm: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </svg>`,
+
+  reply: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+  </svg>`,
+
+  heart: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+  </svg>`,
+
+  heartFilled: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+  </svg>`,
+
+  send: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <line x1="22" y1="2" x2="11" y2="13"/>
+    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+  </svg>`,
+
+  mail: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="2" y="4" width="20" height="16" rx="3"/>
+    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+  </svg>`,
+
+  flag: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+    <line x1="4" y1="22" x2="4" y2="15"/>
+  </svg>`,
+
+  sparkles: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
+    <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>
+  </svg>`,
+
+  alignLeft: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <line x1="17" y1="10" x2="3" y2="10"/>
+    <line x1="21" y1="6" x2="3" y2="6"/>
+    <line x1="21" y1="14" x2="3" y2="14"/>
+    <line x1="17" y1="18" x2="3" y2="18"/>
+  </svg>`,
+
+  back: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M19 12H5"/>
+    <path d="m12 19-7-7 7-7"/>
+  </svg>`,
+
+  close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <line x1="18" y1="6" x2="6" y2="18"/>
+    <line x1="6" y1="6" x2="18" y2="18"/>
+  </svg>`,
+
+  check: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polyline points="20 6 9 17 4 12"/>
+  </svg>`,
+
+  ban: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="9"/>
+    <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>
+  </svg>`,
+
+  alert: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="12" y1="8" x2="12" y2="12"/>
+    <line x1="12" y1="16" x2="12.01" y2="16"/>
+  </svg>`,
+
+  shield: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+  </svg>`,
+};
+
+
+/**
+ * Kamus dwibahasa Hushline untuk 2 timeline:
+ * - 'id': Timeline Indonesia (Bahasa Indonesia)
+ * - 'global': Global Timeline (English)
+ */
+
+const REGIONS = {
+  id: {
+    code: 'id',
+    flag: '🇮🇩',
+    shortLabel: 'ID',
+    label: 'Indonesia',
+    timelineName: 'Timeline Indonesia',
+  },
+  global: {
+    code: 'global',
+    flag: '🌐',
+    shortLabel: 'Global',
+    label: 'Global (EN)',
+    timelineName: 'Global Timeline',
+  },
+};
+
+const TOPIC_LABELS = {
+  id: {
+    Semua: 'Semua',
+    Curhat: 'Curhat',
+    Opini: 'Opini',
+    Kerja: 'Kerja',
+    Random: 'Random',
+  },
+  global: {
+    Semua: 'All',
+    Curhat: 'Vent',
+    Opini: 'Opinion',
+    Kerja: 'Work',
+    Random: 'Random',
+  },
+};
+
+const DICTIONARY = {
+  id: {
+    statusConnected: 'Realtime Connected',
+    statusSetup: 'Setup Supabase',
+    statusConnecting: 'Menghubungkan...',
+    statusReconnecting: 'Reconnecting...',
+    sessionTitle: 'Identitas anonim sesi kamu saat ini',
+
+    setupTitle: 'Kredensial Supabase Belum Diisi (Mode Preview Lokal)',
+    setupBody:
+      'Saat ini Hushline berjalan dalam mode simulasi lokal agar semua fitur tetap bisa dicoba. Untuk mengaktifkan Realtime WebSocket & Anonymous Auth:',
+    setupStep1:
+      'Aktifkan Anonymous Sign-Ins di Supabase Dashboard (Authentication → Providers).',
+    setupStep2: 'Jalankan file schema.sql di Supabase SQL Editor.',
+    setupStep3:
+      'Salin .env.example ke .env lalu isi VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY (atau ubah di src/config.js).',
+
+    composerSub: 'Identitas acak · Posting ke Timeline Indonesia',
+    styleTwitter: 'Texting',
+    styleHighlight: 'Kartu Highlight',
+    placeholderTwitter:
+      'Apa yang sedang ada di pikiranmu hari ini? Tulis secara anonim...',
+    placeholderHighlight:
+      'Tulis isi pikiranmu dalam Kartu Highlight ala Whisper...',
+    allowDm: 'Izinkan DM',
+    submitPost: 'Kirim',
+    submittingPost: 'Mengirim...',
+
+    sortLatest: 'Terbaru',
+    sortPopular: 'Populer',
+
+    loadingFeedTitle: 'Memuat timeline Hushline...',
+    loadingFeedDesc: 'Menyiapkan sesi anonim dan sinkronisasi real-time.',
+    emptyFeedTitle: 'Belum ada postingan di topik ini',
+    emptyFeedDesc: 'Jadilah yang pertama berbagi cerita secara anonim di atas.',
+
+    youTag: 'Kamu',
+    repliesBtn: 'Balasan',
+    dmBtn: 'DM',
+    dmOffBtn: 'DM Off',
+    dmTitleOwn: 'Ini postinganmu sendiri',
+    dmTitleAllowed: (alias) => `Kirim DM anonim ke ${alias}`,
+    dmTitleDisabled: 'Pembuat post menonaktifkan DM',
+    reportBtn: 'Laporkan',
+    reportTitle: 'Laporkan dan sembunyikan postingan ini dari feed',
+
+    loadingReplies: 'Memuat balasan...',
+    emptyReplies: 'Belum ada balasan. Mulai diskusi anonim di bawah.',
+    replyPlaceholder: 'Tulis balasan anonim (maks. 280 karakter)...',
+    replySubmit: 'Balas',
+    replyingAs: 'Membalas sebagai',
+
+    navFeed: 'Feed',
+    navDm: 'DM',
+
+    dmHeader: 'DM Anonim',
+    dmCount: (n) => `${n} obrolan`,
+    dmEmptyListTitle: 'Belum ada DM anonim',
+    dmEmptyListDesc:
+      'Klik tombol DM pada postingan di Feed yang mengizinkan DM untuk memulai obrolan.',
+    dmIncomingSection: (n) => `Permintaan DM Masuk (${n})`,
+    dmChatsSection: (n) => `Percakapan (${n})`,
+    dmPillRequestIn: 'Permintaan',
+    dmPillRequestOut: 'Menunggu',
+    dmSelectTitle: 'Pilih percakapan untuk mulai mengobrol',
+    dmSelectDesc:
+      'Semua pesan di Hushline bersifat anonim dan diperbarui secara real-time.',
+    dmStatusActive: 'Obrolan aktif · Terlindungi RLS',
+    dmStatusRequest: 'Status: Permintaan DM',
+    dmBlockBtn: 'Blokir',
+    dmRequestPrompt: (alias) =>
+      `${alias} mengirim permintaan DM anonim. Terima untuk membalas, atau tolak & blokir untuk menyembunyikan percakapan ini.`,
+    dmAcceptBtn: 'Terima',
+    dmDeclineBlockBtn: 'Tolak & Blokir',
+    dmLoadingMsgs: 'Memuat pesan...',
+    dmEmptyMsgs: 'Belum ada pesan di ruang ini.',
+    dmAcceptNotice:
+      'Terima permintaan DM di atas terlebih dahulu untuk membalas pesan.',
+    dmWaitingNotice: (alias) =>
+      `Menunggu ${alias} menerima permintaan DM kamu.`,
+    dmInputPlaceholder: 'Ketik pesan anonim (maks. 500 karakter)...',
+    dmSendBtn: 'Kirim',
+    dmFooterHint: 'Chat anonim 1-on-1 · Real-time',
+
+    modalTitle: (alias) => `Kirim DM ke ${alias}`,
+    modalPlaceholder:
+      'Tulis pesan pembuka anonim kamu (akan masuk sebagai Permintaan DM)...',
+    modalCancel: 'Batal',
+    modalSend: 'Kirim Permintaan',
+
+    toastPublished: 'Postingan anonim berhasil dipublikasikan!',
+    toastAlreadyLiked: 'Kamu sudah menyukai postingan ini.',
+    toastReported: 'Postingan dilaporkan & disembunyikan dari feed kamu.',
+    toastDmSent: 'Permintaan DM terkirim!',
+    toastDmAccepted: 'Permintaan DM diterima. Kamu bisa mulai membalas!',
+    toastDmBlocked: 'Permintaan DM ditolak & diblokir.',
+    toastNewRequest: (alias) => `Permintaan DM baru dari ${alias}`,
+    toastSwitchedRegion: 'Beralih ke Timeline Indonesia 🇮🇩',
+  },
+
+  global: {
+    statusConnected: 'Realtime Connected',
+    statusSetup: 'Setup Supabase',
+    statusConnecting: 'Connecting...',
+    statusReconnecting: 'Reconnecting...',
+    sessionTitle: 'Your current anonymous session identity',
+
+    setupTitle: 'Supabase Credentials Not Configured (Local Preview Mode)',
+    setupBody:
+      'Hushline is running in local preview mode so you can try every feature right away. To enable live Realtime WebSocket & Anonymous Auth:',
+    setupStep1:
+      'Enable Anonymous Sign-Ins in Supabase Dashboard (Authentication → Providers).',
+    setupStep2: 'Run schema.sql in the Supabase SQL Editor.',
+    setupStep3:
+      'Copy .env.example to .env and fill VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY (or update src/config.js).',
+
+    composerSub: 'Random alias · Posting to Global Timeline',
+    styleTwitter: 'Texting',
+    styleHighlight: 'Highlight Card',
+    placeholderTwitter:
+      "What's on your mind right now? Share it anonymously...",
+    placeholderHighlight:
+      'Write a thought in a soft Whisper-style Highlight Card...',
+    allowDm: 'Allow DM',
+    submitPost: 'Post',
+    submittingPost: 'Posting...',
+
+    sortLatest: 'Latest',
+    sortPopular: 'Popular',
+
+    loadingFeedTitle: 'Loading Hushline timeline...',
+    loadingFeedDesc: 'Setting up your anonymous session and real-time feed.',
+    emptyFeedTitle: 'No posts in this topic yet',
+    emptyFeedDesc: 'Be the first to share an anonymous thought above.',
+
+    youTag: 'You',
+    repliesBtn: 'Replies',
+    dmBtn: 'DM',
+    dmOffBtn: 'DM Off',
+    dmTitleOwn: 'This is your own post',
+    dmTitleAllowed: (alias) => `Send anonymous DM to ${alias}`,
+    dmTitleDisabled: 'Author disabled DMs for this post',
+    reportBtn: 'Report',
+    reportTitle: 'Report and hide this post from your feed',
+
+    loadingReplies: 'Loading replies...',
+    emptyReplies: 'No replies yet. Start the anonymous thread below.',
+    replyPlaceholder: 'Write an anonymous reply (max 280 chars)...',
+    replySubmit: 'Reply',
+    replyingAs: 'Replying as',
+
+    navFeed: 'Feed',
+    navDm: 'DM',
+
+    dmHeader: 'Anonymous DM',
+    dmCount: (n) => `${n} ${n === 1 ? 'chat' : 'chats'}`,
+    dmEmptyListTitle: 'No anonymous DMs yet',
+    dmEmptyListDesc:
+      'Tap DM on any Feed post that allows DMs to start a private conversation.',
+    dmIncomingSection: (n) => `Message Requests (${n})`,
+    dmChatsSection: (n) => `Conversations (${n})`,
+    dmPillRequestIn: 'Request',
+    dmPillRequestOut: 'Pending',
+    dmSelectTitle: 'Select a conversation to start chatting',
+    dmSelectDesc:
+      'All messages on Hushline are anonymous and synced in real time.',
+    dmStatusActive: 'Active chat · Protected by RLS',
+    dmStatusRequest: 'Status: Message Request',
+    dmBlockBtn: 'Block',
+    dmRequestPrompt: (alias) =>
+      `${alias} sent an anonymous DM request. Accept to reply, or decline & block to hide this chat.`,
+    dmAcceptBtn: 'Accept',
+    dmDeclineBlockBtn: 'Decline & Block',
+    dmLoadingMsgs: 'Loading messages...',
+    dmEmptyMsgs: 'No messages in this room yet.',
+    dmAcceptNotice: 'Accept the message request above before replying.',
+    dmWaitingNotice: (alias) =>
+      `Waiting for ${alias} to accept your DM request.`,
+    dmInputPlaceholder: 'Type an anonymous message (max 500 chars)...',
+    dmSendBtn: 'Send',
+    dmFooterHint: '1-on-1 anonymous chat · Real-time',
+
+    modalTitle: (alias) => `Message ${alias}`,
+    modalPlaceholder:
+      'Write an opening anonymous message (sent as a Message Request)...',
+    modalCancel: 'Cancel',
+    modalSend: 'Send Request',
+
+    toastPublished: 'Anonymous post published!',
+    toastAlreadyLiked: 'You already liked this post.',
+    toastReported: 'Post reported & hidden from your feed.',
+    toastDmSent: 'DM request sent!',
+    toastDmAccepted: 'DM request accepted. You can reply now!',
+    toastDmBlocked: 'DM request declined & blocked.',
+    toastNewRequest: (alias) => `New DM request from ${alias}`,
+    toastSwitchedRegion: 'Switched to Global Timeline (EN) 🌐',
+  },
+};
+
+function getCopy(region = 'id') {
+  return DICTIONARY[region === 'global' ? 'global' : 'id'];
+}
+
+function getTopicLabel(canonicalTopic, region = 'id') {
+  const map = TOPIC_LABELS[region === 'global' ? 'global' : 'id'];
+  return map[canonicalTopic] || canonicalTopic;
+}
+
+const REGION_STORAGE_KEY = 'hushline_region_v1';
+
+function getSavedRegion() {
+  try {
+    const val = localStorage.getItem(REGION_STORAGE_KEY);
+    return val === 'id' ? 'id' : 'global';
+  } catch {
+    return 'global';
+  }
+}
+
+function saveRegion(region) {
+  try {
+    localStorage.setItem(
+      REGION_STORAGE_KEY,
+      region === 'global' ? 'global' : 'id'
+    );
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+
+const FEED_TOPICS = ['Semua', 'Curhat', 'Opini', 'Kerja', 'Random'];
+const POST_TOPICS = ['Curhat', 'Opini', 'Kerja', 'Random'];
+
+// Palet warna avatar yang harmonis, hangat, dan terbaca jelas pada latar terang
+const AVATAR_PALETTES = [
+  { bg: '#E6F4F1', fg: '#0F6B63', ring: '#BCE3DC' },
+  { bg: '#FDEEE8', fg: '#B5472A', ring: '#F8D1C2' },
+  { bg: '#EBF3FA', fg: '#235A8C', ring: '#C9DFEE' },
+  { bg: '#FEF4DC', fg: '#9A630A', ring: '#F5DD9E' },
+  { bg: '#EEF4E8', fg: '#3E6B2C', ring: '#CFE2BE' },
+  { bg: '#F9ECEF', fg: '#9F2F4C', ring: '#EDCBD4' },
+  { bg: '#EFEFF6', fg: '#484C7A', ring: '#D5D7E8' },
+  { bg: '#F5EFE6', fg: '#78552B', ring: '#E5D4BE' },
+  { bg: '#E8F6F8', fg: '#16687A', ring: '#BFE4EA' },
+  { bg: '#F8EFE9', fg: '#8A4829', ring: '#E9D2C4' },
+];
+
+function hashString(str) {
+  let hash = 2166136261;
+  const input = String(str || 'anon');
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return Math.abs(hash);
+}
+
+/**
+ * Mengambil inisial/angka singkat + warna avatar konsisten untuk identitas anonim.
+ */
+function getAvatarMeta(anonLabel = 'Anon #00', seed = '') {
+  const numMatch = String(anonLabel).match(/#(\d+)/);
+  const badge = numMatch
+    ? `#${numMatch[1].slice(-2)}`
+    : String(anonLabel).trim().slice(0, 2).toUpperCase() || 'AN';
+
+  const index = hashString(seed || anonLabel) % AVATAR_PALETTES.length;
+  return {
+    badge,
+    ...AVATAR_PALETTES[index],
+  };
+}
+
+/**
+ * Membuat atau mengambil label sesi anonim (misal `Anon #14`) secara konsisten.
+ */
+function getOrCreateAnonLabel(uid) {
+  const storageKey = `hushline_anon_label_${uid || 'local'}`;
+  try {
+    const existing = localStorage.getItem(storageKey);
+    if (existing && existing.trim()) {
+      return existing;
+    }
+    const randomNum = Math.floor(10 + Math.random() * 90); // 10..99 untuk ringkas & mudah dikenali
+    const label = `Anon #${randomNum}`;
+    localStorage.setItem(storageKey, label);
+    return label;
+  } catch {
+    const fallbackNum = (hashString(uid || Date.now()) % 90) + 10;
+    return `Anon #${fallbackNum}`;
+  }
+}
+
+/**
+ * Format waktu relatif singkat dalam Bahasa Indonesia atau English (`Baru saja`/`Just now`, `8m`, `2j`/`2h`).
+ */
+function formatRelativeTime(isoString, region = 'id') {
+  const isEn = region === 'global';
+  if (!isoString) return isEn ? 'Just now' : 'Baru saja';
+  const date = new Date(isoString);
+  const diffMs = Date.now() - date.getTime();
+  const diffSec = Math.floor(diffMs / 1000);
+
+  if (diffSec < 45) return isEn ? 'Just now' : 'Baru saja';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m`;
+  const diffHour = Math.floor(diffMin / 60);
+  if (diffHour < 24) return isEn ? `${diffHour}h` : `${diffHour}j`;
+  const diffDay = Math.floor(diffHour / 24);
+  if (diffDay < 7) return isEn ? `${diffDay}d` : `${diffDay}h`;
+
+  return date.toLocaleDateString(isEn ? 'en-US' : 'id-ID', {
+    day: 'numeric',
+    month: 'short',
+  });
+}
+
+/**
+ * Format jam lokal HH:mm untuk bubble chat DM.
+ */
+function formatClockTime(isoString) {
+  if (!isoString) return '';
+  const date = new Date(isoString);
+  return date.toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+}
+
+/**
+ * Escape HTML untuk keamanan render konten pengguna.
+ */
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Format teks post/reply/message secara aman dengan dukungan newline.
+ */
+function formatSafeText(str) {
+  return escapeHtml(str).replace(/\n/g, '<br />');
+}
+
+// Penyimpanan lokal untuk post yang dilaporkan/disembunyikan oleh pengguna ini
+const HIDDEN_POSTS_KEY = 'hushline_hidden_posts_v1';
+const LIKED_POSTS_KEY = 'hushline_liked_posts_v1';
+
+function getHiddenPostIds() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(HIDDEN_POSTS_KEY) || '[]');
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function addHiddenPostId(postId) {
+  const set = getHiddenPostIds();
+  set.add(postId);
+  try {
+    localStorage.setItem(HIDDEN_POSTS_KEY, JSON.stringify([...set]));
+  } catch {
+    // Abaikan jika storage penuh
+  }
+  return set;
+}
+
+function getLikedPostIds() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(LIKED_POSTS_KEY) || '[]');
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function addLikedPostId(postId) {
+  const set = getLikedPostIds();
+  set.add(postId);
+  try {
+    localStorage.setItem(LIKED_POSTS_KEY, JSON.stringify([...set]));
+  } catch {
+    // Abaikan jika storage penuh
+  }
+  return set;
+}
+
+
+/**
+ * Aturan moderasi client-side Hushline.
+ * Sinkron 1:1 dengan trigger BEFORE INSERT di `schema.sql`.
+ */
+
+const REPEATED_CHAR_REGEX = /(.)\1{5,}/i;
+const HASHTAG_REGEX = /#[a-zA-Z0-9_\u00C0-\u024F]+/g;
+
+const CAMPAIGN_02_REGEX =
+  /\b(02|paslon\s+02|prabowo|gibran|gemoy|lanjutkan)\b/i;
+
+const PRAISE_PROMO_REGEX =
+  /\b(terbaik|paling\s+mantap|paling\s+hebat|pro\s+rakyat|dukung\s+penuh|wajib\s+menang|keren\s+banget|top\s+banget)\b/i;
+
+const LIMITS = {
+  post: 280,
+  reply: 280,
+  message: 500,
+};
+
+/**
+ * Validasi konten sebelum dikirim ke Supabase (posts, replies, messages).
+ * @param {string} rawText
+ * @param {'post' | 'reply' | 'message'} kind
+ * @param {'id' | 'global'} region
+ * @returns {{ ok: boolean, cleaned?: string, code?: string, message?: string }}
+ */
+function validateContent(rawText, kind = 'post', region = 'id') {
+  const maxLen = LIMITS[kind] ?? 280;
+  const cleaned = String(rawText ?? '').trim();
+  const isEn = region === 'global';
+
+  // 1. Tolak teks kosong atau melebihi batas karakter
+  if (cleaned.length === 0) {
+    return {
+      ok: false,
+      code: 'MODERATION_EMPTY',
+      message: isEn ? 'Message cannot be empty.' : 'Teks tidak boleh kosong.',
+    };
+  }
+
+  if (cleaned.length > maxLen) {
+    return {
+      ok: false,
+      code: 'MODERATION_LENGTH',
+      message: isEn
+        ? `Text exceeds the ${maxLen}-character limit (${cleaned.length}/${maxLen}).`
+        : `Teks melebihi batas maksimal ${maxLen} karakter (${cleaned.length}/${maxLen}).`,
+    };
+  }
+
+  // 2a. Tolak pola spam/buzzer: pengulangan karakter yang sama >= 6 kali berturut-turut
+  if (REPEATED_CHAR_REGEX.test(cleaned)) {
+    return {
+      ok: false,
+      code: 'MODERATION_SPAM_REPEAT',
+      message: isEn
+        ? 'Rejected: spam pattern detected (6 or more identical consecutive characters).'
+        : 'Konten ditolak: terdeteksi pola spam (pengulangan karakter yang sama 6 kali atau lebih berturut-turut).',
+    };
+  }
+
+  // 2b. Tolak penggunaan hashtag >= 4 buah
+  const hashtags = cleaned.match(HASHTAG_REGEX) || [];
+  if (hashtags.length >= 4) {
+    return {
+      ok: false,
+      code: 'MODERATION_SPAM_HASHTAG',
+      message: isEn
+        ? 'Rejected: spam/buzzer pattern detected (maximum 3 hashtags allowed).'
+        : 'Konten ditolak: terdeteksi pola spam/buzzer (maksimal 3 hashtag per kiriman).',
+    };
+  }
+
+  // 3. Auto-reject kombinasi kata kunci kampanye politik 02 + frasa pujian/promosi
+  if (CAMPAIGN_02_REGEX.test(cleaned) && PRAISE_PROMO_REGEX.test(cleaned)) {
+    return {
+      ok: false,
+      code: 'MODERATION_POLITICAL_PROMO',
+      message: isEn
+        ? 'Automatically rejected by moderation: political campaign promotional content is not permitted on Hushline.'
+        : 'Konten ditolak oleh moderasi otomatis: kombinasi kampanye politik 02 dengan frasa promosi/pujian tidak diperbolehkan di Hushline.',
+    };
+  }
+
+  return { ok: true, cleaned };
+}
+
+/**
+ * Merapikan pesan error dari PostgreSQL trigger / Supabase menjadi pesan UI yang jelas.
+ * @param {unknown} error
+ * @returns {string}
+ */
+function parseServerError(error) {
+  const raw =
+    typeof error === 'string'
+      ? error
+      : error?.message || error?.error_description || 'Terjadi kesalahan. Silakan coba lagi.';
+
+  // Bersihkan prefix kode internal trigger SQL (contoh: "RATE_LIMIT: ...")
+  const cleaned = raw.replace(
+    /^(MODERATION_[A-Z0-9_]+|RATE_LIMIT|AUTH_REQUIRED|NOT_FOUND):\s*/i,
+    ''
+  );
+
+  if (/row-level security/i.test(cleaned)) {
+    return 'Aksi ditolak oleh kebijakan keamanan (RLS). Pastikan percakapan tidak diblokir dan sesi anonim aktif.';
+  }
+
+  if (/anonymous sign-ins are disabled/i.test(cleaned)) {
+    return 'Anonymous Sign-Ins belum diaktifkan di Supabase Dashboard (Authentication → Providers → Anonymous Sign-Ins).';
+  }
+
+  return cleaned;
+}
+
+
+
+
+
+
+/**
+ * Service data Hushline:
+ * - Mode Supabase Live: Anonymous Auth + PostgreSQL + RLS + RPC + Realtime WebSocket.
+ * - Mode Setup/Preview Lokal: aktif otomatis jika kredensial Supabase belum diisi,
+ *   agar aplikasi tetap berjalan mulus tanpa error dan menampilkan panduan setup.
+ */
+class HushlineDataService {
+  constructor() {
+    this.mode = isSupabaseConfigured() ? 'supabase' : 'demo';
+    this.supabase = null;
+    this.channel = null;
+    this.session = {
+      uid: null,
+      anonLabel: null,
+    };
+
+    // State in-memory untuk mode preview ketika kredensial Supabase belum diisi
+    this.demoListeners = null;
+    this.demoPostTimestamps = [];
+    this.demoStore = null;
+  }
+
+  getMode() {
+    return this.mode;
+  }
+
+  getSession() {
+    return this.session;
+  }
+
+  async init() {
+    if (this.mode === 'supabase') {
+      return this.#initSupabase();
+    }
+    return this.#initDemo();
+  }
+
+  async #initSupabase() {
+    this.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+      },
+      realtime: {
+        params: {
+          eventsPerSecond: 10,
+        },
+      },
+    });
+
+    const { data: sessionData, error: sessionErr } =
+      await this.supabase.auth.getSession();
+
+    if (sessionErr) {
+      throw new Error(parseServerError(sessionErr));
+    }
+
+    let user = sessionData?.session?.user ?? null;
+
+    if (!user) {
+      const { data: anonData, error: anonErr } =
+        await this.supabase.auth.signInAnonymously();
+      if (anonErr) {
+        throw new Error(parseServerError(anonErr));
+      }
+      user = anonData?.user ?? null;
+    }
+
+    if (!user?.id) {
+      throw new Error(
+        'Gagal membuat sesi anonim Supabase. Periksa pengaturan Anonymous Sign-Ins.'
+      );
+    }
+
+    this.session = {
+      uid: user.id,
+      anonLabel: getOrCreateAnonLabel(user.id),
+    };
+
+    return this.session;
+  }
+
+  #initDemo() {
+    let demoUid = null;
+    try {
+      demoUid = localStorage.getItem('hushline_demo_uid');
+      if (!demoUid) {
+        demoUid =
+          typeof crypto !== 'undefined' && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `demo-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        localStorage.setItem('hushline_demo_uid', demoUid);
+      }
+    } catch {
+      demoUid = '00000000-0000-4000-8000-000000000001';
+    }
+
+    const anonLabel = getOrCreateAnonLabel(demoUid);
+    this.session = { uid: demoUid, anonLabel };
+
+    const now = Date.now();
+    const minutesAgo = (m) => new Date(now - m * 60_000).toISOString();
+
+    const p1 = '11111111-1111-4111-8111-111111111101';
+    const p2 = '11111111-1111-4111-8111-111111111102';
+    const p3 = '11111111-1111-4111-8111-111111111103';
+    const p4 = '11111111-1111-4111-8111-111111111104';
+    const g1 = '11111111-1111-4111-8111-111111111201';
+    const g2 = '11111111-1111-4111-8111-111111111202';
+    const g3 = '11111111-1111-4111-8111-111111111203';
+    const g4 = '11111111-1111-4111-8111-111111111204';
+
+    const peerA = '22222222-2222-4222-8222-222222222201';
+    const peerB = '22222222-2222-4222-8222-222222222202';
+    const peerC = '22222222-2222-4222-8222-222222222203';
+    const peerD = '22222222-2222-4222-8222-222222222204';
+    const peerE = '22222222-2222-4222-8222-222222222205';
+    const peerF = '22222222-2222-4222-8222-222222222206';
+
+    const convReq = '33333333-3333-4333-8333-333333333301';
+    const convAct = '33333333-3333-4333-8333-333333333302';
+
+    this.demoStore = {
+      posts: [
+        // --- INDONESIA TIMELINE ---
+        {
+          id: p1,
+          author_uid: peerA,
+          anon_label: 'Anon #27',
+          region: 'id',
+          content:
+            'Kadang yang paling bikin capek kerja bukan tugasnya, tapi pura-pura semangat di rapat pagi padahal semalam overthinking sampai jam 2.',
+          topic_tag: 'Kerja',
+          card_style: 'highlight',
+          likes_count: 18,
+          replies_count: 2,
+          allow_dm: true,
+          is_hidden: false,
+          created_at: minutesAgo(8),
+        },
+        {
+          id: p2,
+          author_uid: peerB,
+          anon_label: 'Anon #63',
+          region: 'id',
+          content:
+            'Unpopular opinion: makan sendirian di kedai kopi sambil baca buku jauh lebih healing daripada nongkrong ramai-ramai tapi semua main HP.',
+          topic_tag: 'Opini',
+          card_style: 'twitter',
+          likes_count: 24,
+          replies_count: 1,
+          allow_dm: true,
+          is_hidden: false,
+          created_at: minutesAgo(26),
+        },
+        {
+          id: p3,
+          author_uid: peerC,
+          anon_label: 'Anon #81',
+          region: 'id',
+          content:
+            'Buat kamu yang lagi merasa tertinggal dari teman-teman seumuran: hidup bukan lomba lari satu jalur. Pelan-pelan asal tetap jalan.',
+          topic_tag: 'Curhat',
+          card_style: 'highlight',
+          likes_count: 41,
+          replies_count: 1,
+          allow_dm: false,
+          is_hidden: false,
+          created_at: minutesAgo(75),
+        },
+        {
+          id: p4,
+          author_uid: peerD,
+          anon_label: 'Anon #09',
+          region: 'id',
+          content:
+            'Baru sadar kalau playlist lagu 2012-2016 ternyata paling ampuh buat nemenin lembur hujan-hujan begini. Ada rekomendasi lagu nostalgia?',
+          topic_tag: 'Random',
+          card_style: 'twitter',
+          likes_count: 9,
+          replies_count: 0,
+          allow_dm: true,
+          is_hidden: false,
+          created_at: minutesAgo(130),
+        },
+        // --- GLOBAL / ENGLISH TIMELINE ---
+        {
+          id: g1,
+          author_uid: peerE,
+          anon_label: 'Anon #44',
+          region: 'global',
+          content:
+            'Honestly, the hardest part of adulthood is realizing nobody actually feels 100% ready—everyone is just quietly figuring it out day by day.',
+          topic_tag: 'Curhat',
+          card_style: 'highlight',
+          likes_count: 34,
+          replies_count: 2,
+          allow_dm: true,
+          is_hidden: false,
+          created_at: minutesAgo(6),
+        },
+        {
+          id: g2,
+          author_uid: peerF,
+          anon_label: 'Anon #52',
+          region: 'global',
+          content:
+            'Hot take: 90% of recurring status meetings could be replaced by a 4-bullet async update and everyone would finish work two hours earlier.',
+          topic_tag: 'Kerja',
+          card_style: 'twitter',
+          likes_count: 29,
+          replies_count: 1,
+          allow_dm: true,
+          is_hidden: false,
+          created_at: minutesAgo(21),
+        },
+        {
+          id: g3,
+          author_uid: peerB,
+          anon_label: 'Anon #63',
+          region: 'global',
+          content:
+            'Late-night walks with rain on the pavement and zero notifications hit harder than any productivity podcast ever could.',
+          topic_tag: 'Opini',
+          card_style: 'highlight',
+          likes_count: 19,
+          replies_count: 0,
+          allow_dm: false,
+          is_hidden: false,
+          created_at: minutesAgo(58),
+        },
+        {
+          id: g4,
+          author_uid: peerE,
+          anon_label: 'Anon #44',
+          region: 'global',
+          content:
+            'Drop the one album you can still listen to front-to-back without skipping a single track.',
+          topic_tag: 'Random',
+          card_style: 'twitter',
+          likes_count: 12,
+          replies_count: 1,
+          allow_dm: true,
+          is_hidden: false,
+          created_at: minutesAgo(110),
+        },
+      ],
+      replies: {
+        [p1]: [
+          {
+            id: '44444444-4444-4444-8444-444444444401',
+            post_id: p1,
+            author_uid: peerB,
+            anon_label: 'Anon #63',
+            content: 'Relate banget. Habis standup meeting langsung butuh kopi dobel.',
+            created_at: minutesAgo(5),
+          },
+          {
+            id: '44444444-4444-4444-8444-444444444402',
+            post_id: p1,
+            author_uid: peerD,
+            anon_label: 'Anon #09',
+            content: 'Jangan lupa istirahat ya, burnout pelan-pelan biasanya mulai dari situ.',
+            created_at: minutesAgo(2),
+          },
+        ],
+        [p2]: [
+          {
+            id: '44444444-4444-4444-8444-444444444403',
+            post_id: p2,
+            author_uid: peerA,
+            anon_label: 'Anon #27',
+            content: 'Setuju! Apalagi duduk di pojok dekat jendela pas sore.',
+            created_at: minutesAgo(14),
+          },
+        ],
+        [p3]: [
+          {
+            id: '44444444-4444-4444-8444-444444444404',
+            post_id: p3,
+            author_uid: peerD,
+            anon_label: 'Anon #09',
+            content: 'Makasih pengingatnya, hari ini lagi butuh banget baca kalimat ini.',
+            created_at: minutesAgo(42),
+          },
+        ],
+        [g1]: [
+          {
+            id: '44444444-4444-4444-8444-444444444405',
+            post_id: g1,
+            author_uid: peerF,
+            anon_label: 'Anon #52',
+            content: 'Weirdly comforting to remember that even senior folks feel this way.',
+            created_at: minutesAgo(4),
+          },
+          {
+            id: '44444444-4444-4444-8444-444444444406',
+            post_id: g1,
+            author_uid: peerB,
+            anon_label: 'Anon #63',
+            content: 'Needed this reminder today, thank you.',
+            created_at: minutesAgo(1),
+          },
+        ],
+        [g2]: [
+          {
+            id: '44444444-4444-4444-8444-444444444407',
+            post_id: g2,
+            author_uid: peerE,
+            anon_label: 'Anon #44',
+            content: '100% agreed. Nothing drains focus faster than a 30-minute meeting right in the middle of deep work.',
+            created_at: minutesAgo(12),
+          },
+        ],
+        [g4]: [
+          {
+            id: '44444444-4444-4444-8444-444444444408',
+            post_id: g4,
+            author_uid: peerF,
+            anon_label: 'Anon #52',
+            content: 'Random Access Memories by Daft Punk — zero skips, every single time.',
+            created_at: minutesAgo(48),
+          },
+        ],
+      },
+      conversations: [
+        {
+          id: convReq,
+          source_post_id: p1,
+          initiator_uid: peerA,
+          recipient_uid: demoUid,
+          initiator_alias: 'Anon #27',
+          recipient_alias: anonLabel,
+          last_message:
+            'Halo! Tadi lihat kamu juga lagi aktif di timeline, boleh ngobrol santai soal burnout kerja?',
+          status: 'REQUEST',
+          updated_at: minutesAgo(4),
+        },
+        {
+          id: convAct,
+          source_post_id: p2,
+          initiator_uid: demoUid,
+          recipient_uid: peerB,
+          initiator_alias: anonLabel,
+          recipient_alias: 'Anon #63',
+          last_message: 'Kalau di Jakarta Selatan biasanya ke kedai kopi mana yang tenang?',
+          status: 'ACTIVE',
+          updated_at: minutesAgo(19),
+        },
+      ],
+      messages: {
+        [convReq]: [
+          {
+            id: '55555555-5555-4555-8555-555555555501',
+            conversation_id: convReq,
+            sender_uid: peerA,
+            text: 'Halo! Tadi lihat kamu juga lagi aktif di timeline, boleh ngobrol santai soal burnout kerja?',
+            created_at: minutesAgo(4),
+          },
+        ],
+        [convAct]: [
+          {
+            id: '55555555-5555-4555-8555-555555555502',
+            conversation_id: convAct,
+            sender_uid: demoUid,
+            text: 'Setuju banget sama pendapatmu soal me-time di kedai kopi!',
+            created_at: minutesAgo(23),
+          },
+          {
+            id: '55555555-5555-4555-8555-555555555503',
+            conversation_id: convAct,
+            sender_uid: peerB,
+            text: 'Kalau di Jakarta Selatan biasanya ke kedai kopi mana yang tenang?',
+            created_at: minutesAgo(19),
+          },
+        ],
+      },
+    };
+
+    return this.session;
+  }
+
+  // ---------------------------------------------------------------------------
+  // POSTS
+  // ---------------------------------------------------------------------------
+
+  async fetchPosts() {
+    if (this.mode === 'demo') {
+      return [...this.demoStore.posts];
+    }
+
+    const { data, error } = await this.supabase
+      .from('posts')
+      .select('*')
+      .eq('is_hidden', false)
+      .order('created_at', { ascending: false })
+      .limit(150);
+
+    if (error) throw new Error(parseServerError(error));
+    return data || [];
+  }
+
+  async createPost({ content, topicTag, cardStyle, allowDm, region = 'id' }) {
+    const normalizedRegion = region === 'global' ? 'global' : 'id';
+    const check = validateContent(content, 'post', normalizedRegion);
+    if (!check.ok) {
+      throw new Error(check.message);
+    }
+
+    if (this.mode === 'demo') {
+      const now = Date.now();
+      this.demoPostTimestamps = this.demoPostTimestamps.filter(
+        (ts) => now - ts < 120_000
+      );
+      if (this.demoPostTimestamps.length >= 5) {
+        throw new Error(
+          normalizedRegion === 'global'
+            ? 'Rate limit reached (max 5 posts per 2 minutes). Please wait a moment.'
+            : 'Batas posting tercapai (maksimal 5 postingan per 2 menit). Coba lagi sebentar.'
+        );
+      }
+      this.demoPostTimestamps.push(now);
+
+      const newPost = {
+        id:
+          typeof crypto !== 'undefined' && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `post-${Date.now()}`,
+        author_uid: this.session.uid,
+        anon_label: this.session.anonLabel,
+        region: normalizedRegion,
+        content: check.cleaned,
+        topic_tag: topicTag,
+        card_style: cardStyle,
+        likes_count: 0,
+        replies_count: 0,
+        allow_dm: Boolean(allowDm),
+        is_hidden: false,
+        created_at: new Date().toISOString(),
+      };
+      this.demoStore.posts.unshift(newPost);
+      this.demoListeners?.onPostInsert?.(newPost);
+      return newPost;
+    }
+
+    const { data, error } = await this.supabase
+      .from('posts')
+      .insert({
+        author_uid: this.session.uid,
+        anon_label: this.session.anonLabel,
+        region: normalizedRegion,
+        content: check.cleaned,
+        topic_tag: topicTag,
+        card_style: cardStyle,
+        allow_dm: Boolean(allowDm),
+      })
+      .select('*')
+      .single();
+
+    if (error) throw new Error(parseServerError(error));
+    return data;
+  }
+
+  async likePost(postId) {
+    if (this.mode === 'demo') {
+      const post = this.demoStore.posts.find((p) => p.id === postId);
+      if (!post) throw new Error('Postingan tidak ditemukan.');
+      post.likes_count += 1;
+      this.demoListeners?.onPostUpdate?.({ ...post });
+      return post.likes_count;
+    }
+
+    const { data, error } = await this.supabase.rpc('increment_post_like', {
+      target_post_id: postId,
+    });
+
+    if (error) throw new Error(parseServerError(error));
+    return data;
+  }
+
+  // ---------------------------------------------------------------------------
+  // REPLIES
+  // ---------------------------------------------------------------------------
+
+  async fetchReplies(postId) {
+    if (this.mode === 'demo') {
+      return [...(this.demoStore.replies[postId] || [])];
+    }
+
+    const { data, error } = await this.supabase
+      .from('replies')
+      .select('*')
+      .eq('post_id', postId)
+      .order('created_at', { ascending: true });
+
+    if (error) throw new Error(parseServerError(error));
+    return data || [];
+  }
+
+  async createReply({ postId, content }) {
+    const check = validateContent(content, 'reply');
+    if (!check.ok) {
+      throw new Error(check.message);
+    }
+
+    if (this.mode === 'demo') {
+      const reply = {
+        id:
+          typeof crypto !== 'undefined' && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `reply-${Date.now()}`,
+        post_id: postId,
+        author_uid: this.session.uid,
+        anon_label: this.session.anonLabel,
+        content: check.cleaned,
+        created_at: new Date().toISOString(),
+      };
+      if (!this.demoStore.replies[postId]) {
+        this.demoStore.replies[postId] = [];
+      }
+      this.demoStore.replies[postId].push(reply);
+
+      const post = this.demoStore.posts.find((p) => p.id === postId);
+      if (post) {
+        post.replies_count += 1;
+        this.demoListeners?.onPostUpdate?.({ ...post });
+      }
+      this.demoListeners?.onReplyInsert?.(reply);
+      return reply;
+    }
+
+    const { data, error } = await this.supabase
+      .from('replies')
+      .insert({
+        post_id: postId,
+        author_uid: this.session.uid,
+        anon_label: this.session.anonLabel,
+        content: check.cleaned,
+      })
+      .select('*')
+      .single();
+
+    if (error) throw new Error(parseServerError(error));
+    return data;
+  }
+
+  // ---------------------------------------------------------------------------
+  // CONVERSATIONS & DIRECT MESSAGES
+  // ---------------------------------------------------------------------------
+
+  async fetchConversations() {
+    if (this.mode === 'demo') {
+      return this.demoStore.conversations
+        .filter((c) => c.status !== 'BLOCKED')
+        .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+    }
+
+    const uid = this.session.uid;
+    const { data, error } = await this.supabase
+      .from('conversations')
+      .select('*')
+      .or(`initiator_uid.eq.${uid},recipient_uid.eq.${uid}`)
+      .neq('status', 'BLOCKED')
+      .order('updated_at', { ascending: false });
+
+    if (error) throw new Error(parseServerError(error));
+    return data || [];
+  }
+
+  async startConversation({ sourcePost, firstMessage }) {
+    if (!sourcePost?.allow_dm) {
+      throw new Error('Pembuat postingan menonaktifkan DM untuk kiriman ini.');
+    }
+    if (sourcePost.author_uid === this.session.uid) {
+      throw new Error('Kamu tidak dapat mengirim DM ke dirimu sendiri.');
+    }
+
+    const check = validateContent(firstMessage, 'message');
+    if (!check.ok) {
+      throw new Error(check.message);
+    }
+
+    const uid = this.session.uid;
+    const targetUid = sourcePost.author_uid;
+
+    if (this.mode === 'demo') {
+      const existing = this.demoStore.conversations.find(
+        (c) =>
+          (c.initiator_uid === uid && c.recipient_uid === targetUid) ||
+          (c.initiator_uid === targetUid && c.recipient_uid === uid)
+      );
+
+      if (existing) {
+        if (existing.status === 'BLOCKED') {
+          throw new Error('Percakapan dengan pengguna ini telah diblokir.');
+        }
+        await this.sendMessage({
+          conversationId: existing.id,
+          text: check.cleaned,
+        });
+        return existing;
+      }
+
+      const convId =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `conv-${Date.now()}`;
+      const nowIso = new Date().toISOString();
+
+      const conv = {
+        id: convId,
+        source_post_id: sourcePost.id,
+        initiator_uid: uid,
+        recipient_uid: targetUid,
+        initiator_alias: this.session.anonLabel,
+        recipient_alias: sourcePost.anon_label,
+        last_message: check.cleaned,
+        status: 'REQUEST',
+        updated_at: nowIso,
+      };
+      this.demoStore.conversations.unshift(conv);
+      this.demoStore.messages[convId] = [];
+      this.demoListeners?.onConversationChange?.({ ...conv });
+
+      await this.sendMessage({
+        conversationId: convId,
+        text: check.cleaned,
+      });
+      return conv;
+    }
+
+    // Cek apakah sudah ada percakapan antara kedua pengguna
+    const { data: existingList, error: findErr } = await this.supabase
+      .from('conversations')
+      .select('*')
+      .or(
+        `and(initiator_uid.eq.${uid},recipient_uid.eq.${targetUid}),and(initiator_uid.eq.${targetUid},recipient_uid.eq.${uid})`
+      )
+      .order('updated_at', { ascending: false })
+      .limit(1);
+
+    if (findErr) throw new Error(parseServerError(findErr));
+
+    const existing = existingList?.[0] || null;
+    if (existing) {
+      if (existing.status === 'BLOCKED') {
+        throw new Error('Percakapan dengan pengguna ini sudah diblokir.');
+      }
+      await this.sendMessage({
+        conversationId: existing.id,
+        text: check.cleaned,
+      });
+      return existing;
+    }
+
+    const { data: newConv, error: convErr } = await this.supabase
+      .from('conversations')
+      .insert({
+        source_post_id: sourcePost.id,
+        initiator_uid: uid,
+        recipient_uid: targetUid,
+        initiator_alias: this.session.anonLabel,
+        recipient_alias: sourcePost.anon_label,
+        last_message: check.cleaned,
+        status: 'REQUEST',
+      })
+      .select('*')
+      .single();
+
+    if (convErr) throw new Error(parseServerError(convErr));
+
+    await this.sendMessage({
+      conversationId: newConv.id,
+      text: check.cleaned,
+    });
+
+    return newConv;
+  }
+
+  async updateConversationStatus(conversationId, nextStatus) {
+    if (!['ACTIVE', 'BLOCKED'].includes(nextStatus)) {
+      throw new Error('Status percakapan tidak valid.');
+    }
+
+    if (this.mode === 'demo') {
+      const conv = this.demoStore.conversations.find(
+        (c) => c.id === conversationId
+      );
+      if (!conv) throw new Error('Percakapan tidak ditemukan.');
+      conv.status = nextStatus;
+      conv.updated_at = new Date().toISOString();
+      this.demoListeners?.onConversationChange?.({ ...conv });
+      return conv;
+    }
+
+    const { data, error } = await this.supabase
+      .from('conversations')
+      .update({
+        status: nextStatus,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', conversationId)
+      .select('*')
+      .single();
+
+    if (error) throw new Error(parseServerError(error));
+    return data;
+  }
+
+  async fetchMessages(conversationId) {
+    if (this.mode === 'demo') {
+      return [...(this.demoStore.messages[conversationId] || [])];
+    }
+
+    const { data, error } = await this.supabase
+      .from('messages')
+      .select('*')
+      .eq('conversation_id', conversationId)
+      .order('created_at', { ascending: true });
+
+    if (error) throw new Error(parseServerError(error));
+    return data || [];
+  }
+
+  async sendMessage({ conversationId, text }) {
+    const check = validateContent(text, 'message');
+    if (!check.ok) {
+      throw new Error(check.message);
+    }
+
+    if (this.mode === 'demo') {
+      const conv = this.demoStore.conversations.find(
+        (c) => c.id === conversationId
+      );
+      if (!conv || conv.status === 'BLOCKED') {
+        throw new Error('Percakapan telah diblokir dan tidak dapat menerima pesan.');
+      }
+
+      const msg = {
+        id:
+          typeof crypto !== 'undefined' && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `msg-${Date.now()}`,
+        conversation_id: conversationId,
+        sender_uid: this.session.uid,
+        text: check.cleaned,
+        created_at: new Date().toISOString(),
+      };
+      if (!this.demoStore.messages[conversationId]) {
+        this.demoStore.messages[conversationId] = [];
+      }
+      this.demoStore.messages[conversationId].push(msg);
+
+      conv.last_message = msg.text;
+      conv.updated_at = msg.created_at;
+      this.demoListeners?.onMessageInsert?.(msg);
+      this.demoListeners?.onConversationChange?.({ ...conv });
+      return msg;
+    }
+
+    const { data, error } = await this.supabase
+      .from('messages')
+      .insert({
+        conversation_id: conversationId,
+        sender_uid: this.session.uid,
+        text: check.cleaned,
+      })
+      .select('*')
+      .single();
+
+    if (error) throw new Error(parseServerError(error));
+    return data;
+  }
+
+  // ---------------------------------------------------------------------------
+  // REALTIME SUBSCRIPTION
+  // ---------------------------------------------------------------------------
+
+  subscribe(handlers) {
+    if (this.mode === 'demo') {
+      this.demoListeners = handlers;
+      handlers.onStatusChange?.('setup_required');
+      return () => {
+        this.demoListeners = null;
+      };
+    }
+
+    this.unsubscribe();
+    handlers.onStatusChange?.('connecting');
+
+    this.channel = this.supabase
+      .channel('hushline-realtime')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'posts' },
+        (payload) => {
+          if (payload.new && !payload.new.is_hidden) {
+            handlers.onPostInsert?.(payload.new);
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'posts' },
+        (payload) => {
+          if (payload.new) {
+            handlers.onPostUpdate?.(payload.new);
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'replies' },
+        (payload) => {
+          if (payload.new) {
+            handlers.onReplyInsert?.(payload.new);
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'conversations' },
+        (payload) => {
+          if (payload.new) {
+            handlers.onConversationChange?.(payload.new);
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'conversations' },
+        (payload) => {
+          if (payload.new) {
+            handlers.onConversationChange?.(payload.new);
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages' },
+        (payload) => {
+          if (payload.new) {
+            handlers.onMessageInsert?.(payload.new);
+          }
+        }
+      )
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          handlers.onStatusChange?.('connected');
+        } else if (
+          status === 'CLOSED' ||
+          status === 'CHANNEL_ERROR' ||
+          status === 'TIMED_OUT'
+        ) {
+          handlers.onStatusChange?.('disconnected');
+        } else {
+          handlers.onStatusChange?.('connecting');
+        }
+      });
+
+    return () => this.unsubscribe();
+  }
+
+  unsubscribe() {
+    if (this.channel && this.supabase) {
+      this.supabase.removeChannel(this.channel);
+      this.channel = null;
+    }
+  }
+}
+
+const dataService = new HushlineDataService();
+
+
+
+
+
+
+
+
+// =============================================================================
+// APPLICATION STATE
+// =============================================================================
+
+const state = {
+  ready: false,
+  bootError: null,
+  session: { uid: null, anonLabel: 'Anon #--' },
+  connectionStatus: 'connecting', // 'connected' | 'connecting' | 'disconnected' | 'setup_required'
+  showSetupBanner: false,
+
+  region: getSavedRegion(), // 'id' | 'global'
+  activeTab: 'feed', // 'feed' | 'dm'
+  sortBy: 'latest', // 'latest' | 'popular'
+  topicFilter: 'Semua',
+
+  composer: {
+    text: '',
+    topic: 'Curhat',
+    cardStyle: 'twitter', // 'twitter' | 'highlight'
+    allowDm: true,
+    error: '',
+    submitting: false,
+  },
+
+  posts: [],
+  hiddenPostIds: getHiddenPostIds(),
+  likedPostIds: getLikedPostIds(),
+
+  expandedPostIds: new Set(),
+  repliesByPost: {}, // { [postId]: Reply[] }
+  loadingRepliesFor: new Set(),
+  replyDrafts: {}, // { [postId]: string }
+  replyErrors: {}, // { [postId]: string }
+  replySubmitting: new Set(),
+
+  conversations: [],
+  activeConversationId: null,
+  messagesByConv: {}, // { [convId]: Message[] }
+  loadingMessagesFor: new Set(),
+  dmDraft: '',
+  dmError: '',
+  dmSubmitting: false,
+
+  dmModal: {
+    open: false,
+    post: null,
+    text: '',
+    error: '',
+    submitting: false,
+  },
+
+  toasts: [],
+};
+
+// =============================================================================
+// TOAST NOTIFICATIONS
+// =============================================================================
+
+function showToast(message, variant = 'default') {
+  const id = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  state.toasts.push({ id, message, variant });
+  renderToasts();
+
+  window.setTimeout(() => {
+    state.toasts = state.toasts.filter((t) => t.id !== id);
+    renderToasts();
+  }, 3600);
+}
+
+function renderToasts() {
+  const stack = document.getElementById('toast-stack');
+  if (!stack) return;
+  stack.innerHTML = state.toasts
+    .map(
+      (t) =>
+        `<div class="toast ${escapeHtml(t.variant)}" role="status">${escapeHtml(
+          t.message
+        )}</div>`
+    )
+    .join('');
+}
+
+// =============================================================================
+// DERIVED DATA HELPERS
+// =============================================================================
+
+function getVisiblePosts() {
+  const filtered = state.posts.filter((post) => {
+    if (post.is_hidden) return false;
+    if (state.hiddenPostIds.has(post.id)) return false;
+    const postRegion = post.region || 'id';
+    if (postRegion !== state.region) return false;
+    if (state.topicFilter !== 'Semua' && post.topic_tag !== state.topicFilter) {
+      return false;
+    }
+    return true;
+  });
+
+  if (state.sortBy === 'popular') {
+    return [...filtered].sort((a, b) => {
+      const scoreB = (b.likes_count || 0) + (b.replies_count || 0);
+      const scoreA = (a.likes_count || 0) + (a.replies_count || 0);
+      if (scoreB !== scoreA) return scoreB - scoreA;
+      return new Date(b.created_at) - new Date(a.created_at);
+    });
+  }
+
+  return [...filtered].sort(
+    (a, b) => new Date(b.created_at) - new Date(a.created_at)
+  );
+}
+
+function getVisibleConversations() {
+  return state.conversations
+    .filter((c) => c.status !== 'BLOCKED')
+    .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+}
+
+function getIncomingRequestCount() {
+  const uid = state.session.uid;
+  return state.conversations.filter(
+    (c) => c.status === 'REQUEST' && c.recipient_uid === uid
+  ).length;
+}
+
+function getPeerInfo(conv) {
+  const isInitiator = conv.initiator_uid === state.session.uid;
+  return {
+    peerUid: isInitiator ? conv.recipient_uid : conv.initiator_uid,
+    peerAlias: isInitiator ? conv.recipient_alias : conv.initiator_alias,
+    isIncomingRequest:
+      conv.status === 'REQUEST' && conv.recipient_uid === state.session.uid,
+    isOutgoingRequest:
+      conv.status === 'REQUEST' && conv.initiator_uid === state.session.uid,
+  };
+}
+
+function getHighlightThemeClass(topicTag) {
+  const map = {
+    Curhat: 'highlight-curhat',
+    Opini: 'highlight-opini',
+    Kerja: 'highlight-kerja',
+    Random: 'highlight-random',
+  };
+  return map[topicTag] || 'highlight-random';
+}
+
+function getConnectionStatusUI() {
+  const t = getCopy(state.region);
+  switch (state.connectionStatus) {
+    case 'connected':
+      return {
+        label: t.statusConnected,
+        cls: 'connected',
+        clickable: false,
+      };
+    case 'setup_required':
+      return {
+        label: t.statusSetup,
+        cls: 'setup_required',
+        clickable: true,
+      };
+    case 'disconnected':
+      return {
+        label: t.statusReconnecting,
+        cls: 'disconnected',
+        clickable: false,
+      };
+    default:
+      return {
+        label: t.statusConnecting,
+        cls: 'connecting',
+        clickable: false,
+      };
+  }
+}
+
+// =============================================================================
+// RENDER FUNCTIONS
+// =============================================================================
+
+function renderAvatar(alias, seed, size = 'md') {
+  const meta = getAvatarMeta(alias, seed);
+  const sizeClass = size === 'sm' ? 'avatar-sm' : '';
+  return `<span class="avatar ${sizeClass}" style="background:${meta.bg};color:${meta.fg};border-color:${meta.ring};" aria-hidden="true">${escapeHtml(
+    meta.badge
+  )}</span>`;
+}
+
+function renderShell() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="header-inner">
+          <div class="brand-group">
+            <span class="brand-mark">${icons.brand}</span>
+            <h1 class="brand-title">Hushline</h1>
+          </div>
+          <div class="header-meta" id="header-meta"></div>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content"></main>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <div class="bottom-nav-inner" id="bottom-nav-inner"></div>
+      </nav>
+    </div>
+
+    <div id="modal-root"></div>
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+  `;
+
+  bindGlobalEvents();
+  renderAll();
+}
+
+function renderHeaderMeta() {
+  const el = document.getElementById('header-meta');
+  if (!el) return;
+
+  const t = getCopy(state.region);
+  const myAvatar = getAvatarMeta(state.session.anonLabel, state.session.uid);
+  const statusUi = getConnectionStatusUI();
+
+  const statusTag = statusUi.clickable
+    ? `<button type="button" id="status-setup-btn" class="status-badge ${statusUi.cls}" title="${escapeHtml(
+        t.statusSetup
+      )}">
+         <span class="status-dot"></span>
+         <span>${escapeHtml(statusUi.label)}</span>
+       </button>`
+    : `<span class="status-badge ${statusUi.cls}" id="connection-status-badge">
+         <span class="status-dot"></span>
+         <span>${escapeHtml(statusUi.label)}</span>
+       </span>`;
+
+  el.innerHTML = `
+    <div class="header-region-toggle" role="tablist" aria-label="Select timeline & language">
+      <button
+        type="button"
+        id="region-tab-global"
+        role="tab"
+        aria-selected="${state.region === 'global'}"
+        aria-label="Global (English)"
+        title="Global Timeline (English)"
+        class="header-region-btn ${state.region === 'global' ? 'active' : ''}"
+        data-action="set-region"
+        data-region="global"
+      >🌐</button>
+      <button
+        type="button"
+        id="region-tab-id"
+        role="tab"
+        aria-selected="${state.region === 'id'}"
+        aria-label="Bahasa Indonesia"
+        title="Timeline Indonesia (Bahasa Indonesia)"
+        class="header-region-btn ${state.region === 'id' ? 'active' : ''}"
+        data-action="set-region"
+        data-region="id"
+      >🇮🇩</button>
+    </div>
+    <div class="session-pill" title="${escapeHtml(t.sessionTitle)}">
+      <span class="session-pill-dot" style="background:${myAvatar.bg};color:${myAvatar.fg};">${escapeHtml(
+        myAvatar.badge
+      )}</span>
+      <span class="session-pill-label">${escapeHtml(state.session.anonLabel)}</span>
+    </div>
+    ${statusTag}
+  `;
+}
+
+function renderBottomNav() {
+  const el = document.getElementById('bottom-nav-inner');
+  if (!el) return;
+
+  const t = getCopy(state.region);
+  const reqCount = getIncomingRequestCount();
+  const badgeHtml =
+    reqCount > 0
+      ? `<span class="nav-badge" id="dm-request-badge" aria-label="${reqCount} DM requests">${
+          reqCount > 99 ? '99+' : reqCount
+        }</span>`
+      : '';
+
+  el.innerHTML = `
+    <button
+      type="button"
+      id="nav-tab-feed"
+      class="nav-tab-btn ${state.activeTab === 'feed' ? 'active' : ''}"
+      data-action="switch-tab"
+      data-tab="feed"
+    >
+      <span class="nav-icon-wrap">${icons.feed}</span>
+      <span>${escapeHtml(t.navFeed)}</span>
+    </button>
+    <button
+      type="button"
+      id="nav-tab-dm"
+      class="nav-tab-btn ${state.activeTab === 'dm' ? 'active' : ''}"
+      data-action="switch-tab"
+      data-tab="dm"
+    >
+      <span class="nav-icon-wrap">${icons.dm}${badgeHtml}</span>
+      <span>${escapeHtml(t.navDm)}</span>
+    </button>
+  `;
+}
+
+function renderSetupBanner() {
+  if (state.connectionStatus !== 'setup_required' || !state.showSetupBanner) {
+    return '';
+  }
+
+  const t = getCopy(state.region);
+  return `
+    <section class="setup-banner" aria-label="Supabase setup guide">
+      <div class="setup-banner-top">
+        <div class="setup-banner-title">
+          ${icons.alert}
+          <span>${escapeHtml(t.setupTitle)}</span>
+        </div>
+        <button type="button" class="icon-btn-subtle" data-action="dismiss-setup" aria-label="Close setup info">
+          ${icons.close}
+        </button>
+      </div>
+      <p class="setup-banner-body">${escapeHtml(t.setupBody)}</p>
+      <ol class="setup-banner-steps">
+        <li>${escapeHtml(t.setupStep1)}</li>
+        <li>${escapeHtml(t.setupStep2)}</li>
+        <li>${escapeHtml(t.setupStep3)}</li>
+      </ol>
+    </section>
+  `;
+}
+
+function renderFeedView() {
+  const main = document.getElementById('main-content');
+  if (!main) return;
+
+  main.classList.remove('view-dm');
+  const t = getCopy(state.region);
+
+  const isHighlight = state.composer.cardStyle === 'highlight';
+  const charLen = state.composer.text.length;
+  const counterCls =
+    charLen > LIMITS.post ? 'over' : charLen >= 240 ? 'warn' : '';
+
+  main.innerHTML = `
+    ${renderSetupBanner()}
+
+    ${
+      state.bootError
+        ? `<div class="composer-error" style="margin-bottom:14px;">${icons.alert}<span>${escapeHtml(
+            state.bootError
+          )}</span></div>`
+        : ''
+    }
+
+    <section class="composer-card" aria-label="Anonymous post composer">
+      <form id="post-composer-form" novalidate>
+        <div class="composer-header">
+          <div class="composer-identity">
+            ${renderAvatar(state.session.anonLabel, state.session.uid)}
+            <div>
+              <span class="composer-alias">${escapeHtml(state.session.anonLabel)}</span>
+              <span class="composer-sub">${escapeHtml(t.composerSub)}</span>
+            </div>
+          </div>
+
+          <div class="style-switcher" role="group" aria-label="Card style">
+            <button
+              type="button"
+              id="style-twitter-btn"
+              class="style-option ${!isHighlight ? 'active' : ''}"
+              data-action="set-card-style"
+              data-style="twitter"
+            >
+              ${icons.alignLeft}
+              <span>${escapeHtml(t.styleTwitter)}</span>
+            </button>
+            <button
+              type="button"
+              id="style-highlight-btn"
+              class="style-option ${isHighlight ? 'active' : ''}"
+              data-action="set-card-style"
+              data-style="highlight"
+            >
+              ${icons.sparkles}
+              <span>${escapeHtml(t.styleHighlight)}</span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="composer-input-wrap"
+          class="composer-input-wrap ${
+            isHighlight
+              ? `preview-highlight ${getHighlightThemeClass(state.composer.topic)}`
+              : ''
+          }"
+        >
+          <textarea
+            id="composer-textarea"
+            class="composer-textarea"
+            maxlength="320"
+            placeholder="${escapeHtml(
+              isHighlight ? t.placeholderHighlight : t.placeholderTwitter
+            )}"
+            aria-label="Write an anonymous post"
+          >${escapeHtml(state.composer.text)}</textarea>
+        </div>
+
+        <div id="composer-error-slot">
+          ${
+            state.composer.error
+              ? `<div class="composer-error" role="alert">${icons.alert}<span>${escapeHtml(
+                  state.composer.error
+                )}</span></div>`
+              : ''
+          }
+        </div>
+
+        <div class="composer-controls">
+          <div class="topic-selector" role="group" aria-label="Select topic">
+            ${POST_TOPICS.map(
+              (topic) => `
+              <button
+                type="button"
+                class="topic-pill-btn ${state.composer.topic === topic ? 'active' : ''}"
+                data-action="set-composer-topic"
+                data-topic="${topic}"
+              >${escapeHtml(getTopicLabel(topic, state.region))}</button>
+            `
+            ).join('')}
+          </div>
+        </div>
+
+        <div class="composer-footer">
+          <label class="dm-toggle-label" for="allow-dm-checkbox">
+            <span class="toggle-switch">
+              <input
+                type="checkbox"
+                id="allow-dm-checkbox"
+                ${state.composer.allowDm ? 'checked' : ''}
+              />
+              <span class="toggle-track"></span>
+            </span>
+            <span>${escapeHtml(t.allowDm)}</span>
+          </label>
+
+          <div class="composer-submit-group">
+            <span id="composer-char-counter" class="char-counter ${counterCls}">
+              ${charLen}/${LIMITS.post}
+            </span>
+            <button
+              type="submit"
+              id="composer-submit-btn"
+              class="btn-primary"
+              ${state.composer.submitting ? 'disabled' : ''}
+            >
+              ${icons.send}
+              <span>${escapeHtml(
+                state.composer.submitting ? t.submittingPost : t.submitPost
+              )}</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="feed-controls" aria-label="Sort and filter timeline">
+      <div class="sort-tabs" role="tablist" aria-label="Sort posts">
+        <button
+          type="button"
+          id="sort-tab-latest"
+          role="tab"
+          aria-selected="${state.sortBy === 'latest'}"
+          class="sort-tab-btn ${state.sortBy === 'latest' ? 'active' : ''}"
+          data-action="set-sort"
+          data-sort="latest"
+        >${escapeHtml(t.sortLatest)}</button>
+        <button
+          type="button"
+          id="sort-tab-popular"
+          role="tab"
+          aria-selected="${state.sortBy === 'popular'}"
+          class="sort-tab-btn ${state.sortBy === 'popular' ? 'active' : ''}"
+          data-action="set-sort"
+          data-sort="popular"
+        >${escapeHtml(t.sortPopular)}</button>
+      </div>
+
+      <div class="topic-chips-row" role="group" aria-label="Filter by topic">
+        ${FEED_TOPICS.map(
+          (topic) => `
+          <button
+            type="button"
+            class="topic-chip ${state.topicFilter === topic ? 'active' : ''}"
+            data-action="set-topic-filter"
+            data-topic="${topic}"
+          >${escapeHtml(getTopicLabel(topic, state.region))}</button>
+        `
+        ).join('')}
+      </div>
+    </section>
+
+    <section id="feed-list-container" class="feed-list" aria-label="Posts timeline"></section>
+  `;
+
+  renderFeedList();
+}
+
+function renderFeedList() {
+  const container = document.getElementById('feed-list-container');
+  if (!container) return;
+
+  const t = getCopy(state.region);
+  const visiblePosts = getVisiblePosts();
+
+  if (!state.ready) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <p class="empty-title">${escapeHtml(t.loadingFeedTitle)}</p>
+        <p class="empty-desc">${escapeHtml(t.loadingFeedDesc)}</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (visiblePosts.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <p class="empty-title">${escapeHtml(t.emptyFeedTitle)}</p>
+        <p class="empty-desc">${escapeHtml(t.emptyFeedDesc)}</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = visiblePosts.map((post) => renderPostCard(post)).join('');
+}
+
+function renderPostCard(post) {
+  const t = getCopy(state.region);
+  const isOwn = post.author_uid === state.session.uid;
+  const isLiked = state.likedPostIds.has(post.id);
+  const isExpanded = state.expandedPostIds.has(post.id);
+  const canDm = Boolean(post.allow_dm) && !isOwn;
+
+  const bodyHtml =
+    post.card_style === 'highlight'
+      ? `<div class="post-body-highlight ${getHighlightThemeClass(
+          post.topic_tag
+        )}"><span>${formatSafeText(post.content)}</span></div>`
+      : `<p class="post-body-twitter">${formatSafeText(post.content)}</p>`;
+
+  const dmButtonTitle = isOwn
+    ? t.dmTitleOwn
+    : post.allow_dm
+      ? t.dmTitleAllowed(post.anon_label)
+      : t.dmTitleDisabled;
+
+  return `
+    <article class="post-card" data-post-id="${escapeHtml(post.id)}">
+      <div class="post-header">
+        <div class="post-author">
+          ${renderAvatar(post.anon_label, post.author_uid || post.anon_label)}
+          <div class="post-author-meta">
+            <div class="post-author-row">
+              <span class="post-alias">${escapeHtml(post.anon_label)}</span>
+              ${isOwn ? `<span class="post-self-tag">${escapeHtml(t.youTag)}</span>` : ''}
+            </div>
+            <time class="post-time" datetime="${escapeHtml(post.created_at)}">${escapeHtml(
+              formatRelativeTime(post.created_at, state.region)
+            )}</time>
+          </div>
+        </div>
+        <span class="topic-badge" data-topic="${escapeHtml(post.topic_tag)}">${escapeHtml(
+          getTopicLabel(post.topic_tag, state.region)
+        )}</span>
+      </div>
+
+      ${bodyHtml}
+
+      <div class="post-actions">
+        <div class="post-actions-main">
+          <button
+            type="button"
+            class="action-btn ${isExpanded ? 'is-active' : ''}"
+            data-action="toggle-replies"
+            data-post-id="${escapeHtml(post.id)}"
+            aria-expanded="${isExpanded}"
+          >
+            ${icons.reply}
+            <span>${escapeHtml(t.repliesBtn)}</span>
+            <strong>${post.replies_count || 0}</strong>
+          </button>
+
+          <button
+            type="button"
+            class="action-btn ${isLiked ? 'is-liked' : ''}"
+            data-action="like-post"
+            data-post-id="${escapeHtml(post.id)}"
+            aria-label="Like post"
+          >
+            ${isLiked ? icons.heartFilled : icons.heart}
+            <strong>${post.likes_count || 0}</strong>
+          </button>
+
+          <button
+            type="button"
+            class="action-btn"
+            data-action="open-dm-modal"
+            data-post-id="${escapeHtml(post.id)}"
+            title="${escapeHtml(dmButtonTitle)}"
+            ${canDm ? '' : 'disabled'}
+          >
+            ${icons.mail}
+            <span>${escapeHtml(post.allow_dm ? t.dmBtn : t.dmOffBtn)}</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="action-btn report-btn"
+          data-action="report-post"
+          data-post-id="${escapeHtml(post.id)}"
+          title="${escapeHtml(t.reportTitle)}"
+        >
+          ${icons.flag}
+          <span>${escapeHtml(t.reportBtn)}</span>
+        </button>
+      </div>
+
+      ${isExpanded ? renderReplyThread(post.id) : ''}
+    </article>
+  `;
+}
+
+function renderReplyThread(postId) {
+  const t = getCopy(state.region);
+  const replies = state.repliesByPost[postId] || [];
+  const loading = state.loadingRepliesFor.has(postId);
+  const draft = state.replyDrafts[postId] || '';
+  const err = state.replyErrors[postId] || '';
+  const submitting = state.replySubmitting.has(postId);
+  const counterCls =
+    draft.length > LIMITS.reply ? 'over' : draft.length >= 240 ? 'warn' : '';
+
+  const listHtml = loading
+    ? `<p class="reply-empty">${escapeHtml(t.loadingReplies)}</p>`
+    : replies.length === 0
+      ? `<p class="reply-empty">${escapeHtml(t.emptyReplies)}</p>`
+      : `<div class="reply-list">
+          ${replies
+            .map(
+              (r) => `
+            <div class="reply-item">
+              ${renderAvatar(r.anon_label, r.author_uid || r.anon_label, 'sm')}
+              <div class="reply-content-wrap">
+                <div class="reply-meta">
+                  <span class="reply-alias">${escapeHtml(r.anon_label)}</span>
+                  <span class="reply-time">· ${escapeHtml(
+                    formatRelativeTime(r.created_at, state.region)
+                  )}</span>
+                </div>
+                <p class="reply-text">${formatSafeText(r.content)}</p>
+              </div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>`;
+
+  return `
+    <div class="reply-thread" data-thread-post-id="${escapeHtml(postId)}">
+      ${listHtml}
+
+      <form class="reply-form" data-reply-form-post-id="${escapeHtml(postId)}" novalidate>
+        <div class="reply-input-row">
+          <textarea
+            class="reply-input"
+            rows="1"
+            maxlength="320"
+            data-reply-input="${escapeHtml(postId)}"
+            placeholder="${escapeHtml(t.replyPlaceholder)}"
+          >${escapeHtml(draft)}</textarea>
+          <button type="submit" class="btn-primary" style="padding:9px 14px;" ${
+            submitting ? 'disabled' : ''
+          }>
+            ${icons.send}
+            <span>${submitting ? '...' : escapeHtml(t.replySubmit)}</span>
+          </button>
+        </div>
+        <div class="reply-form-meta">
+          <span>${escapeHtml(t.replyingAs)} <strong>${escapeHtml(
+            state.session.anonLabel
+          )}</strong></span>
+          <span class="char-counter ${counterCls}" data-reply-counter="${escapeHtml(
+            postId
+          )}">${draft.length}/${LIMITS.reply}</span>
+        </div>
+        <div data-reply-error-slot="${escapeHtml(postId)}">
+          ${
+            err
+              ? `<div class="composer-error" role="alert">${icons.alert}<span>${escapeHtml(
+                  err
+                )}</span></div>`
+              : ''
+          }
+        </div>
+      </form>
+    </div>
+  `;
+}
+
+function renderDmView() {
+  const main = document.getElementById('main-content');
+  if (!main) return;
+
+  main.classList.add('view-dm');
+  const t = getCopy(state.region);
+
+  const convs = getVisibleConversations();
+  const activeConv =
+    convs.find((c) => c.id === state.activeConversationId) || null;
+
+  if (state.activeConversationId && !activeConv) {
+    state.activeConversationId = null;
+  }
+
+  const incomingRequests = convs.filter(
+    (c) => c.status === 'REQUEST' && c.recipient_uid === state.session.uid
+  );
+  const otherConvs = convs.filter(
+    (c) => !(c.status === 'REQUEST' && c.recipient_uid === state.session.uid)
+  );
+
+  const renderConvItem = (conv) => {
+    const peer = getPeerInfo(conv);
+    const isActive = conv.id === state.activeConversationId;
+    const pill = peer.isIncomingRequest
+      ? `<span class="conv-status-pill request-in">${escapeHtml(t.dmPillRequestIn)}</span>`
+      : peer.isOutgoingRequest
+        ? `<span class="conv-status-pill request-out">${escapeHtml(t.dmPillRequestOut)}</span>`
+        : '';
+
+    return `
+      <button
+        type="button"
+        class="conv-item ${isActive ? 'active' : ''}"
+        data-action="select-conversation"
+        data-conv-id="${escapeHtml(conv.id)}"
+      >
+        ${renderAvatar(peer.peerAlias, peer.peerUid)}
+        <div class="conv-item-body">
+          <div class="conv-item-top">
+            <span class="conv-peer-name">
+              <span>${escapeHtml(peer.peerAlias)}</span>
+              ${pill}
+            </span>
+            <span class="conv-time">${escapeHtml(
+              formatRelativeTime(conv.updated_at, state.region)
+            )}</span>
+          </div>
+          <p class="conv-preview">${escapeHtml(conv.last_message || '...')}</p>
+        </div>
+      </button>
+    `;
+  };
+
+  let listContent = '';
+  if (convs.length === 0) {
+    listContent = `
+      <div class="empty-state-inner">
+        <p class="empty-title">${escapeHtml(t.dmEmptyListTitle)}</p>
+        <p class="empty-desc">${escapeHtml(t.dmEmptyListDesc)}</p>
+      </div>
+    `;
+  } else {
+    if (incomingRequests.length > 0) {
+      listContent += `<div class="dm-section-label">${escapeHtml(
+        t.dmIncomingSection(incomingRequests.length)
+      )}</div>`;
+      listContent += incomingRequests.map(renderConvItem).join('');
+    }
+    if (otherConvs.length > 0) {
+      listContent += `<div class="dm-section-label">${escapeHtml(
+        t.dmChatsSection(otherConvs.length)
+      )}</div>`;
+      listContent += otherConvs.map(renderConvItem).join('');
+    }
+  }
+
+  let chatPaneHtml = `
+    <div class="empty-state-inner">
+      <p class="empty-title">${escapeHtml(t.dmSelectTitle)}</p>
+      <p class="empty-desc">${escapeHtml(t.dmSelectDesc)}</p>
+    </div>
+  `;
+
+  if (activeConv) {
+    const peer = getPeerInfo(activeConv);
+    const messages = state.messagesByConv[activeConv.id] || [];
+    const loadingMsgs = state.loadingMessagesFor.has(activeConv.id);
+    const counterCls =
+      state.dmDraft.length > LIMITS.message
+        ? 'over'
+        : state.dmDraft.length >= 440
+          ? 'warn'
+          : '';
+
+    const requestBarHtml = peer.isIncomingRequest
+      ? `
+        <div class="request-decision-bar">
+          <p class="request-decision-text">${escapeHtml(
+            t.dmRequestPrompt(peer.peerAlias)
+          )}</p>
+          <div class="request-decision-actions">
+            <button
+              type="button"
+              id="btn-accept-request"
+              class="btn-primary"
+              data-action="accept-request"
+              data-conv-id="${escapeHtml(activeConv.id)}"
+            >
+              ${icons.check}
+              <span>${escapeHtml(t.dmAcceptBtn)}</span>
+            </button>
+            <button
+              type="button"
+              id="btn-block-request"
+              class="btn-danger-soft"
+              data-action="block-request"
+              data-conv-id="${escapeHtml(activeConv.id)}"
+            >
+              ${icons.ban}
+              <span>${escapeHtml(t.dmDeclineBlockBtn)}</span>
+            </button>
+          </div>
+        </div>
+      `
+      : '';
+
+    const messagesHtml = loadingMsgs
+      ? `<p class="reply-empty" style="margin:auto;">${escapeHtml(t.dmLoadingMsgs)}</p>`
+      : messages.length === 0
+        ? `<p class="reply-empty" style="margin:auto;">${escapeHtml(t.dmEmptyMsgs)}</p>`
+        : messages
+            .map((msg) => {
+              const isMe = msg.sender_uid === state.session.uid;
+              return `
+                <div class="msg-row ${isMe ? 'me' : 'peer'}">
+                  <div class="msg-bubble">${formatSafeText(msg.text)}</div>
+                  <span class="msg-time">${escapeHtml(
+                    formatClockTime(msg.created_at)
+                  )}</span>
+                </div>
+              `;
+            })
+            .join('');
+
+    const footerComposerHtml = peer.isIncomingRequest
+      ? `<div class="chat-notice">${escapeHtml(t.dmAcceptNotice)}</div>`
+      : `
+        <form id="dm-chat-form" class="chat-composer" novalidate>
+          ${
+            peer.isOutgoingRequest
+              ? `<div style="font-size:0.76rem;color:var(--warning);font-weight:600;">${escapeHtml(
+                  t.dmWaitingNotice(peer.peerAlias)
+                )}</div>`
+              : ''
+          }
+          <div class="chat-composer-row">
+            <textarea
+              id="dm-chat-input"
+              class="chat-input"
+              rows="1"
+              maxlength="540"
+              placeholder="${escapeHtml(t.dmInputPlaceholder)}"
+            >${escapeHtml(state.dmDraft)}</textarea>
+            <button
+              type="submit"
+              id="dm-send-btn"
+              class="btn-primary"
+              style="padding:10px 16px;"
+              ${state.dmSubmitting ? 'disabled' : ''}
+            >
+              ${icons.send}
+              <span>${escapeHtml(t.dmSendBtn)}</span>
+            </button>
+          </div>
+          <div class="reply-form-meta">
+            <span>${escapeHtml(t.dmFooterHint)}</span>
+            <span id="dm-char-counter" class="char-counter ${counterCls}">${
+              state.dmDraft.length
+            }/${LIMITS.message}</span>
+          </div>
+          <div id="dm-error-slot">
+            ${
+              state.dmError
+                ? `<div class="composer-error" role="alert">${icons.alert}<span>${escapeHtml(
+                    state.dmError
+                  )}</span></div>`
+                : ''
+            }
+          </div>
+        </form>
+      `;
+
+    chatPaneHtml = `
+      <div class="chat-room-header">
+        <div class="chat-peer-info">
+          <button
+            type="button"
+            class="chat-back-btn"
+            data-action="close-chat-mobile"
+            aria-label="Back to DM list"
+          >${icons.back}</button>
+          ${renderAvatar(peer.peerAlias, peer.peerUid)}
+          <div>
+            <strong style="font-size:0.94rem;">${escapeHtml(peer.peerAlias)}</strong>
+            <span class="chat-peer-subtitle">${escapeHtml(
+              activeConv.status === 'ACTIVE' ? t.dmStatusActive : t.dmStatusRequest
+            )}</span>
+          </div>
+        </div>
+        ${
+          activeConv.status === 'ACTIVE'
+            ? `<button
+                type="button"
+                class="btn-danger-soft"
+                style="padding:6px 11px;font-size:0.76rem;"
+                data-action="block-request"
+                data-conv-id="${escapeHtml(activeConv.id)}"
+              >${icons.ban}<span>${escapeHtml(t.dmBlockBtn)}</span></button>`
+            : ''
+        }
+      </div>
+
+      ${requestBarHtml}
+
+      <div class="chat-messages" id="chat-messages-scroll">
+        ${messagesHtml}
+      </div>
+
+      ${footerComposerHtml}
+    `;
+  }
+
+  main.innerHTML = `
+    ${renderSetupBanner()}
+    <div class="dm-layout ${activeConv ? 'has-active-chat' : ''}">
+      <section class="dm-panel dm-list-pane" aria-label="DM conversations">
+        <div class="dm-panel-header">
+          <h2 class="dm-panel-title">${escapeHtml(t.dmHeader)}</h2>
+          <span style="font-size:0.76rem;color:var(--ink-tertiary);font-weight:600;">${escapeHtml(
+            t.dmCount(convs.length)
+          )}</span>
+        </div>
+        <div class="conv-list">${listContent}</div>
+      </section>
+
+      <section class="dm-panel dm-chat-pane" aria-label="DM chat room">
+        ${chatPaneHtml}
+      </section>
+    </div>
+  `;
+
+  scrollChatToBottom();
+}
+
+function scrollChatToBottom() {
+  const scroller = document.getElementById('chat-messages-scroll');
+  if (scroller) {
+    scroller.scrollTop = scroller.scrollHeight;
+  }
+}
+
+function renderDmModal() {
+  const root = document.getElementById('modal-root');
+  if (!root) return;
+
+  if (!state.dmModal.open || !state.dmModal.post) {
+    root.innerHTML = '';
+    return;
+  }
+
+  const t = getCopy(state.region);
+  const post = state.dmModal.post;
+  const counterCls =
+    state.dmModal.text.length > LIMITS.message
+      ? 'over'
+      : state.dmModal.text.length >= 440
+        ? 'warn'
+        : '';
+
+  root.innerHTML = `
+    <div class="modal-backdrop" data-action="close-dm-modal-backdrop">
+      <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="dm-modal-title">
+        <div class="modal-header">
+          <h2 class="modal-title" id="dm-modal-title">${escapeHtml(
+            t.modalTitle(post.anon_label)
+          )}</h2>
+          <button type="button" class="icon-btn-subtle" data-action="close-dm-modal" aria-label="Close modal">
+            ${icons.close}
+          </button>
+        </div>
+
+        <div class="modal-quote">
+          "${escapeHtml(
+            post.content.length > 130
+              ? `${post.content.slice(0, 130)}…`
+              : post.content
+          )}"
+        </div>
+
+        <form id="dm-modal-form" novalidate>
+          <textarea
+            id="dm-modal-textarea"
+            class="chat-input"
+            style="width:100%;min-height:96px;"
+            maxlength="540"
+            placeholder="${escapeHtml(t.modalPlaceholder)}"
+          >${escapeHtml(state.dmModal.text)}</textarea>
+
+          <div id="dm-modal-error-slot">
+            ${
+              state.dmModal.error
+                ? `<div class="composer-error" role="alert">${icons.alert}<span>${escapeHtml(
+                    state.dmModal.error
+                  )}</span></div>`
+                : ''
+            }
+          </div>
+
+          <div class="modal-actions">
+            <span id="dm-modal-counter" class="char-counter ${counterCls}">${
+              state.dmModal.text.length
+            }/${LIMITS.message}</span>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn-secondary" data-action="close-dm-modal">${escapeHtml(
+                t.modalCancel
+              )}</button>
+              <button type="submit" id="dm-modal-submit" class="btn-primary" ${
+                state.dmModal.submitting ? 'disabled' : ''
+              }>
+                ${icons.send}
+                <span>${escapeHtml(
+                  state.dmModal.submitting ? t.submittingPost : t.modalSend
+                )}</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+
+  window.requestAnimationFrame(() => {
+    document.getElementById('dm-modal-textarea')?.focus();
+  });
+}
+
+function renderAll() {
+  document.documentElement.lang = state.region === 'global' ? 'en' : 'id';
+  renderHeaderMeta();
+  renderBottomNav();
+  if (state.activeTab === 'feed') {
+    renderFeedView();
+  } else {
+    renderDmView();
+  }
+  renderDmModal();
+}
+
+// =============================================================================
+// TARGETED UPDATE HELPERS
+// =============================================================================
+
+function updateComposerCharCounter() {
+  const counter = document.getElementById('composer-char-counter');
+  if (!counter) return;
+  const len = state.composer.text.length;
+  counter.textContent = `${len}/${LIMITS.post}`;
+  counter.className = `char-counter ${
+    len > LIMITS.post ? 'over' : len >= 240 ? 'warn' : ''
+  }`;
+}
+
+function updateComposerErrorUI() {
+  const slot = document.getElementById('composer-error-slot');
+  if (!slot) return;
+  slot.innerHTML = state.composer.error
+    ? `<div class="composer-error" role="alert">${icons.alert}<span>${escapeHtml(
+        state.composer.error
+      )}</span></div>`
+    : '';
+}
+
+function updateDmErrorUI() {
+  const slot = document.getElementById('dm-error-slot');
+  if (!slot) return;
+  slot.innerHTML = state.dmError
+    ? `<div class="composer-error" role="alert">${icons.alert}<span>${escapeHtml(
+        state.dmError
+      )}</span></div>`
+    : '';
+}
+
+function updateModalErrorUI() {
+  const slot = document.getElementById('dm-modal-error-slot');
+  if (!slot) return;
+  slot.innerHTML = state.dmModal.error
+    ? `<div class="composer-error" role="alert">${icons.alert}<span>${escapeHtml(
+        state.dmModal.error
+      )}</span></div>`
+    : '';
+}
+
+// =============================================================================
+// ACTIONS
+// =============================================================================
+
+async function handleCreatePost() {
+  if (state.composer.submitting) return;
+  const t = getCopy(state.region);
+
+  const check = validateContent(state.composer.text, 'post', state.region);
+  if (!check.ok) {
+    state.composer.error = check.message;
+    updateComposerErrorUI();
+    return;
+  }
+
+  state.composer.error = '';
+  state.composer.submitting = true;
+  renderFeedView();
+
+  try {
+    const created = await dataService.createPost({
+      content: check.cleaned,
+      topicTag: state.composer.topic,
+      cardStyle: state.composer.cardStyle,
+      allowDm: state.composer.allowDm,
+      region: state.region,
+    });
+
+    upsertPost(created);
+    state.composer.text = '';
+    state.composer.error = '';
+    showToast(t.toastPublished, 'success');
+  } catch (err) {
+    state.composer.error = err.message;
+  } finally {
+    state.composer.submitting = false;
+    renderFeedView();
+  }
+}
+
+async function handleLikePost(postId) {
+  const t = getCopy(state.region);
+  if (state.likedPostIds.has(postId)) {
+    showToast(t.toastAlreadyLiked);
+    return;
+  }
+
+  const target = state.posts.find((p) => p.id === postId);
+  if (!target) return;
+
+  state.likedPostIds = addLikedPostId(postId);
+  target.likes_count = (target.likes_count || 0) + 1;
+  renderFeedList();
+
+  try {
+    const updatedCount = await dataService.likePost(postId);
+    if (typeof updatedCount === 'number') {
+      target.likes_count = updatedCount;
+      renderFeedList();
+    }
+  } catch (err) {
+    target.likes_count = Math.max(0, (target.likes_count || 1) - 1);
+    renderFeedList();
+    showToast(err.message, 'error');
+  }
+}
+
+async function handleToggleReplies(postId) {
+  if (state.expandedPostIds.has(postId)) {
+    state.expandedPostIds.delete(postId);
+    renderFeedList();
+    return;
+  }
+
+  state.expandedPostIds.add(postId);
+  if (!state.repliesByPost[postId]) {
+    state.loadingRepliesFor.add(postId);
+    renderFeedList();
+    try {
+      const list = await dataService.fetchReplies(postId);
+      state.repliesByPost[postId] = list;
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      state.loadingRepliesFor.delete(postId);
+      renderFeedList();
+    }
+  } else {
+    renderFeedList();
+  }
+}
+
+async function handleCreateReply(postId) {
+  if (state.replySubmitting.has(postId)) return;
+
+  const rawText = state.replyDrafts[postId] || '';
+  const check = validateContent(rawText, 'reply', state.region);
+  if (!check.ok) {
+    state.replyErrors[postId] = check.message;
+    const slot = document.querySelector(`[data-reply-error-slot="${postId}"]`);
+    if (slot) {
+      slot.innerHTML = `<div class="composer-error" role="alert">${icons.alert}<span>${escapeHtml(
+        check.message
+      )}</span></div>`;
+    }
+    return;
+  }
+
+  state.replyErrors[postId] = '';
+  state.replySubmitting.add(postId);
+  renderFeedList();
+
+  try {
+    const reply = await dataService.createReply({
+      postId,
+      content: check.cleaned,
+    });
+    appendReply(reply);
+    state.replyDrafts[postId] = '';
+    state.replyErrors[postId] = '';
+  } catch (err) {
+    state.replyErrors[postId] = err.message;
+  } finally {
+    state.replySubmitting.delete(postId);
+    renderFeedList();
+  }
+}
+
+function handleReportPost(postId) {
+  const t = getCopy(state.region);
+  state.hiddenPostIds = addHiddenPostId(postId);
+  state.expandedPostIds.delete(postId);
+  renderFeedList();
+  showToast(t.toastReported);
+}
+
+async function handleStartDmSubmit() {
+  if (state.dmModal.submitting || !state.dmModal.post) return;
+  const t = getCopy(state.region);
+
+  const check = validateContent(state.dmModal.text, 'message', state.region);
+  if (!check.ok) {
+    state.dmModal.error = check.message;
+    updateModalErrorUI();
+    return;
+  }
+
+  state.dmModal.error = '';
+  state.dmModal.submitting = true;
+  renderDmModal();
+
+  try {
+    const conv = await dataService.startConversation({
+      sourcePost: state.dmModal.post,
+      firstMessage: check.cleaned,
+    });
+    upsertConversation(conv);
+    state.dmModal = { open: false, post: null, text: '', error: '', submitting: false };
+    state.activeTab = 'dm';
+    state.activeConversationId = conv.id;
+    renderAll();
+    await loadConversationMessages(conv.id);
+    showToast(t.toastDmSent, 'success');
+  } catch (err) {
+    state.dmModal.error = err.message;
+    state.dmModal.submitting = false;
+    renderDmModal();
+  }
+}
+
+async function loadConversationMessages(convId) {
+  state.loadingMessagesFor.add(convId);
+  if (state.activeTab === 'dm') renderDmView();
+
+  try {
+    const msgs = await dataService.fetchMessages(convId);
+    state.messagesByConv[convId] = msgs;
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    state.loadingMessagesFor.delete(convId);
+    if (state.activeTab === 'dm') renderDmView();
+  }
+}
+
+async function handleSelectConversation(convId) {
+  state.activeConversationId = convId;
+  state.dmDraft = '';
+  state.dmError = '';
+  renderDmView();
+  await loadConversationMessages(convId);
+}
+
+async function handleUpdateConversationStatus(convId, nextStatus) {
+  const t = getCopy(state.region);
+  try {
+    const updated = await dataService.updateConversationStatus(convId, nextStatus);
+    upsertConversation(updated);
+
+    if (nextStatus === 'ACTIVE') {
+      showToast(t.toastDmAccepted, 'success');
+    } else if (nextStatus === 'BLOCKED') {
+      if (state.activeConversationId === convId) {
+        state.activeConversationId = null;
+      }
+      showToast(t.toastDmBlocked);
+    }
+
+    renderBottomNav();
+    if (state.activeTab === 'dm') renderDmView();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function handleSendDmMessage() {
+  const convId = state.activeConversationId;
+  if (!convId || state.dmSubmitting) return;
+
+  const check = validateContent(state.dmDraft, 'message', state.region);
+  if (!check.ok) {
+    state.dmError = check.message;
+    updateDmErrorUI();
+    return;
+  }
+
+  state.dmError = '';
+  state.dmSubmitting = true;
+  renderDmView();
+
+  try {
+    const msg = await dataService.sendMessage({
+      conversationId: convId,
+      text: check.cleaned,
+    });
+    appendMessage(msg);
+    state.dmDraft = '';
+    state.dmError = '';
+  } catch (err) {
+    state.dmError = err.message;
+  } finally {
+    state.dmSubmitting = false;
+    renderDmView();
+    document.getElementById('dm-chat-input')?.focus();
+  }
+}
+
+// =============================================================================
+// REALTIME STATE RECONCILIATION
+// =============================================================================
+
+function upsertPost(post) {
+  if (!post?.id) return;
+  const idx = state.posts.findIndex((p) => p.id === post.id);
+  if (idx >= 0) {
+    state.posts[idx] = { ...state.posts[idx], ...post };
+  } else {
+    state.posts.unshift(post);
+  }
+}
+
+function appendReply(reply) {
+  if (!reply?.id || !reply?.post_id) return;
+  const list = state.repliesByPost[reply.post_id] || [];
+  if (!list.some((item) => item.id === reply.id)) {
+    state.repliesByPost[reply.post_id] = [...list, reply];
+  }
+}
+
+function upsertConversation(conv) {
+  if (!conv?.id) return;
+  const uid = state.session.uid;
+  if (conv.initiator_uid !== uid && conv.recipient_uid !== uid) return;
+
+  const idx = state.conversations.findIndex((c) => c.id === conv.id);
+  if (idx >= 0) {
+    state.conversations[idx] = { ...state.conversations[idx], ...conv };
+  } else {
+    state.conversations.unshift(conv);
+  }
+
+  if (conv.status === 'BLOCKED' && state.activeConversationId === conv.id) {
+    state.activeConversationId = null;
+  }
+}
+
+function appendMessage(msg) {
+  if (!msg?.id || !msg?.conversation_id) return;
+  const list = state.messagesByConv[msg.conversation_id] || [];
+  if (!list.some((m) => m.id === msg.id)) {
+    state.messagesByConv[msg.conversation_id] = [...list, msg];
+  }
+}
+
+// =============================================================================
+// EVENT DELEGATION
+// =============================================================================
+
+function bindGlobalEvents() {
+  const root = document.getElementById('app');
+
+  root.addEventListener('click', (e) => {
+    const setupBtn = e.target.closest('#status-setup-btn');
+    if (setupBtn) {
+      state.showSetupBanner = !state.showSetupBanner;
+      if (state.activeTab === 'feed') renderFeedView();
+      else renderDmView();
+      return;
+    }
+
+    const actionEl = e.target.closest('[data-action]');
+    if (!actionEl) return;
+
+    const action = actionEl.dataset.action;
+
+    switch (action) {
+      case 'dismiss-setup':
+        state.showSetupBanner = false;
+        if (state.activeTab === 'feed') renderFeedView();
+        else renderDmView();
+        break;
+
+      case 'set-region': {
+        const nextRegion = actionEl.dataset.region === 'global' ? 'global' : 'id';
+        if (nextRegion !== state.region) {
+          state.region = nextRegion;
+          saveRegion(nextRegion);
+          state.composer.error = '';
+          renderAll();
+          showToast(getCopy(nextRegion).toastSwitchedRegion);
+        }
+        break;
+      }
+
+      case 'switch-tab': {
+        const nextTab = actionEl.dataset.tab;
+        if (nextTab && nextTab !== state.activeTab) {
+          state.activeTab = nextTab;
+          renderBottomNav();
+          if (nextTab === 'feed') renderFeedView();
+          else renderDmView();
+        }
+        break;
+      }
+
+      case 'set-card-style':
+        state.composer.cardStyle = actionEl.dataset.style;
+        renderFeedView();
+        document.getElementById('composer-textarea')?.focus();
+        break;
+
+      case 'set-composer-topic':
+        state.composer.topic = actionEl.dataset.topic;
+        renderFeedView();
+        break;
+
+      case 'set-sort':
+        state.sortBy = actionEl.dataset.sort;
+        renderFeedView();
+        break;
+
+      case 'set-topic-filter':
+        state.topicFilter = actionEl.dataset.topic;
+        renderFeedView();
+        break;
+
+      case 'like-post':
+        handleLikePost(actionEl.dataset.postId);
+        break;
+
+      case 'toggle-replies':
+        handleToggleReplies(actionEl.dataset.postId);
+        break;
+
+      case 'report-post':
+        handleReportPost(actionEl.dataset.postId);
+        break;
+
+      case 'open-dm-modal': {
+        const post = state.posts.find((p) => p.id === actionEl.dataset.postId);
+        if (!post || !post.allow_dm || post.author_uid === state.session.uid) return;
+        state.dmModal = {
+          open: true,
+          post,
+          text: '',
+          error: '',
+          submitting: false,
+        };
+        renderDmModal();
+        break;
+      }
+
+      case 'select-conversation':
+        handleSelectConversation(actionEl.dataset.convId);
+        break;
+
+      case 'close-chat-mobile':
+        state.activeConversationId = null;
+        renderDmView();
+        break;
+
+      case 'accept-request':
+        handleUpdateConversationStatus(actionEl.dataset.convId, 'ACTIVE');
+        break;
+
+      case 'block-request':
+        handleUpdateConversationStatus(actionEl.dataset.convId, 'BLOCKED');
+        break;
+
+      default:
+        break;
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const closeBtn = e.target.closest('[data-action="close-dm-modal"]');
+    if (closeBtn) {
+      state.dmModal.open = false;
+      renderDmModal();
+      return;
+    }
+    if (e.target.matches('[data-action="close-dm-modal-backdrop"]')) {
+      state.dmModal.open = false;
+      renderDmModal();
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'composer-textarea') {
+      state.composer.text = e.target.value;
+      if (state.composer.error) {
+        state.composer.error = '';
+        updateComposerErrorUI();
+      }
+      updateComposerCharCounter();
+      return;
+    }
+
+    if (e.target.matches('[data-reply-input]')) {
+      const postId = e.target.dataset.replyInput;
+      state.replyDrafts[postId] = e.target.value;
+      const len = e.target.value.length;
+      const counter = document.querySelector(`[data-reply-counter="${postId}"]`);
+      if (counter) {
+        counter.textContent = `${len}/${LIMITS.reply}`;
+        counter.className = `char-counter ${
+          len > LIMITS.reply ? 'over' : len >= 240 ? 'warn' : ''
+        }`;
+      }
+      if (state.replyErrors[postId]) {
+        state.replyErrors[postId] = '';
+        const slot = document.querySelector(`[data-reply-error-slot="${postId}"]`);
+        if (slot) slot.innerHTML = '';
+      }
+      return;
+    }
+
+    if (e.target.id === 'dm-chat-input') {
+      state.dmDraft = e.target.value;
+      const len = state.dmDraft.length;
+      const counter = document.getElementById('dm-char-counter');
+      if (counter) {
+        counter.textContent = `${len}/${LIMITS.message}`;
+        counter.className = `char-counter ${
+          len > LIMITS.message ? 'over' : len >= 440 ? 'warn' : ''
+        }`;
+      }
+      if (state.dmError) {
+        state.dmError = '';
+        updateDmErrorUI();
+      }
+      return;
+    }
+
+    if (e.target.id === 'dm-modal-textarea') {
+      state.dmModal.text = e.target.value;
+      const len = state.dmModal.text.length;
+      const counter = document.getElementById('dm-modal-counter');
+      if (counter) {
+        counter.textContent = `${len}/${LIMITS.message}`;
+        counter.className = `char-counter ${
+          len > LIMITS.message ? 'over' : len >= 440 ? 'warn' : ''
+        }`;
+      }
+      if (state.dmModal.error) {
+        state.dmModal.error = '';
+        updateModalErrorUI();
+      }
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'allow-dm-checkbox') {
+      state.composer.allowDm = e.target.checked;
+    }
+  });
+
+  document.addEventListener('submit', (e) => {
+    if (e.target.id === 'post-composer-form') {
+      e.preventDefault();
+      handleCreatePost();
+      return;
+    }
+
+    if (e.target.matches('[data-reply-form-post-id]')) {
+      e.preventDefault();
+      handleCreateReply(e.target.dataset.replyFormPostId);
+      return;
+    }
+
+    if (e.target.id === 'dm-chat-form') {
+      e.preventDefault();
+      handleSendDmMessage();
+      return;
+    }
+
+    if (e.target.id === 'dm-modal-form') {
+      e.preventDefault();
+      handleStartDmSubmit();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.dmModal.open) {
+      state.dmModal.open = false;
+      renderDmModal();
+    }
+  });
+}
+
+// =============================================================================
+// BOOTSTRAP
+// =============================================================================
+
+async function bootstrap() {
+  renderShell();
+
+  try {
+    const session = await dataService.init();
+    state.session = session;
+    state.showSetupBanner = dataService.getMode() === 'demo';
+
+    const [posts, conversations] = await Promise.all([
+      dataService.fetchPosts(),
+      dataService.fetchConversations(),
+    ]);
+
+    state.posts = posts;
+    state.conversations = conversations;
+    state.ready = true;
+
+    dataService.subscribe({
+      onStatusChange: (nextStatus) => {
+        state.connectionStatus = nextStatus;
+        renderHeaderMeta();
+      },
+      onPostInsert: (post) => {
+        upsertPost(post);
+        if (state.activeTab === 'feed') renderFeedList();
+      },
+      onPostUpdate: (post) => {
+        upsertPost(post);
+        if (state.activeTab === 'feed') renderFeedList();
+      },
+      onReplyInsert: (reply) => {
+        appendReply(reply);
+        if (state.activeTab === 'feed' && state.expandedPostIds.has(reply.post_id)) {
+          renderFeedList();
+        }
+      },
+      onConversationChange: (conv) => {
+        const hadReq = state.conversations.some((c) => c.id === conv.id);
+        upsertConversation(conv);
+        renderBottomNav();
+        if (
+          !hadReq &&
+          conv.status === 'REQUEST' &&
+          conv.recipient_uid === state.session.uid
+        ) {
+          showToast(getCopy(state.region).toastNewRequest(conv.initiator_alias));
+        }
+        if (state.activeTab === 'dm') renderDmView();
+      },
+      onMessageInsert: (msg) => {
+        appendMessage(msg);
+        if (
+          state.activeTab === 'dm' &&
+          state.activeConversationId === msg.conversation_id
+        ) {
+          renderDmView();
+        }
+      },
+    });
+
+    renderAll();
+  } catch (err) {
+    state.ready = true;
+    state.connectionStatus = 'disconnected';
+    state.bootError = err.message;
+    renderAll();
+  }
+}
+
+bootstrap();
+
+      })();
+    </script>
+  </body>
+</html>
