@@ -2581,6 +2581,75 @@ function hashString(str) {
   return Math.abs(hash);
 }
 
+const BROWSER_ANON_LABEL_KEY = 'hushfren_browser_anon_label_v1';
+const BROWSER_ANON_COOKIE = 'hushfren_anon';
+
+function isValidAnonLabel(val) {
+  return typeof val === 'string' && /^Anon #\d{2,4}$/.test(val.trim());
+}
+
+function readAnonCookie() {
+  try {
+    const cookies = document.cookie ? document.cookie.split(';') : [];
+    for (const raw of cookies) {
+      const [k, ...rest] = raw.trim().split('=');
+      if (k === BROWSER_ANON_COOKIE) {
+        const decoded = decodeURIComponent(rest.join('=')).trim();
+        if (isValidAnonLabel(decoded)) return decoded;
+      }
+    }
+  } catch {
+    // Ignore cookie read errors
+  }
+  return null;
+}
+
+function writeAnonCookie(label) {
+  try {
+    const secureFlag =
+      typeof window !== 'undefined' && window.location?.protocol === 'https:'
+        ? '; Secure'
+        : '';
+    document.cookie = `${BROWSER_ANON_COOKIE}=${encodeURIComponent(
+      label
+    )}; path=/; max-age=31536000; SameSite=Lax${secureFlag}`;
+  } catch {
+    // Ignore cookie write errors
+  }
+}
+
+function computeBrowserAnonLabel() {
+  try {
+    const nav = window.navigator || {};
+    const scr = window.screen || {};
+    const tz =
+      typeof Intl !== 'undefined' && Intl.DateTimeFormat
+        ? Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+        : '';
+    const platform = nav.userAgentData?.platform || nav.platform || '';
+    const sig = [
+      nav.userAgent || '',
+      platform,
+      nav.vendor || '',
+      nav.language || '',
+      tz,
+      `${scr.width || 0}x${scr.height || 0}`,
+      `${scr.colorDepth || 0}`,
+      `${Math.round((window.devicePixelRatio || 1) * 100)}`,
+      `${nav.hardwareConcurrency || 0}`,
+      `${nav.maxTouchPoints || 0}`,
+    ].join('|');
+
+    // Dual-pass FNV-1a hash for uniform 4-digit spread (1000..9999)
+    const h1 = hashString(sig);
+    const h2 = hashString(`hushfren:${h1}:${sig.length}`);
+    const num = 1000 + ((h1 ^ h2) >>> 0) % 9000;
+    return `Anon #${num}`;
+  } catch {
+    return 'Anon #1042';
+  }
+}
+
 /**
  * Mengambil inisial/angka singkat + warna avatar konsisten untuk identitas anonim.
  */
@@ -2590,7 +2659,8 @@ function getAvatarMeta(anonLabel = 'Anon #00', seed = '') {
     ? `#${numMatch[1].slice(-2)}`
     : String(anonLabel).trim().slice(0, 2).toUpperCase() || 'AN';
 
-  const index = hashString(seed || anonLabel) % AVATAR_PALETTES.length;
+  // Prioritaskan anonLabel agar warna avatar selalu konsisten dengan nomor anon browser
+  const index = hashString(anonLabel || seed) % AVATAR_PALETTES.length;
   return {
     badge,
     ...AVATAR_PALETTES[index],
@@ -2598,22 +2668,47 @@ function getAvatarMeta(anonLabel = 'Anon #00', seed = '') {
 }
 
 /**
- * Membuat atau mengambil label sesi anonim (misal `Anon #14`) secara konsisten.
+ * Membuat atau mengambil label anonim yang terikat ke browser secara konsisten:
+ * 1) Baca dari localStorage utama browser (`hushfren_browser_anon_label_v1`)
+ * 2) Pulihkan dari cookie first-party 1 tahun (`hushfren_anon`) jika localStorage kosong
+ * 3) Migrasi dari kunci sesi lama (`hushfren_anon_label_<uid>`) bila ada
+ * 4) Fallback deterministik dari profil browser (`Anon #1000..#9999`) sehingga tidak ganti-ganti
  */
 function getOrCreateAnonLabel(uid) {
-  const storageKey = `hushfren_anon_label_${uid || 'local'}`;
+  const legacyKey = uid ? `hushfren_anon_label_${uid}` : null;
+
   try {
-    const existing = localStorage.getItem(storageKey);
-    if (existing && existing.trim()) {
-      return existing;
+    const saved = localStorage.getItem(BROWSER_ANON_LABEL_KEY);
+    if (isValidAnonLabel(saved)) {
+      const clean = saved.trim();
+      writeAnonCookie(clean);
+      return clean;
     }
-    const randomNum = Math.floor(10 + Math.random() * 90); // 10..99 untuk ringkas & mudah dikenali
-    const label = `Anon #${randomNum}`;
-    localStorage.setItem(storageKey, label);
-    return label;
+
+    const fromCookie = readAnonCookie();
+    if (fromCookie) {
+      localStorage.setItem(BROWSER_ANON_LABEL_KEY, fromCookie);
+      if (legacyKey) localStorage.setItem(legacyKey, fromCookie);
+      return fromCookie;
+    }
+
+    if (legacyKey) {
+      const legacy = localStorage.getItem(legacyKey);
+      if (isValidAnonLabel(legacy)) {
+        const clean = legacy.trim();
+        localStorage.setItem(BROWSER_ANON_LABEL_KEY, clean);
+        writeAnonCookie(clean);
+        return clean;
+      }
+    }
+
+    const browserLabel = computeBrowserAnonLabel();
+    localStorage.setItem(BROWSER_ANON_LABEL_KEY, browserLabel);
+    if (legacyKey) localStorage.setItem(legacyKey, browserLabel);
+    writeAnonCookie(browserLabel);
+    return browserLabel;
   } catch {
-    const fallbackNum = (hashString(uid || Date.now()) % 90) + 10;
-    return `Anon #${fallbackNum}`;
+    return readAnonCookie() || computeBrowserAnonLabel();
   }
 }
 
