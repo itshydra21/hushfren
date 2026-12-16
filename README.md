@@ -2,10 +2,10 @@
 
 > Real-time anonymous timeline & safe 1-on-1 DM — zero-build single-file web app powered by Supabase.
 
-[![Live Site](https://img.shields.io/badge/Live-hushline.loc.cc-0F766E?style=flat-square)](https://hushline.loc.cc)
+[![Live Site](https://img.shields.io/badge/Live-hushfren.pages.dev-0F766E?style=flat-square)](https://hushfren.pages.dev)
 [![Stack](https://img.shields.io/badge/Frontend-Single--File%20HTML%2FCSS%2FJS-17171A?style=flat-square)](#tech-stack)
 [![Backend](https://img.shields.io/badge/Backend-Supabase%20Realtime-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](#tech-stack)
-[![Hosting](https://img.shields.io/badge/Hosted%20on-GitHub%20Pages-222222?style=flat-square&logo=github)](https://pages.github.com/)
+[![Hosting](https://img.shields.io/badge/Hosted%20on-Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white)](https://pages.cloudflare.com/)
 
 **Hushfren** is a calm, warm editorial anonymous social web app designed for quick thoughts, discussions, and opt-in private conversations — without accounts, build pipelines, or heavy frameworks.
 
@@ -41,16 +41,15 @@
 | **Typography & Theme** | `Plus Jakarta Sans` + `Newsreader`, warm editorial paper (`#F6F4EF`) & deep pine-teal (`#0F766E`) |
 | **Backend & Realtime** | [Supabase](https://supabase.com/) (PostgreSQL, Row-Level Security, Realtime WebSockets, RPC & triggers) |
 | **Authentication** | Supabase Anonymous Sign-Ins |
-| **Hosting** | GitHub Pages (`main` branch) with custom domain [`hushline.loc.cc`](https://hushline.loc.cc) |
+| **Hosting** | Cloudflare Pages ([`hushfren.pages.dev`](https://hushfren.pages.dev)) |
 
 ---
 
 ## 📁 Project Structure
 
 ```text
-hushline/
+hushfren/
 ├── index.html   # Complete standalone application (markup, styles, i18n, Supabase client & UI)
-├── CNAME        # Custom domain configuration for GitHub Pages (hushline.loc.cc)
 └── README.md    # Project overview & documentation
 ```
 
