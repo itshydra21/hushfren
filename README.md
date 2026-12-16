@@ -61,8 +61,8 @@ No bundler or install step is required.
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/itshydra21/hushline.git
-   cd hushline
+   git clone https://github.com/itshydra21/hushfren.git
+   cd hushfren
    ```
 2. *(Optional)* To connect your own Supabase project, update `window.HUSHFREN_CONFIG` at the top of `index.html` with your `SUPABASE_URL` and `SUPABASE_ANON_KEY`, enable **Anonymous Sign-Ins**, and configure the database tables (`posts`, `replies`, `conversations`, `messages`), RLS policies, and Realtime publication.
 3. Open `index.html` directly in a browser or serve it locally:
