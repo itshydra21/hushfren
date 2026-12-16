@@ -2176,6 +2176,14 @@ const icons = {
     <polyline points="7 10 12 15 17 10"/>
     <line x1="12" y1="15" x2="12" y2="3"/>
   </svg>`,
+
+  trash: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polyline points="3 6 5 6 21 6"/>
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+    <path d="M10 11v6"/>
+    <path d="M14 11v6"/>
+    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+  </svg>`,
 };
 
 
@@ -2268,6 +2276,13 @@ const DICTIONARY = {
     dmTitleDisabled: 'Pembuat post menonaktifkan DM',
     reportBtn: 'Laporkan',
     reportTitle: 'Laporkan dan sembunyikan postingan ini dari feed',
+    deleteBtn: 'Hapus',
+    deleteTitle: 'Hapus postinganmu ini secara permanen dari timeline',
+    deleteModalTitle: 'Hapus Postingan?',
+    deleteModalDesc:
+      'Postingan ini akan dihapus dari timeline semua orang. Tindakan ini tidak bisa dibatalkan.',
+    deleteConfirmBtn: 'Ya, Hapus',
+    deletingBtn: 'Menghapus...',
 
     loadingReplies: 'Memuat balasan...',
     emptyReplies: 'Belum ada balasan. Mulai diskusi anonim di bawah.',
@@ -2314,6 +2329,7 @@ const DICTIONARY = {
     modalSend: 'Kirim Permintaan',
 
     toastPublished: 'Postingan anonim berhasil dipublikasikan!',
+    toastPostDeleted: 'Postingan berhasil dihapus.',
     toastAlreadyLiked: 'Kamu sudah menyukai postingan ini.',
     toastReported: 'Konten dilaporkan & langsung disembunyikan dari tampilanmu.',
     toastReportedAndBlocked: (alias) =>
@@ -2419,6 +2435,13 @@ const DICTIONARY = {
     dmTitleDisabled: 'Author disabled DMs for this post',
     reportBtn: 'Report',
     reportTitle: 'Report and hide this post from your feed',
+    deleteBtn: 'Delete',
+    deleteTitle: 'Permanently delete your post from the timeline',
+    deleteModalTitle: 'Delete Post?',
+    deleteModalDesc:
+      'This post will be removed from everyone’s timeline. This action cannot be undone.',
+    deleteConfirmBtn: 'Delete Post',
+    deletingBtn: 'Deleting...',
 
     loadingReplies: 'Loading replies...',
     emptyReplies: 'No replies yet. Start the anonymous thread below.',
@@ -2464,6 +2487,7 @@ const DICTIONARY = {
     modalSend: 'Send Request',
 
     toastPublished: 'Anonymous post published!',
+    toastPostDeleted: 'Post deleted.',
     toastAlreadyLiked: 'You already liked this post.',
     toastReported: 'Content reported & immediately hidden from your view.',
     toastReportedAndBlocked: (alias) =>
@@ -3489,6 +3513,56 @@ class HushfrenDataService {
     return data;
   }
 
+  async deletePost(postId) {
+    if (this.mode === 'demo') {
+      const post = this.demoStore.posts.find((p) => p.id === postId);
+      if (!post) throw new Error('Postingan tidak ditemukan.');
+      if (post.author_uid !== this.session.uid) {
+        throw new Error('Kamu hanya bisa menghapus postingan milikmu sendiri.');
+      }
+      post.is_hidden = true;
+      this.demoListeners?.onPostUpdate?.({ ...post });
+      return true;
+    }
+
+    // 1. Coba RPC aman `delete_own_post(target_post_id)` (soft-delete is_hidden = true)
+    const { data: rpcData, error: rpcErr } = await this.supabase.rpc(
+      'delete_own_post',
+      { target_post_id: postId }
+    );
+
+    if (!rpcErr) {
+      if (rpcData === false) {
+        throw new Error('Postingan tidak ditemukan atau bukan milikmu.');
+      }
+      return true;
+    }
+
+    // 2. Fallback ke direct UPDATE jika policy UPDATE pemilik sudah ada
+    const isMissingFn =
+      rpcErr.code === 'PGRST202' ||
+      /could not find the function|does not exist/i.test(rpcErr.message || '');
+
+    if (isMissingFn) {
+      const { data: updData, error: updErr } = await this.supabase
+        .from('posts')
+        .update({ is_hidden: true })
+        .eq('id', postId)
+        .eq('author_uid', this.session.uid)
+        .select('id');
+
+      if (!updErr && Array.isArray(updData) && updData.length > 0) {
+        return true;
+      }
+
+      throw new Error(
+        'Fungsi delete_own_post belum dipasang di Supabase. Jalankan SQL delete_own_post di Supabase SQL Editor.'
+      );
+    }
+
+    throw new Error(parseServerError(rpcErr));
+  }
+
   // ---------------------------------------------------------------------------
   // REPLIES
   // ---------------------------------------------------------------------------
@@ -3821,6 +3895,15 @@ class HushfrenDataService {
       )
       .on(
         'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'posts' },
+        (payload) => {
+          if (payload.old?.id) {
+            handlers.onPostDelete?.(payload.old.id);
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'replies' },
         (payload) => {
           if (payload.new) {
@@ -3963,6 +4046,12 @@ const state = {
 
   safetyModal: {
     open: false,
+  },
+
+  deleteModal: {
+    open: false,
+    post: null,
+    submitting: false,
   },
 
   deferredInstallPrompt: null,
@@ -4582,16 +4671,29 @@ function renderPostCard(post) {
           </button>
         </div>
 
-        <button
-          type="button"
-          class="action-btn report-btn"
-          data-action="report-post"
-          data-post-id="${escapeHtml(post.id)}"
-          title="${escapeHtml(t.reportTitle)}"
-        >
-          ${icons.flag}
-          <span>${escapeHtml(t.reportBtn)}</span>
-        </button>
+        ${
+          isOwn
+            ? `<button
+                type="button"
+                class="action-btn report-btn"
+                data-action="open-delete-modal"
+                data-post-id="${escapeHtml(post.id)}"
+                title="${escapeHtml(t.deleteTitle)}"
+              >
+                ${icons.trash}
+                <span>${escapeHtml(t.deleteBtn)}</span>
+              </button>`
+            : `<button
+                type="button"
+                class="action-btn report-btn"
+                data-action="report-post"
+                data-post-id="${escapeHtml(post.id)}"
+                title="${escapeHtml(t.reportTitle)}"
+              >
+                ${icons.flag}
+                <span>${escapeHtml(t.reportBtn)}</span>
+              </button>`
+        }
       </div>
 
       ${isExpanded ? renderReplyThread(post.id) : ''}
@@ -4965,6 +5067,9 @@ function closeAllModals() {
   state.consentModal.open = false;
   state.consentModal.pendingAction = null;
   state.safetyModal.open = false;
+  state.deleteModal.open = false;
+  state.deleteModal.post = null;
+  state.deleteModal.submitting = false;
   renderDmModal();
 }
 
@@ -4973,6 +5078,51 @@ function renderDmModal() {
   if (!root) return;
 
   const t = getCopy(state.region);
+
+  // 0. Delete Own Post Confirmation Modal
+  if (state.deleteModal.open && state.deleteModal.post) {
+    const post = state.deleteModal.post;
+    const busy = state.deleteModal.submitting;
+    root.innerHTML = `
+      <div class="modal-backdrop" data-action="close-modal-backdrop">
+        <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+          <div class="modal-header">
+            <h2 class="modal-title" id="delete-modal-title">${escapeHtml(
+              t.deleteModalTitle
+            )}</h2>
+            <button type="button" class="icon-btn-subtle" data-action="close-modal" aria-label="Close modal" ${
+              busy ? 'disabled' : ''
+            }>
+              ${icons.close}
+            </button>
+          </div>
+
+          <p class="modal-desc">${escapeHtml(t.deleteModalDesc)}</p>
+
+          <div class="modal-quote">"${escapeHtml(
+            post.content.length > 140
+              ? `${post.content.slice(0, 140)}…`
+              : post.content
+          )}"</div>
+
+          <div class="modal-actions" style="justify-content:flex-end;">
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn-secondary" data-action="close-modal" ${
+                busy ? 'disabled' : ''
+              }>${escapeHtml(t.modalCancel)}</button>
+              <button type="button" class="btn-danger-soft" data-action="confirm-delete-post" ${
+                busy ? 'disabled' : ''
+              }>
+                ${icons.trash}
+                <span>${escapeHtml(busy ? t.deletingBtn : t.deleteConfirmBtn)}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
 
   // 1. Report & Block Modal (UGC Compliance)
   if (state.reportModal.open) {
@@ -5480,6 +5630,43 @@ async function handleCreateReply(postId) {
   }
 }
 
+function openDeletePostModal(postId) {
+  const post = state.posts.find((p) => p.id === postId);
+  if (!post || post.author_uid !== state.session.uid) return;
+  state.deleteModal = {
+    open: true,
+    post,
+    submitting: false,
+  };
+  renderDmModal();
+}
+
+async function handleConfirmDeletePost() {
+  const post = state.deleteModal.post;
+  if (!state.deleteModal.open || !post || state.deleteModal.submitting) return;
+  if (post.author_uid !== state.session.uid) return;
+
+  const t = getCopy(state.region);
+  state.deleteModal.submitting = true;
+  renderDmModal();
+
+  try {
+    await dataService.deletePost(post.id);
+    const target = state.posts.find((p) => p.id === post.id);
+    if (target) {
+      target.is_hidden = true;
+    }
+    state.expandedPostIds.delete(post.id);
+    state.deleteModal = { open: false, post: null, submitting: false };
+    renderAll();
+    showToast(t.toastPostDeleted, 'success');
+  } catch (err) {
+    state.deleteModal.submitting = false;
+    renderDmModal();
+    showToast(err.message, 'error');
+  }
+}
+
 function openReportPostModal(postId) {
   const post = state.posts.find((p) => p.id === postId);
   if (!post) return;
@@ -5833,6 +6020,14 @@ function bindGlobalEvents() {
         handleToggleReplies(actionEl.dataset.postId);
         break;
 
+      case 'open-delete-modal':
+        openDeletePostModal(actionEl.dataset.postId);
+        break;
+
+      case 'confirm-delete-post':
+        handleConfirmDeletePost();
+        break;
+
       case 'report-post':
         openReportPostModal(actionEl.dataset.postId);
         break;
@@ -6017,10 +6212,12 @@ function bindGlobalEvents() {
   document.addEventListener('keydown', (e) => {
     if (
       e.key === 'Escape' &&
+      !state.deleteModal.submitting &&
       (state.dmModal.open ||
         state.reportModal.open ||
         state.consentModal.open ||
-        state.safetyModal.open)
+        state.safetyModal.open ||
+        state.deleteModal.open)
     ) {
       closeAllModals();
     }
@@ -6083,6 +6280,11 @@ async function bootstrap() {
       },
       onPostUpdate: (post) => {
         upsertPost(post);
+        if (state.activeTab === 'feed') renderFeedList();
+      },
+      onPostDelete: (postId) => {
+        state.posts = state.posts.filter((p) => p.id !== postId);
+        state.expandedPostIds.delete(postId);
         if (state.activeTab === 'feed') renderFeedList();
       },
       onReplyInsert: (reply) => {
