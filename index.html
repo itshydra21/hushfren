@@ -23,7 +23,7 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230F766E'/%3E%3Cpath d='M9 10.5h3v11H9zm11 0h3v11h-3zM12 14.75h8v2.5h-8z' fill='%23F7F6F2'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%230F766E'/%3E%3Cg fill='%23F6F4EF'%3E%3Cpath d='M5.8 5.6A1.4 1.4 0 0 1 8.6 5.6V9.6Q6.9 10.3 5.8 12.1Z'/%3E%3Cpath d='M5.8 18.4V15.8Q5.8 10.6 11.3 10.6V13.4Q8.6 13.4 8.6 15.8V18.4A1.4 1.4 0 0 1 5.8 18.4Z'/%3E%3Cpath d='M18.2 5.6V8.2Q18.2 13.4 12.7 13.4V10.6Q15.4 10.6 15.4 8.2V5.6A1.4 1.4 0 0 1 18.2 5.6Z'/%3E%3Cpath d='M18.2 18.4A1.4 1.4 0 0 1 15.4 18.4V14.4Q17.1 13.7 18.2 11.9Z'/%3E%3C/g%3E%3C/svg%3E"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -191,6 +191,7 @@ input:focus-visible {
   letter-spacing: -0.03em;
   color: var(--ink-primary);
   line-height: 1;
+  white-space: nowrap;
 }
 
 .header-meta {
@@ -235,7 +236,12 @@ input:focus-visible {
   font-weight: 600;
   letter-spacing: -0.01em;
   border: 1px solid transparent;
+  white-space: nowrap;
   transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.status-label-short {
+  display: none;
 }
 
 .status-badge.connected {
@@ -1692,13 +1698,86 @@ input:focus-visible {
   }
 }
 
-@media (max-width: 440px) {
-  .session-pill-label {
+@media (max-width: 540px) {
+  .header-inner {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .brand-group {
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .brand-title {
+    font-size: 1.06rem;
+  }
+
+  .header-meta {
+    gap: 6px;
+  }
+
+  .session-pill {
     display: none;
   }
 
-  .style-option span {
+  .header-region-toggle {
+    padding: 2px;
+  }
+
+  .header-region-btn {
+    width: 28px;
+    height: 24px;
+    font-size: 0.9rem;
+  }
+
+  .status-badge {
+    padding: 5px 9px;
+    font-size: 0.72rem;
+    gap: 5px;
+  }
+
+  .status-label-full {
     display: none;
+  }
+
+  .status-label-short {
+    display: inline;
+  }
+
+  .composer-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .style-switcher {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    padding: 3px;
+    gap: 4px;
+  }
+
+  .style-option {
+    width: 100%;
+    justify-content: center;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 440px) {
+  .style-option {
+    padding: 7px 6px;
+    font-size: 0.77rem;
   }
 
   .action-btn {
@@ -1781,8 +1860,10 @@ input:focus-visible {
 
 const icons = {
   brand: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M5.5 5.5v13M18.5 5.5v13M5.5 12h13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-    <circle cx="18.5" cy="5.5" r="2.1" fill="currentColor"/>
+    <path d="M5.8 5.6A1.4 1.4 0 0 1 8.6 5.6V9.6Q6.9 10.3 5.8 12.1Z" fill="currentColor"/>
+    <path d="M5.8 18.4V15.8Q5.8 10.6 11.3 10.6V13.4Q8.6 13.4 8.6 15.8V18.4A1.4 1.4 0 0 1 5.8 18.4Z" fill="currentColor"/>
+    <path d="M18.2 5.6V8.2Q18.2 13.4 12.7 13.4V10.6Q15.4 10.6 15.4 8.2V5.6A1.4 1.4 0 0 1 18.2 5.6Z" fill="currentColor"/>
+    <path d="M18.2 18.4A1.4 1.4 0 0 1 15.4 18.4V14.4Q17.1 13.7 18.2 11.9Z" fill="currentColor"/>
   </svg>`,
 
   feed: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1906,9 +1987,13 @@ const TOPIC_LABELS = {
 const DICTIONARY = {
   id: {
     statusConnected: 'Realtime Connected',
+    statusConnectedShort: 'Live',
     statusSetup: 'Setup Supabase',
+    statusSetupShort: 'Setup',
     statusConnecting: 'Menghubungkan...',
+    statusConnectingShort: 'Sync...',
     statusReconnecting: 'Reconnecting...',
+    statusReconnectingShort: 'Offline',
     sessionTitle: 'Identitas anonim sesi kamu saat ini',
 
     setupTitle: 'Kredensial Supabase Belum Diisi (Mode Preview Lokal)',
@@ -2005,9 +2090,13 @@ const DICTIONARY = {
 
   global: {
     statusConnected: 'Realtime Connected',
+    statusConnectedShort: 'Live',
     statusSetup: 'Setup Supabase',
+    statusSetupShort: 'Setup',
     statusConnecting: 'Connecting...',
+    statusConnectingShort: 'Sync...',
     statusReconnecting: 'Reconnecting...',
+    statusReconnectingShort: 'Offline',
     sessionTitle: 'Your current anonymous session identity',
 
     setupTitle: 'Supabase Credentials Not Configured (Local Preview Mode)',
@@ -3453,24 +3542,28 @@ function getConnectionStatusUI() {
     case 'connected':
       return {
         label: t.statusConnected,
+        shortLabel: t.statusConnectedShort,
         cls: 'connected',
         clickable: false,
       };
     case 'setup_required':
       return {
         label: t.statusSetup,
+        shortLabel: t.statusSetupShort,
         cls: 'setup_required',
         clickable: true,
       };
     case 'disconnected':
       return {
         label: t.statusReconnecting,
+        shortLabel: t.statusReconnectingShort,
         cls: 'disconnected',
         clickable: false,
       };
     default:
       return {
         label: t.statusConnecting,
+        shortLabel: t.statusConnectingShort,
         cls: 'connecting',
         clickable: false,
       };
@@ -3528,14 +3621,18 @@ function renderHeaderMeta() {
 
   const statusTag = statusUi.clickable
     ? `<button type="button" id="status-setup-btn" class="status-badge ${statusUi.cls}" title="${escapeHtml(
-        t.statusSetup
+        statusUi.label
       )}">
          <span class="status-dot"></span>
-         <span>${escapeHtml(statusUi.label)}</span>
+         <span class="status-label-full">${escapeHtml(statusUi.label)}</span>
+         <span class="status-label-short">${escapeHtml(statusUi.shortLabel)}</span>
        </button>`
-    : `<span class="status-badge ${statusUi.cls}" id="connection-status-badge">
+    : `<span class="status-badge ${statusUi.cls}" id="connection-status-badge" title="${escapeHtml(
+        statusUi.label
+      )}">
          <span class="status-dot"></span>
-         <span>${escapeHtml(statusUi.label)}</span>
+         <span class="status-label-full">${escapeHtml(statusUi.label)}</span>
+         <span class="status-label-short">${escapeHtml(statusUi.shortLabel)}</span>
        </span>`;
 
   el.innerHTML = `
