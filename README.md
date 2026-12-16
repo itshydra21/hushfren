@@ -1,4 +1,4 @@
-# Hushline
+# Hushfren
 
 > Real-time anonymous timeline & safe 1-on-1 DM — zero-build single-file web app powered by Supabase.
 
@@ -7,7 +7,7 @@
 [![Backend](https://img.shields.io/badge/Backend-Supabase%20Realtime-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](#tech-stack)
 [![Hosting](https://img.shields.io/badge/Hosted%20on-GitHub%20Pages-222222?style=flat-square&logo=github)](https://pages.github.com/)
 
-**Hushline** is a calm, warm editorial anonymous social web app designed for quick thoughts, discussions, and opt-in private conversations — without accounts, build pipelines, or heavy frameworks.
+**Hushfren** is a calm, warm editorial anonymous social web app designed for quick thoughts, discussions, and opt-in private conversations — without accounts, build pipelines, or heavy frameworks.
 
 ---
 
@@ -65,7 +65,7 @@ No bundler or install step is required.
    git clone https://github.com/itshydra21/hushline.git
    cd hushline
    ```
-2. *(Optional)* To connect your own Supabase project, update `window.HUSHLINE_CONFIG` at the top of `index.html` with your `SUPABASE_URL` and `SUPABASE_ANON_KEY`, enable **Anonymous Sign-Ins**, and configure the database tables (`posts`, `replies`, `conversations`, `messages`), RLS policies, and Realtime publication.
+2. *(Optional)* To connect your own Supabase project, update `window.HUSHFREN_CONFIG` at the top of `index.html` with your `SUPABASE_URL` and `SUPABASE_ANON_KEY`, enable **Anonymous Sign-Ins**, and configure the database tables (`posts`, `replies`, `conversations`, `messages`), RLS policies, and Realtime publication.
 3. Open `index.html` directly in a browser or serve it locally:
    ```bash
    npx serve .

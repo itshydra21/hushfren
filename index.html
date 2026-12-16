@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Hushline — Real-Time Anonymous Timeline &amp; Safe DM</title>
+    <title>Hushfren — Real-Time Anonymous Timeline &amp; Safe DM</title>
 
     <!-- ===================================================================
          KONFIGURASI SUPABASE — CUKUP GANTI 2 BARIS DI BAWAH INI!
          Ambil dari Supabase Dashboard -> Project Settings -> API
          =================================================================== -->
     <script>
-      window.HUSHLINE_CONFIG = {
+      window.HUSHFREN_CONFIG = {
         SUPABASE_URL: 'https://hcczskxqgebnwquzdhkh.supabase.co',
         SUPABASE_ANON_KEY: 'sb_publishable_X7ol0OC-VGKIe_B4WQK4Fg_q5piV5YJ',
       };
@@ -18,7 +18,7 @@
 
     <meta
       name="description"
-      content="Hushline is a real-time anonymous social app with Global &amp; Indonesia timelines, Texting &amp; Highlight cards, Reply Threads, and Anonymous DM powered by Supabase."
+      content="Hushfren is a real-time anonymous social app with Global &amp; Indonesia timelines, Texting &amp; Highlight cards, Reply Threads, and Anonymous DM powered by Supabase."
     />
     <link
       rel="icon"
@@ -1840,8 +1840,8 @@ input:focus-visible {
 
     <script>
       (() => {
-        const SUPABASE_URL = window.HUSHLINE_CONFIG?.SUPABASE_URL || "";
-        const SUPABASE_ANON_KEY = window.HUSHLINE_CONFIG?.SUPABASE_ANON_KEY || "";
+        const SUPABASE_URL = window.HUSHFREN_CONFIG?.SUPABASE_URL || "";
+        const SUPABASE_ANON_KEY = window.HUSHFREN_CONFIG?.SUPABASE_ANON_KEY || "";
 
         function isSupabaseConfigured() {
           const hasSdk =
@@ -1945,7 +1945,7 @@ const icons = {
 
 
 /**
- * Kamus dwibahasa Hushline untuk 2 timeline:
+ * Kamus dwibahasa Hushfren untuk 2 timeline:
  * - 'id': Timeline Indonesia (Bahasa Indonesia)
  * - 'global': Global Timeline (English)
  */
@@ -1998,7 +1998,7 @@ const DICTIONARY = {
 
     setupTitle: 'Kredensial Supabase Belum Diisi (Mode Preview Lokal)',
     setupBody:
-      'Saat ini Hushline berjalan dalam mode simulasi lokal agar semua fitur tetap bisa dicoba. Untuk mengaktifkan Realtime WebSocket & Anonymous Auth:',
+      'Saat ini Hushfren berjalan dalam mode simulasi lokal agar semua fitur tetap bisa dicoba. Untuk mengaktifkan Realtime WebSocket & Anonymous Auth:',
     setupStep1:
       'Aktifkan Anonymous Sign-Ins di Supabase Dashboard (Authentication → Providers).',
     setupStep2: 'Jalankan file schema.sql di Supabase SQL Editor.',
@@ -2019,7 +2019,7 @@ const DICTIONARY = {
     sortLatest: 'Terbaru',
     sortPopular: 'Populer',
 
-    loadingFeedTitle: 'Memuat timeline Hushline...',
+    loadingFeedTitle: 'Memuat timeline Hushfren...',
     loadingFeedDesc: 'Menyiapkan sesi anonim dan sinkronisasi real-time.',
     emptyFeedTitle: 'Belum ada postingan di topik ini',
     emptyFeedDesc: 'Jadilah yang pertama berbagi cerita secara anonim di atas.',
@@ -2054,7 +2054,7 @@ const DICTIONARY = {
     dmPillRequestOut: 'Menunggu',
     dmSelectTitle: 'Pilih percakapan untuk mulai mengobrol',
     dmSelectDesc:
-      'Semua pesan di Hushline bersifat anonim dan diperbarui secara real-time.',
+      'Semua pesan di Hushfren bersifat anonim dan diperbarui secara real-time.',
     dmStatusActive: 'Obrolan aktif · Terlindungi RLS',
     dmStatusRequest: 'Status: Permintaan DM',
     dmBlockBtn: 'Blokir',
@@ -2101,7 +2101,7 @@ const DICTIONARY = {
 
     setupTitle: 'Supabase Credentials Not Configured (Local Preview Mode)',
     setupBody:
-      'Hushline is running in local preview mode so you can try every feature right away. To enable live Realtime WebSocket & Anonymous Auth:',
+      'Hushfren is running in local preview mode so you can try every feature right away. To enable live Realtime WebSocket & Anonymous Auth:',
     setupStep1:
       'Enable Anonymous Sign-Ins in Supabase Dashboard (Authentication → Providers).',
     setupStep2: 'Run schema.sql in the Supabase SQL Editor.',
@@ -2122,7 +2122,7 @@ const DICTIONARY = {
     sortLatest: 'Latest',
     sortPopular: 'Popular',
 
-    loadingFeedTitle: 'Loading Hushline timeline...',
+    loadingFeedTitle: 'Loading Hushfren timeline...',
     loadingFeedDesc: 'Setting up your anonymous session and real-time feed.',
     emptyFeedTitle: 'No posts in this topic yet',
     emptyFeedDesc: 'Be the first to share an anonymous thought above.',
@@ -2157,7 +2157,7 @@ const DICTIONARY = {
     dmPillRequestOut: 'Pending',
     dmSelectTitle: 'Select a conversation to start chatting',
     dmSelectDesc:
-      'All messages on Hushline are anonymous and synced in real time.',
+      'All messages on Hushfren are anonymous and synced in real time.',
     dmStatusActive: 'Active chat · Protected by RLS',
     dmStatusRequest: 'Status: Message Request',
     dmBlockBtn: 'Block',
@@ -2200,7 +2200,7 @@ function getTopicLabel(canonicalTopic, region = 'id') {
   return map[canonicalTopic] || canonicalTopic;
 }
 
-const REGION_STORAGE_KEY = 'hushline_region_v1';
+const REGION_STORAGE_KEY = 'hushfren_region_v1';
 
 function getSavedRegion() {
   try {
@@ -2270,7 +2270,7 @@ function getAvatarMeta(anonLabel = 'Anon #00', seed = '') {
  * Membuat atau mengambil label sesi anonim (misal `Anon #14`) secara konsisten.
  */
 function getOrCreateAnonLabel(uid) {
-  const storageKey = `hushline_anon_label_${uid || 'local'}`;
+  const storageKey = `hushfren_anon_label_${uid || 'local'}`;
   try {
     const existing = localStorage.getItem(storageKey);
     if (existing && existing.trim()) {
@@ -2343,8 +2343,8 @@ function formatSafeText(str) {
 }
 
 // Penyimpanan lokal untuk post yang dilaporkan/disembunyikan oleh pengguna ini
-const HIDDEN_POSTS_KEY = 'hushline_hidden_posts_v1';
-const LIKED_POSTS_KEY = 'hushline_liked_posts_v1';
+const HIDDEN_POSTS_KEY = 'hushfren_hidden_posts_v1';
+const LIKED_POSTS_KEY = 'hushfren_liked_posts_v1';
 
 function getHiddenPostIds() {
   try {
@@ -2388,7 +2388,7 @@ function addLikedPostId(postId) {
 
 
 /**
- * Aturan moderasi client-side Hushline.
+ * Aturan moderasi client-side Hushfren.
  * Sinkron 1:1 dengan trigger BEFORE INSERT di `schema.sql`.
  */
 
@@ -2467,8 +2467,8 @@ function validateContent(rawText, kind = 'post', region = 'id') {
       ok: false,
       code: 'MODERATION_POLITICAL_PROMO',
       message: isEn
-        ? 'Automatically rejected by moderation: political campaign promotional content is not permitted on Hushline.'
-        : 'Konten ditolak oleh moderasi otomatis: kombinasi kampanye politik 02 dengan frasa promosi/pujian tidak diperbolehkan di Hushline.',
+        ? 'Automatically rejected by moderation: political campaign promotional content is not permitted on Hushfren.'
+        : 'Konten ditolak oleh moderasi otomatis: kombinasi kampanye politik 02 dengan frasa promosi/pujian tidak diperbolehkan di Hushfren.',
     };
   }
 
@@ -2509,12 +2509,12 @@ function parseServerError(error) {
 
 
 /**
- * Service data Hushline:
+ * Service data Hushfren:
  * - Mode Supabase Live: Anonymous Auth + PostgreSQL + RLS + RPC + Realtime WebSocket.
  * - Mode Setup/Preview Lokal: aktif otomatis jika kredensial Supabase belum diisi,
  *   agar aplikasi tetap berjalan mulus tanpa error dan menampilkan panduan setup.
  */
-class HushlineDataService {
+class HushfrenDataService {
   constructor() {
     this.mode = isSupabaseConfigured() ? 'supabase' : 'demo';
     this.supabase = null;
@@ -2593,13 +2593,13 @@ class HushlineDataService {
   #initDemo() {
     let demoUid = null;
     try {
-      demoUid = localStorage.getItem('hushline_demo_uid');
+      demoUid = localStorage.getItem('hushfren_demo_uid');
       if (!demoUid) {
         demoUid =
           typeof crypto !== 'undefined' && crypto.randomUUID
             ? crypto.randomUUID()
             : `demo-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-        localStorage.setItem('hushline_demo_uid', demoUid);
+        localStorage.setItem('hushfren_demo_uid', demoUid);
       }
     } catch {
       demoUid = '00000000-0000-4000-8000-000000000001';
@@ -3299,7 +3299,7 @@ class HushlineDataService {
     handlers.onStatusChange?.('connecting');
 
     this.channel = this.supabase
-      .channel('hushline-realtime')
+      .channel('hushfren-realtime')
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'posts' },
@@ -3379,7 +3379,7 @@ class HushlineDataService {
   }
 }
 
-const dataService = new HushlineDataService();
+const dataService = new HushfrenDataService();
 
 
 
@@ -3590,7 +3590,7 @@ function renderShell() {
         <div class="header-inner">
           <div class="brand-group">
             <span class="brand-mark">${icons.brand}</span>
-            <h1 class="brand-title">Hushline</h1>
+            <h1 class="brand-title">Hushfren</h1>
           </div>
           <div class="header-meta" id="header-meta"></div>
         </div>
