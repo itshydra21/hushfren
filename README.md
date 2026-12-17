@@ -2,10 +2,11 @@
 
 # Hushfren
 
-**Real-time anonymous social timeline & safe 1-on-1 DM — zero-build single-file PWA powered by Supabase.**
+**Real-time anonymous social timeline, alerts & safe 1-on-1 DM — zero-build single-file PWA powered by Supabase.**
 
 [![Live App](https://img.shields.io/badge/Live-hushfren.pages.dev-0F766E?style=flat-square)](https://hushfren.pages.dev)
-[![Privacy & Rules](https://img.shields.io/badge/Policy-Privacy%20%26%20UGC%20Rules-17171A?style=flat-square)](https://hushfren.pages.dev/privacy.html)
+[![Release](https://img.shields.io/badge/Release-v1.4.0-0F766E?style=flat-square)](./CHANGELOG.md)
+[![Privacy & Rules](https://img.shields.io/badge/Policy-Privacy%20%26%20UGC%20Rules-17171A?style=flat-square)](https://hushfren.pages.dev/privacy)
 [![PWA Ready](https://img.shields.io/badge/PWA-Installable-0F766E?style=flat-square)](#-progressive-web-app-pwa)
 [![Backend](https://img.shields.io/badge/Backend-Supabase%20Realtime-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](#-tech-stack)
 [![Hosting](https://img.shields.io/badge/Hosted%20on-Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white)](https://pages.cloudflare.com/)
@@ -20,7 +21,7 @@
 
 ---
 
-**Hushfren** is a calm, warm editorial anonymous social web app built for honest thoughts, real-time reply threads, and opt-in private conversations — with zero sign-up, zero build pipelines, and full mobile PWA support.
+**Hushfren** is a calm, warm editorial anonymous social web app built for honest thoughts, real-time reply threads, lock-screen Web Push alerts, and opt-in private conversations — with zero sign-up, zero build pipelines, and full mobile PWA support.
 
 ## ✨ Key Features
 
@@ -32,25 +33,25 @@
   - **Texting** — clean, lightweight timeline text posts.
   - **Highlight Card** — soft pastel gradient quote cards set in *Newsreader* serif typography.
 - **Real-Time Feed, Popular Ranking & Per-Comment `@Anon` Replies**
-  - Live updates for new posts, likes (via RPC), post deletions, and chronological reply threads through Supabase Realtime WebSockets.
+  - Live updates for new posts, likes (via RPC), post/comment deletions, and chronological reply threads through Supabase Realtime WebSockets.
   - Tap **Reply** on any comment to tag `@Anon #XXXX` directly (styled as mention pills) and notify that commenter automatically.
   - Choose your target timeline (**Global** or **Indonesia**) directly inside the composer before publishing, sort by **Latest** or **Popular** (`likes + replies`), and filter by topic chips.
-- **Notifications Tab & Optional Lock-Screen Web Push (`Feed | Alerts | DM`)**
+- **Notifications Tab & Lock-Screen Web Push (`Feed | Alerts | DM`)**
   - In-app **Notifications** tab with real-time toasts, unread badge, catch-up sync for post replies & `@Anon` comment mentions, and tap-to-jump straight to the post thread.
-  - Optional free **Web Push (VAPID)** support via Service Worker (`sw.js`), `supabase/push_notifications.sql`, and `supabase/functions/send-push/index.ts`.
+  - Free **Lock-Screen Web Push (VAPID)** powered by a 100% native Web Crypto API (`aes128gcm` + `ES256`) Supabase Edge Function (`supabase/functions/send-push/index.ts`), `pg_net` database triggers (`supabase/push_notifications.sql`), Service Worker push handlers (`sw.js`), and a built-in **Test Push** verification button.
 - **Consistent Browser-Bound Anonymous Profile**
   - Automatic 4-digit anonymous alias (`Anon #1000–#9999`) with deterministic avatar colors backed by Supabase Anonymous Sign-Ins.
   - Persists reliably per browser via `localStorage`, a 1-year first-party cookie backup, and deterministic local fallback so participants stay recognizable across reloads, replies, and DMs without accounts.
-- **Own-Post Deletion**
-  - Post authors see a **Delete** button (with confirmation modal) instead of *Report* on their own posts, backed by the server-side `delete_own_post` RPC with instant real-time removal across all connected devices.
+- **Author-Only Post & Comment Deletion**
+  - Authors see a **Delete** button (with confirmation modal) instead of *Report* on their own posts and comments, backed by server-side `delete_own_post` and `delete_own_reply` RPCs with instant real-time removal across all connected devices.
 - **Safe Anonymous 1-on-1 DM**
   - Authors choose per-post whether to enable **Allow DM**.
-  - Incoming messages arrive as **DM Requests** with explicit **Accept** (`ACTIVE`) or **Decline & Block** (`BLOCKED`) controls, plus an unread request badge in the bottom navigation bar.
+  - Incoming messages arrive as **DM Requests** with explicit **Accept** (`ACTIVE`) or **Decline & Block** (`BLOCKED`) controls, plus an unread request badge in the bottom navigation bar and optional push alerts.
 - **UGC Safety, Moderation & Policy Compliance**
   - Client + server-side validation: character limits (280 chars for posts/replies, 500 chars for DMs), anti-spam checks, keyword filtering, and server-side rate limiting.
   - First-time **Community Guidelines** acceptance gate before posting, replying, or sending DMs.
   - Structured **Report & Block** modal (5 violation reasons) for both posts and replies, instant local hiding, full cross-app user blocking (feed, replies & DMs), and unblock management inside **Privacy & Rules**.
-  - Public bilingual **Privacy Policy & Community Guidelines** page at [`/privacy.html`](https://hushfren.pages.dev/privacy.html).
+  - Public bilingual **Privacy Policy & Community Guidelines** page at [`/privacy`](https://hushfren.pages.dev/privacy).
 - **Installable Progressive Web App (PWA)**
   - Includes `manifest.webmanifest`, standard & Android adaptive maskable icons, offline-resilient app-shell Service Worker (`sw.js`, never intercepting Supabase Realtime), and an in-app **Install App** prompt — ready for Home Screen install or Google Play TWA packaging.
 
@@ -63,7 +64,8 @@
 | **Frontend** | Standalone single-file `index.html` (Vanilla JS, semantic HTML, responsive CSS) |
 | **PWA & Push Shell** | `manifest.webmanifest`, `sw.js` (App-Shell + Web Push VAPID), standard & maskable PNG icons |
 | **Typography & Theme** | `Plus Jakarta Sans` + `Newsreader`, warm editorial paper (`#F6F4EF`) & deep pine-teal (`#0F766E`) |
-| **Backend & Realtime** | [Supabase](https://supabase.com/) (PostgreSQL, Row-Level Security, Realtime WebSockets, RPC, Edge Functions & triggers) |
+| **Backend & Realtime** | [Supabase](https://supabase.com/) (PostgreSQL, Row-Level Security, Realtime WebSockets, RPC, `pg_net` triggers & Edge Functions) |
+| **Web Push Delivery** | Native Web Crypto API (`aes128gcm` + `ES256`) on Supabase Deno Edge Runtime (zero external push SDKs) |
 | **Authentication** | Supabase Anonymous Sign-Ins (zero PII) |
 | **Hosting** | Cloudflare Pages ([`hushfren.pages.dev`](https://hushfren.pages.dev)) |
 
@@ -78,33 +80,34 @@ hushfren/
 ├── manifest.webmanifest                 # PWA manifest (standalone mode, icons, theme colors)
 ├── sw.js                                # Service Worker (app-shell caching + Web Push handlers)
 ├── supabase/
-│   ├── push_notifications.sql           # SQL table & RLS policies for push_subscriptions
-│   └── functions/send-push/index.ts     # Supabase Edge Function for free VAPID Web Push alerts
+│   ├── push_notifications.sql           # push_subscriptions table, RLS, service_role grants, RPCs & pg_net triggers
+│   └── functions/send-push/index.ts     # Native Web Crypto VAPID Web Push Edge Function
 ├── icon-192.png                         # PWA icon (192x192)
 ├── icon-512.png                         # PWA icon (512x512)
 ├── icon-512-maskable.png                # Android adaptive maskable icon (512x512)
 ├── apple-touch-icon.png                 # iOS Home Screen icon (1024x1024)
 ├── og-image.png                         # Open Graph / X social link preview card (1200x630)
+├── CHANGELOG.md                         # Version history and release notes
 └── README.md                            # Project overview & documentation
 ```
 
 ---
 
-## 🚀 Running Locally
+## 🚀 Running Locally & Self-Hosting
 
 No bundler or install step is required.
 
-1. Clone the repository:
+1. **Clone the repository:**
    ```bash
    git clone https://github.com/itshydra21/hushfren.git
    cd hushfren
    ```
-2. Serve locally (recommended so PWA manifest & Service Worker paths resolve cleanly):
+2. **Serve locally** (recommended so PWA manifest & Service Worker paths resolve cleanly):
    ```bash
    npx serve .
    ```
 3. *(Optional — Self-Hosting with Your Own Supabase Project)*
-   - Update `window.HUSHFREN_CONFIG` at the top of `index.html` with your `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
+   - Update `window.HUSHFREN_CONFIG` at the top of `index.html` with your `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `VAPID_PUBLIC_KEY`.
    - Enable **Anonymous Sign-Ins** in Supabase Dashboard (`Authentication → Providers → Anonymous Sign-Ins`).
    - Provision the `posts`, `replies`, `conversations`, and `messages` tables with RLS policies, Realtime publication, `increment_post_like(target_post_id uuid)`, and the owner-scoped post deletion RPC:
      ```sql
@@ -134,13 +137,23 @@ No bundler or install step is required.
 
      grant execute on function public.delete_own_post(uuid) to authenticated;
      ```
+   - **Enable Lock-Screen Web Push & Delete Own Comment:**
+     1. Run [`supabase/push_notifications.sql`](./supabase/push_notifications.sql) in **Supabase → SQL Editor** (update the Edge Function URL in the trigger if using your own project ref).
+     2. Deploy [`supabase/functions/send-push/index.ts`](./supabase/functions/send-push/index.ts) as a Supabase Edge Function named `send-push` with **Verify JWT** disabled (for `pg_net` webhooks & anonymous Test Push).
+     3. Configure Edge Function Secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` (e.g. `mailto:hello@yourdomain.com`).
 
 ---
 
 ## 📱 Progressive Web App (PWA)
 
 - **Android (Chrome / Edge):** Open [`hushfren.pages.dev`](https://hushfren.pages.dev) and tap **Install App** in the footer (or browser menu `⋮ → Add to Home screen`).
-- **iOS (Safari):** Tap **Share → Add to Home Screen**.
+- **iOS (Safari):** Tap **Share → Add to Home Screen** (Web Push on iOS requires installing to the Home Screen first).
+
+---
+
+## 📋 Changelog
+
+See [`CHANGELOG.md`](./CHANGELOG.md) or [GitHub Releases](https://github.com/itshydra21/hushfren/releases) for the complete version history.
 
 ---
 
@@ -148,4 +161,5 @@ No bundler or install step is required.
 
 - Hushfren never asks for names, emails, phone numbers, or passwords.
 - All traffic is encrypted in transit via HTTPS/TLS, and 1-on-1 DMs are isolated by Supabase Row-Level Security (RLS) rather than end-to-end encryption.
+- Push notification keys are never stored with personal data — only anonymous device endpoints scoped to the browser session.
 - Found abusive content or a bug? Use the in-app **Report & Block** controls or open an issue on [GitHub Issues](https://github.com/itshydra21/hushfren/issues).

@@ -1,0 +1,67 @@
+# Changelog
+
+All notable changes to **Hushfren** are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [1.4.0] - 2026-12-17
+
+### Added
+- **In-App Notifications Tab (`Feed | Alerts | DM`)** with live unread badge, real-time toasts, catch-up sync, and tap-to-jump thread highlighting for post replies and `@Anon` mentions.
+- **Per-Comment `@Anon` Replies** — tap **Reply** on any comment to pre-tag `@Anon #XXXX` directly, rendered as mention pills in comment threads and linked to mention alerts.
+- **Delete Own Comment** — comment authors now see a **Delete** button (with confirmation modal) powered by the `delete_own_reply` RPC and instant Supabase Realtime `DELETE` synchronization across connected devices.
+- **Lock-Screen Web Push Notifications (VAPID)**:
+  - Free, zero-dependency Supabase Edge Function (`supabase/functions/send-push/index.ts`) implemented in 100% native Web Crypto API (`aes128gcm` + `ES256`) and `fetch()`.
+  - Database schema, RLS policies, explicit `service_role` table grants, `upsert_push_subscription` RPC, and `pg_net` triggers in `supabase/push_notifications.sql` for reply, mention, and DM request alerts.
+  - Service Worker `push` & `notificationclick` deep-link handlers in `sw.js`.
+  - Built-in **Test Push** verification button inside the **Notifications** tab and instant confirmation alert upon enabling push.
+
+### Fixed
+- Fixed Service Worker (`sw.js` `hushfren-shell-v4`) precaching to use canonical Cloudflare Pages pretty URLs (`/` and `/privacy`) and skip redirected responses, avoiding `308` redirect errors on install.
+- Fixed Service Worker push registration timing so enabling notifications works reliably on first visit without waiting for `window.load`.
+- Added explicit `service_role` grants and database error diagnostics to `send-push` so Edge Function queries succeed reliably under strict table-level privileges.
+
+---
+
+## [1.3.0] - 2026-12-16
+
+### Added
+- **Composer Target Timeline Picker** — choose whether to publish to **Global (`🌐`)** or **Indonesia (`🇮🇩`)** directly inside the post composer regardless of the currently viewed timeline, with automatic timeline switch on publish.
+- **Delete Own Post** — post authors see a **Delete** action (with confirmation modal) instead of *Report* on their own posts, backed by the server-side `delete_own_post` RPC with instant real-time removal.
+- **Consistent Browser-Bound Anonymous Profile** — persistent 4-digit anonymous identity (`Anon #1000–#9999`) stored across `localStorage`, a 1-year first-party cookie, and deterministic browser fallback so aliases stay consistent across reloads, threads, and DMs.
+
+---
+
+## [1.2.0] - 2026-12-16
+
+### Added
+- **Installable Progressive Web App (PWA)** — added `manifest.webmanifest`, app-shell Service Worker (`sw.js`), standard & Android adaptive maskable icons (`icon-192.png`, `icon-512.png`, `icon-512-maskable.png`), and an in-app **Install App** prompt.
+- **UGC Safety & Policy Compliance**:
+  - Public bilingual **Privacy Policy & Community Guidelines** page (`privacy.html`).
+  - First-time **Community Guidelines** consent gate before posting, replying, or sending DMs.
+  - Structured 5-reason **Report** modal for both posts and replies.
+  - Cross-app **User Blocking** (hides posts, replies, and DMs) with an **Unblock** manager inside **Privacy & Rules**.
+
+---
+
+## [1.1.0] - 2026-12-16
+
+### Added
+- **Brand Identity & Social Metadata** — minimalist H monogram header mark and favicon, Open Graph / Twitter Card preview (`og-image.png`), `apple-touch-icon.png`, and canonical URL metadata.
+- **Cloudflare Pages Hosting** — deployed live at [`https://hushfren.pages.dev`](https://hushfren.pages.dev).
+
+### Changed
+- Improved mobile layout (`<= 540px`) so the brand header, timeline switcher (`🌐 | 🇮🇩`), compact live status indicator, and 2-column card style switcher remain crisp and collision-free on small screens.
+- Refined Highlight Card copy and visual polish.
+
+---
+
+## [1.0.0] - 2026-12-16
+
+### Added
+- Initial zero-build, single-file release (`index.html`) powered by **Supabase Realtime** & **Anonymous Sign-Ins**.
+- Dual bilingual timelines (**Global** `🌐` / **Indonesia** `🇮🇩`) with localized topic chips (`All / Vent / Opinion / Work / Random` ↔ `Semua / Curhat / Opini / Kerja / Random`).
+- Two post formats: **Texting** and pastel serif **Highlight Card**.
+- Real-time feed with **Latest** & **Popular** sorting, chronological reply threads, Likes RPC, opt-in 1-on-1 **DM Requests** (`Accept` / `Decline & Block`), and client + server anti-spam moderation & rate limiting.
