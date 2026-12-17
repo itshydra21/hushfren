@@ -1581,13 +1581,13 @@ input:focus-visible {
 }
 
 .bottom-nav-inner {
-  max-width: 460px;
+  max-width: 520px;
   height: var(--bottom-bar-height);
   margin: 0 auto;
-  padding: 6px 16px;
+  padding: 6px 14px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 
 .nav-tab-btn {
@@ -1635,6 +1635,144 @@ input:focus-visible {
   align-items: center;
   justify-content: center;
   box-shadow: 0 1px 4px rgba(220, 38, 38, 0.35);
+}
+
+/* ==========================================================================
+   NOTIFICATIONS VIEW (REPLIES TO OWN POSTS)
+   ========================================================================== */
+
+.notif-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.notif-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notif-title {
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.notif-count-pill {
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notif-card {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.notif-card:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-surface-soft);
+  transform: translateY(-1px);
+}
+
+.notif-card.is-unread {
+  border-color: rgba(15, 118, 110, 0.32);
+  background: linear-gradient(180deg, #ffffff 0%, #f5fbfa 100%);
+}
+
+.notif-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.notif-headline {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  line-height: 1.35;
+}
+
+.notif-headline strong {
+  color: var(--ink-primary);
+  font-weight: 700;
+}
+
+.notif-time-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.notif-unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.notif-reply-text {
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+  line-height: 1.48;
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+
+.notif-post-ref {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--bg-muted);
+  font-size: 0.77rem;
+  color: var(--ink-secondary);
+  line-height: 1.35;
+}
+
+.notif-post-ref-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-card.is-highlighted {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16), var(--shadow-md);
 }
 
 /* ==========================================================================
@@ -2232,6 +2370,11 @@ const icons = {
     <path d="M14 11v6"/>
     <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
   </svg>`,
+
+  bell: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+  </svg>`,
 };
 
 
@@ -2339,7 +2482,18 @@ const DICTIONARY = {
     replyingAs: 'Membalas sebagai',
 
     navFeed: 'Feed',
+    navNotif: 'Notif',
     navDm: 'DM',
+
+    notifHeader: 'Notifikasi',
+    notifUnreadCount: (n) => `${n} baru`,
+    notifMarkAllRead: 'Tandai dibaca',
+    notifRepliedToYou: 'membalas postinganmu',
+    notifOnPostPrefix: 'Pada post:',
+    notifEmptyTitle: 'Belum ada notifikasi',
+    notifEmptyDesc:
+      'Saat seseorang membalas postingan milikmu, notifikasinya akan langsung muncul di sini.',
+    toastNewReply: (alias) => `${alias} membalas postinganmu!`,
 
     dmHeader: 'DM Anonim',
     dmCount: (n) => `${n} obrolan`,
@@ -2503,7 +2657,18 @@ const DICTIONARY = {
     replyingAs: 'Replying as',
 
     navFeed: 'Feed',
+    navNotif: 'Alerts',
     navDm: 'DM',
+
+    notifHeader: 'Notifications',
+    notifUnreadCount: (n) => `${n} new`,
+    notifMarkAllRead: 'Mark all read',
+    notifRepliedToYou: 'replied to your post',
+    notifOnPostPrefix: 'On post:',
+    notifEmptyTitle: 'No notifications yet',
+    notifEmptyDesc:
+      'When someone replies to one of your posts, it will show up right here.',
+    toastNewReply: (alias) => `${alias} replied to your post!`,
 
     dmHeader: 'Anonymous DM',
     dmCount: (n) => `${n} ${n === 1 ? 'chat' : 'chats'}`,
@@ -2856,6 +3021,31 @@ const HIDDEN_REPLIES_KEY = 'hushfren_hidden_replies_v1';
 const BLOCKED_USERS_KEY = 'hushfren_blocked_users_v1';
 const UGC_CONSENT_KEY = 'hushfren_ugc_accepted_v1';
 const LIKED_POSTS_KEY = 'hushfren_liked_posts_v1';
+const SEEN_NOTIF_IDS_KEY = 'hushfren_seen_notif_ids_v1';
+
+function getSeenNotifIds() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SEEN_NOTIF_IDS_KEY) || '[]');
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function markNotifIdsSeen(ids) {
+  const set = getSeenNotifIds();
+  for (const id of ids) {
+    if (id) set.add(id);
+  }
+  // Keep latest 300 IDs to keep localStorage compact
+  const trimmed = [...set].slice(-300);
+  try {
+    localStorage.setItem(SEEN_NOTIF_IDS_KEY, JSON.stringify(trimmed));
+  } catch {
+    // Ignore storage errors
+  }
+  return new Set(trimmed);
+}
 
 function getHiddenPostIds() {
   try {
@@ -3640,6 +3830,30 @@ class HushfrenDataService {
     return data || [];
   }
 
+  async fetchRepliesForPosts(postIds) {
+    if (!Array.isArray(postIds) || postIds.length === 0) return [];
+
+    if (this.mode === 'demo') {
+      const merged = [];
+      for (const pid of postIds) {
+        merged.push(...(this.demoStore.replies[pid] || []));
+      }
+      return merged.sort(
+        (a, b) => new Date(b.created_at) - new Date(a.created_at)
+      );
+    }
+
+    const { data, error } = await this.supabase
+      .from('replies')
+      .select('*')
+      .in('post_id', postIds)
+      .order('created_at', { ascending: false })
+      .limit(60);
+
+    if (error) throw new Error(parseServerError(error));
+    return data || [];
+  }
+
   async createReply({ postId, content }) {
     const check = validateContent(content, 'reply');
     if (!check.ok) {
@@ -4113,6 +4327,10 @@ const state = {
     submitting: false,
   },
 
+  notifications: [],
+  seenNotifIds: getSeenNotifIds(),
+  highlightedPostId: null,
+
   deferredInstallPrompt: null,
 
   toasts: [],
@@ -4193,6 +4411,27 @@ function getIncomingRequestCount() {
   const uid = state.session.uid;
   return getVisibleConversations().filter(
     (c) => c.status === 'REQUEST' && c.recipient_uid === uid
+  ).length;
+}
+
+function getVisibleNotifications() {
+  return state.notifications
+    .filter((n) => {
+      if (state.hiddenReplyIds.has(n.replyId)) return false;
+      if (state.hiddenPostIds.has(n.postId)) return false;
+      if (n.replyAuthorUid && state.blockedUsers.has(n.replyAuthorUid)) {
+        return false;
+      }
+      const parent = state.posts.find((p) => p.id === n.postId);
+      if (parent && parent.is_hidden) return false;
+      return true;
+    })
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+}
+
+function getUnreadNotifCount() {
+  return getVisibleNotifications().filter(
+    (n) => !state.seenNotifIds.has(n.id)
   ).length;
 }
 
@@ -4384,6 +4623,14 @@ function renderBottomNav() {
   if (!el) return;
 
   const t = getCopy(state.region);
+  const unreadNotifCount = getUnreadNotifCount();
+  const notifBadgeHtml =
+    unreadNotifCount > 0
+      ? `<span class="nav-badge" id="notif-unread-badge" aria-label="${unreadNotifCount} unread notifications">${
+          unreadNotifCount > 99 ? '99+' : unreadNotifCount
+        }</span>`
+      : '';
+
   const reqCount = getIncomingRequestCount();
   const badgeHtml =
     reqCount > 0
@@ -4402,6 +4649,16 @@ function renderBottomNav() {
     >
       <span class="nav-icon-wrap">${icons.feed}</span>
       <span>${escapeHtml(t.navFeed)}</span>
+    </button>
+    <button
+      type="button"
+      id="nav-tab-notif"
+      class="nav-tab-btn ${state.activeTab === 'notif' ? 'active' : ''}"
+      data-action="switch-tab"
+      data-tab="notif"
+    >
+      <span class="nav-icon-wrap">${icons.bell}${notifBadgeHtml}</span>
+      <span>${escapeHtml(t.navNotif)}</span>
     </button>
     <button
       type="button"
@@ -4695,7 +4952,9 @@ function renderPostCard(post) {
       : t.dmTitleDisabled;
 
   return `
-    <article class="post-card" data-post-id="${escapeHtml(post.id)}">
+    <article class="post-card ${
+      state.highlightedPostId === post.id ? 'is-highlighted' : ''
+    }" data-post-id="${escapeHtml(post.id)}">
       <div class="post-header">
         <div class="post-author">
           ${renderAvatar(post.anon_label, post.author_uid || post.anon_label)}
@@ -5474,12 +5733,105 @@ function renderDmModal() {
   });
 }
 
+function renderNotifView() {
+  const main = document.getElementById('main-content');
+  if (!main) return;
+
+  main.classList.remove('view-dm');
+  const t = getCopy(state.region);
+  const list = getVisibleNotifications();
+  const unreadCount = getUnreadNotifCount();
+
+  const bodyHtml =
+    list.length === 0
+      ? `
+        <div class="empty-state">
+          <p class="empty-title">${escapeHtml(t.notifEmptyTitle)}</p>
+          <p class="empty-desc">${escapeHtml(t.notifEmptyDesc)}</p>
+        </div>
+      `
+      : `
+        <div class="notif-list">
+          ${list
+            .map((n) => {
+              const isUnread = !state.seenNotifIds.has(n.id);
+              const regionFlag = n.postRegion === 'id' ? '🇮🇩' : '🌐';
+              const snippet =
+                n.postSnippet.length > 90
+                  ? `${n.postSnippet.slice(0, 90)}…`
+                  : n.postSnippet;
+              return `
+                <button
+                  type="button"
+                  class="notif-card ${isUnread ? 'is-unread' : ''}"
+                  data-action="open-notification"
+                  data-notif-id="${escapeHtml(n.id)}"
+                >
+                  ${renderAvatar(n.replyAuthorAlias, n.replyAuthorUid || n.replyAuthorAlias)}
+                  <div class="notif-body">
+                    <div class="notif-meta-row">
+                      <span class="notif-headline">
+                        <strong>${escapeHtml(n.replyAuthorAlias)}</strong> ${escapeHtml(
+                          t.notifRepliedToYou
+                        )}
+                      </span>
+                      <span class="notif-time-wrap">
+                        <span>${escapeHtml(
+                          formatRelativeTime(n.createdAt, state.region)
+                        )}</span>
+                        ${isUnread ? '<span class="notif-unread-dot" aria-label="Unread"></span>' : ''}
+                      </span>
+                    </div>
+                    <p class="notif-reply-text">${formatSafeText(n.replyContent)}</p>
+                    <div class="notif-post-ref">
+                      <span>${regionFlag}</span>
+                      <span>${escapeHtml(t.notifOnPostPrefix)}</span>
+                      <span class="notif-post-ref-text">"${escapeHtml(snippet)}"</span>
+                    </div>
+                  </div>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+
+  main.innerHTML = `
+    ${renderSetupBanner()}
+    <section aria-label="Notifications">
+      <div class="notif-header">
+        <div class="notif-title-group">
+          <h2 class="notif-title">${escapeHtml(t.notifHeader)}</h2>
+          ${
+            unreadCount > 0
+              ? `<span class="notif-count-pill">${escapeHtml(
+                  t.notifUnreadCount(unreadCount)
+                )}</span>`
+              : ''
+          }
+        </div>
+        ${
+          unreadCount > 0
+            ? `<button type="button" class="btn-secondary" data-action="mark-all-notifs-read">
+                 ${icons.check}
+                 <span>${escapeHtml(t.notifMarkAllRead)}</span>
+               </button>`
+            : ''
+        }
+      </div>
+      ${bodyHtml}
+    </section>
+  `;
+}
+
 function renderAll() {
   document.documentElement.lang = state.region === 'global' ? 'en' : 'id';
   renderHeaderMeta();
   renderBottomNav();
   if (state.activeTab === 'feed') {
     renderFeedView();
+  } else if (state.activeTab === 'notif') {
+    renderNotifView();
   } else {
     renderDmView();
   }
@@ -6039,6 +6391,148 @@ function appendMessage(msg) {
   }
 }
 
+function pushReplyNotification(reply, { notifyToast = false } = {}) {
+  if (!reply?.id || !reply?.post_id) return false;
+  if (!state.session.uid) return false;
+  if (reply.author_uid === state.session.uid) return false;
+  if (reply.author_uid && state.blockedUsers.has(reply.author_uid)) return false;
+  if (state.hiddenReplyIds.has(reply.id)) return false;
+
+  const post = state.posts.find((p) => p.id === reply.post_id);
+  if (!post || post.is_hidden || post.author_uid !== state.session.uid) {
+    return false;
+  }
+
+  if (state.notifications.some((n) => n.id === reply.id)) {
+    return false;
+  }
+
+  state.notifications.unshift({
+    id: reply.id,
+    type: 'reply',
+    postId: post.id,
+    postRegion: post.region || 'id',
+    postSnippet: post.content || '',
+    replyId: reply.id,
+    replyAuthorUid: reply.author_uid || null,
+    replyAuthorAlias: reply.anon_label || 'Anon',
+    replyContent: reply.content || '',
+    createdAt: reply.created_at || new Date().toISOString(),
+  });
+
+  // If user is already viewing the expanded thread of this post, mark as seen immediately
+  if (
+    state.activeTab === 'feed' &&
+    state.expandedPostIds.has(post.id) &&
+    (post.region || 'id') === state.region
+  ) {
+    state.seenNotifIds = markNotifIdsSeen([reply.id]);
+  } else if (notifyToast && !state.seenNotifIds.has(reply.id)) {
+    const t = getCopy(state.region);
+    showToast(t.toastNewReply(reply.anon_label || 'Anon'));
+  }
+
+  renderBottomNav();
+  if (state.activeTab === 'notif') {
+    renderNotifView();
+  }
+  return true;
+}
+
+async function syncOwnPostReplyNotifications() {
+  if (!state.session.uid) return;
+  const ownPostIds = state.posts
+    .filter(
+      (p) =>
+        !p.is_hidden &&
+        p.author_uid === state.session.uid &&
+        (p.replies_count || 0) > 0
+    )
+    .map((p) => p.id);
+
+  if (ownPostIds.length === 0) return;
+
+  try {
+    const replies = await dataService.fetchRepliesForPosts(ownPostIds);
+    for (const reply of replies) {
+      pushReplyNotification(reply, { notifyToast: false });
+    }
+    renderBottomNav();
+    if (state.activeTab === 'notif') {
+      renderNotifView();
+    }
+  } catch {
+    // Non-fatal catch-up sync failure
+  }
+}
+
+function markPostNotifsRead(postId) {
+  const unreadForPost = state.notifications
+    .filter((n) => n.postId === postId && !state.seenNotifIds.has(n.id))
+    .map((n) => n.id);
+  if (unreadForPost.length === 0) return;
+  state.seenNotifIds = markNotifIdsSeen(unreadForPost);
+  renderBottomNav();
+}
+
+function handleMarkAllNotifsRead() {
+  const allIds = getVisibleNotifications().map((n) => n.id);
+  if (allIds.length === 0) return;
+  state.seenNotifIds = markNotifIdsSeen(allIds);
+  renderBottomNav();
+  if (state.activeTab === 'notif') renderNotifView();
+}
+
+async function handleOpenNotification(notifId) {
+  const notif = state.notifications.find((n) => n.id === notifId);
+  if (!notif) return;
+
+  markPostNotifsRead(notif.postId);
+
+  const targetRegion = notif.postRegion === 'global' ? 'global' : 'id';
+  if (targetRegion !== state.region) {
+    state.region = targetRegion;
+    state.composer.targetRegion = targetRegion;
+    saveRegion(targetRegion);
+  }
+
+  state.topicFilter = 'Semua';
+  state.activeTab = 'feed';
+  state.expandedPostIds.add(notif.postId);
+  state.highlightedPostId = notif.postId;
+
+  if (!state.repliesByPost[notif.postId]) {
+    state.loadingRepliesFor.add(notif.postId);
+    renderAll();
+    try {
+      state.repliesByPost[notif.postId] = await dataService.fetchReplies(
+        notif.postId
+      );
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      state.loadingRepliesFor.delete(notif.postId);
+      renderAll();
+    }
+  } else {
+    renderAll();
+  }
+
+  window.requestAnimationFrame(() => {
+    const card = document.querySelector(
+      `.post-card[data-post-id="${notif.postId}"]`
+    );
+    card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  window.setTimeout(() => {
+    if (state.highlightedPostId === notif.postId) {
+      state.highlightedPostId = null;
+      if (state.activeTab === 'feed') renderFeedList();
+    }
+  }, 2600);
+}
+
 // =============================================================================
 // EVENT DELEGATION
 // =============================================================================
@@ -6051,6 +6545,7 @@ function bindGlobalEvents() {
     if (setupBtn) {
       state.showSetupBanner = !state.showSetupBanner;
       if (state.activeTab === 'feed') renderFeedView();
+      else if (state.activeTab === 'notif') renderNotifView();
       else renderDmView();
       return;
     }
@@ -6064,6 +6559,7 @@ function bindGlobalEvents() {
       case 'dismiss-setup':
         state.showSetupBanner = false;
         if (state.activeTab === 'feed') renderFeedView();
+        else if (state.activeTab === 'notif') renderNotifView();
         else renderDmView();
         break;
 
@@ -6086,10 +6582,19 @@ function bindGlobalEvents() {
           state.activeTab = nextTab;
           renderBottomNav();
           if (nextTab === 'feed') renderFeedView();
+          else if (nextTab === 'notif') renderNotifView();
           else renderDmView();
         }
         break;
       }
+
+      case 'open-notification':
+        handleOpenNotification(actionEl.dataset.notifId);
+        break;
+
+      case 'mark-all-notifs-read':
+        handleMarkAllNotifsRead();
+        break;
 
       case 'set-card-style':
         state.composer.cardStyle = actionEl.dataset.style;
@@ -6123,6 +6628,7 @@ function bindGlobalEvents() {
         break;
 
       case 'toggle-replies':
+        markPostNotifsRead(actionEl.dataset.postId);
         handleToggleReplies(actionEl.dataset.postId);
         break;
 
@@ -6386,15 +6892,22 @@ async function bootstrap() {
       },
       onPostUpdate: (post) => {
         upsertPost(post);
+        if (post.is_hidden) {
+          renderBottomNav();
+          if (state.activeTab === 'notif') renderNotifView();
+        }
         if (state.activeTab === 'feed') renderFeedList();
       },
       onPostDelete: (postId) => {
         state.posts = state.posts.filter((p) => p.id !== postId);
         state.expandedPostIds.delete(postId);
+        renderBottomNav();
         if (state.activeTab === 'feed') renderFeedList();
+        else if (state.activeTab === 'notif') renderNotifView();
       },
       onReplyInsert: (reply) => {
         appendReply(reply);
+        pushReplyNotification(reply, { notifyToast: true });
         if (state.activeTab === 'feed' && state.expandedPostIds.has(reply.post_id)) {
           renderFeedList();
         }
@@ -6425,6 +6938,7 @@ async function bootstrap() {
     });
 
     renderAll();
+    syncOwnPostReplyNotifications();
   } catch (err) {
     state.ready = true;
     state.connectionStatus = 'disconnected';
