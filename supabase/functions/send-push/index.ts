@@ -265,6 +265,13 @@ Deno.serve(async (req: Request) => {
     );
   }
 
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+    return new Response(
+      JSON.stringify({ error: 'Supabase service credentials not configured' }),
+      { status: 500, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+    );
+  }
+
   try {
     const payload = await req.json();
     const type = String(payload.type || '');
@@ -272,6 +279,7 @@ Deno.serve(async (req: Request) => {
     const record = (payload.record || {}) as Record<string, unknown>;
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const errors: string[] = [];
     const targets = new Map<
       string,
       { sub: PushSubRow; title: string; body: string; url: string; tag: string }
@@ -286,7 +294,8 @@ Deno.serve(async (req: Request) => {
         if (targetEndpoint) query = query.eq('endpoint', targetEndpoint);
         else query = query.eq('user_uid', targetUid);
 
-        const { data: subs } = await query;
+        const { data: subs, error: subErr } = await query;
+        if (subErr) errors.push(`DB push_subscriptions: ${subErr.message}`);
         for (const sub of (subs || []) as PushSubRow[]) {
           targets.set(sub.endpoint, {
             sub,
@@ -304,19 +313,21 @@ Deno.serve(async (req: Request) => {
       const replyContent = String(record.content || '');
 
       if (postId) {
-        const { data: post } = await supabase
+        const { data: post, error: postErr } = await supabase
           .from('posts')
           .select('id, author_uid, region, is_hidden')
           .eq('id', postId)
           .maybeSingle();
+        if (postErr) errors.push(`DB posts: ${postErr.message}`);
 
         const isIdRegion = post?.region === 'id';
 
         if (post && !post.is_hidden && post.author_uid && post.author_uid !== replyAuthorUid) {
-          const { data: ownerSubs } = await supabase
+          const { data: ownerSubs, error: ownerErr } = await supabase
             .from('push_subscriptions')
             .select('*')
             .eq('user_uid', post.author_uid);
+          if (ownerErr) errors.push(`DB ownerSubs: ${ownerErr.message}`);
 
           for (const sub of (ownerSubs || []) as PushSubRow[]) {
             targets.set(sub.endpoint, {
@@ -333,10 +344,11 @@ Deno.serve(async (req: Request) => {
 
         const mentionedAliases = extractMentionedAliases(replyContent);
         if (mentionedAliases.length > 0) {
-          const { data: mentionSubs } = await supabase
+          const { data: mentionSubs, error: mentionErr } = await supabase
             .from('push_subscriptions')
             .select('*')
             .in('anon_label', mentionedAliases);
+          if (mentionErr) errors.push(`DB mentionSubs: ${mentionErr.message}`);
 
           for (const sub of (mentionSubs || []) as PushSubRow[]) {
             if (sub.user_uid === replyAuthorUid || targets.has(sub.endpoint)) continue;
@@ -359,10 +371,11 @@ Deno.serve(async (req: Request) => {
       const preview = String(record.last_message_preview || '');
 
       if (recipientUid && recipientUid !== initiatorUid) {
-        const { data: recipientSubs } = await supabase
+        const { data: recipientSubs, error: recErr } = await supabase
           .from('push_subscriptions')
           .select('*')
           .eq('user_uid', recipientUid);
+        if (recErr) errors.push(`DB recipientSubs: ${recErr.message}`);
 
         for (const sub of (recipientSubs || []) as PushSubRow[]) {
           targets.set(sub.endpoint, {
@@ -378,7 +391,6 @@ Deno.serve(async (req: Request) => {
 
     let sentCount = 0;
     const expiredEndpoints: string[] = [];
-    const errors: string[] = [];
 
     for (const item of targets.values()) {
       const pushPayload = JSON.stringify({

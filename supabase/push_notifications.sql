@@ -24,6 +24,10 @@ create index if not exists idx_push_subscriptions_anon_label
 alter table public.push_subscriptions enable row level security;
 
 grant select, insert, update, delete on table public.push_subscriptions to authenticated;
+grant all on table public.push_subscriptions to service_role;
+grant select on table public.posts to service_role;
+grant select on table public.replies to service_role;
+grant select on table public.conversations to service_role;
 
 drop policy if exists "Users can view own push subscriptions" on public.push_subscriptions;
 create policy "Users can view own push subscriptions"
