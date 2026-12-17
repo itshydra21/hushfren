@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [1.4.2] - 2026-12-17
+
+### Improved
+- **Auto-Detect Initial Timeline for New Visitors** — automatically opens **🇮🇩 Indonesia** for first-time visitors with Indonesian browser locale (`id`) or Indonesian timezones (`Asia/Jakarta`, `Makassar`, `Jayapura`, `Pontianak`) and **🌐 Global** for international visitors, while still preserving manual switches.
+- **Smart Language Auto-Routing in Composer** — detects Indonesian vs. English as users type and automatically routes the composer destination channel (with a 1-tap undo/switch banner if manually overridden).
+- **Explicit Channel Submit CTA** — the publish button now explicitly displays **`Kirim ke 🇮🇩 ID`** / **`Post to 🌐 Global`** so users always see which timeline their post will land in.
+
+---
+
 ## [1.4.1] - 2026-12-17
 
 ### Security

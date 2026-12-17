@@ -676,6 +676,50 @@ input:focus-visible {
   box-shadow: inset 0 0 0 1px rgba(15, 118, 110, 0.28);
 }
 
+.composer-lang-hint {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  border: 1px solid rgba(15, 118, 110, 0.22);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.composer-lang-hint.is-warn {
+  background: #fef3dc;
+  border-color: rgba(217, 119, 6, 0.28);
+  color: #92400e;
+}
+
+.composer-lang-hint-btn {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--bg-surface);
+  color: var(--accent);
+  border: 1px solid rgba(15, 118, 110, 0.26);
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.composer-lang-hint.is-warn .composer-lang-hint-btn {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.composer-lang-hint-btn:hover {
+  filter: brightness(0.96);
+}
+
 .composer-footer {
   margin-top: 12px;
   padding-top: 12px;
@@ -2685,6 +2729,20 @@ const DICTIONARY = {
     modalSend: 'Kirim Permintaan',
 
     postToLabel: 'Post ke:',
+    submitPostTo: (region) =>
+      region === 'id' ? 'Kirim ke 🇮🇩 ID' : 'Kirim ke 🌐 Global',
+    langAutoSwitched: (target) =>
+      target === 'id'
+        ? '✨ Bahasa Indonesia terdeteksi — tujuan otomatis ke 🇮🇩 Indonesia.'
+        : '✨ Bahasa Inggris terdeteksi — tujuan otomatis ke 🌐 Global.',
+    langAutoUndo: (other) =>
+      other === 'id' ? 'Tetap ke 🇮🇩 ID' : 'Tetap ke 🌐 Global',
+    langMismatchHint: (detected) =>
+      detected === 'id'
+        ? '💡 Teks ini terlihat Bahasa Indonesia — mau pindah ke 🇮🇩 Indonesia?'
+        : '💡 Teks ini terlihat Bahasa Inggris — mau pindah ke 🌐 Global?',
+    langSwitchBtn: (detected) =>
+      detected === 'id' ? 'Pindah ke 🇮🇩 ID' : 'Pindah ke 🌐 Global',
     toastPublished: 'Postingan anonim berhasil dipublikasikan!',
     toastPublishedTo: (region) =>
       region === 'id'
@@ -2888,6 +2946,20 @@ const DICTIONARY = {
     modalSend: 'Send Request',
 
     postToLabel: 'Post to:',
+    submitPostTo: (region) =>
+      region === 'id' ? 'Post to 🇮🇩 ID' : 'Post to 🌐 Global',
+    langAutoSwitched: (target) =>
+      target === 'id'
+        ? '✨ Indonesian detected — auto-routed to 🇮🇩 Indonesia.'
+        : '✨ English detected — auto-routed to 🌐 Global.',
+    langAutoUndo: (other) =>
+      other === 'id' ? 'Keep in 🇮🇩 ID' : 'Keep in 🌐 Global',
+    langMismatchHint: (detected) =>
+      detected === 'id'
+        ? '💡 This looks like Indonesian — switch to 🇮🇩 Indonesia?'
+        : '💡 This looks like English — switch to 🌐 Global?',
+    langSwitchBtn: (detected) =>
+      detected === 'id' ? 'Switch to 🇮🇩 ID' : 'Switch to 🌐 Global',
     toastPublished: 'Anonymous post published!',
     toastPublishedTo: (region) =>
       region === 'id'
@@ -2963,13 +3035,110 @@ function getTopicLabel(canonicalTopic, region = 'id') {
 
 const REGION_STORAGE_KEY = 'hushfren_region_v1';
 
+const ID_TIMEZONES = new Set([
+  'Asia/Jakarta',
+  'Asia/Makassar',
+  'Asia/Jayapura',
+  'Asia/Pontianak',
+]);
+
+function detectInitialRegion() {
+  try {
+    const langs =
+      Array.isArray(navigator.languages) && navigator.languages.length > 0
+        ? navigator.languages
+        : [navigator.language || ''];
+    if (langs.some((l) => /^id(?:-|$)/i.test(String(l || '').trim()))) {
+      return 'id';
+    }
+  } catch {
+    // Ignore navigator access errors
+  }
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (ID_TIMEZONES.has(tz)) {
+      return 'id';
+    }
+  } catch {
+    // Ignore Intl errors
+  }
+  return 'global';
+}
+
 function getSavedRegion() {
   try {
     const val = localStorage.getItem(REGION_STORAGE_KEY);
-    return val === 'id' ? 'id' : 'global';
+    if (val === 'id' || val === 'global') return val;
+    return detectInitialRegion();
   } catch {
-    return 'global';
+    return detectInitialRegion();
   }
+}
+
+const ID_STRONG_WORDS = new Set([
+  'aku', 'kamu', 'gue', 'gua', 'gw', 'banget', 'bgt', 'nggak', 'ngga', 'enggak',
+  'tidak', 'bukan', 'udah', 'sudah', 'belum', 'blm', 'kalo', 'kalau', 'tapi',
+  'juga', 'aja', 'saja', 'padahal', 'sebenernya', 'sebenarnya', 'curhat',
+  'capek', 'cape', 'kangen', 'sedih', 'seneng', 'bingung', 'takut', 'kerja',
+  'kantor', 'kuliah', 'teman', 'temen', 'pacar', 'keluarga', 'rumah', 'malem',
+  'malam', 'pagi', 'siang', 'sore', 'selalu', 'pernah', 'emang', 'memang',
+  'cuma', 'cuman', 'harus', 'malah', 'karena', 'soalnya', 'gimana', 'kenapa',
+  'knp', 'siapa', 'dimana', 'kapan', 'semua', 'banyak', 'dikit', 'sendiri',
+  'sendirian', 'rasanya', 'ngerasa', 'merasa', 'punya', 'pengen', 'ingin',
+  'bilang', 'cerita', 'pikir', 'hidup', 'waktu', 'tahun', 'bulan', 'minggu',
+  'lebih', 'paling', 'bener', 'beneran', 'wkwk', 'wkwkwk', 'gabut', 'orang',
+  'buat', 'dari', 'untuk', 'sama', 'mau', 'bisa', 'lagi', 'kayak', 'gitu',
+]);
+
+const ID_SUPPORT_WORDS = new Set([
+  'yg', 'yang', 'ga', 'gak', 'sih', 'dong', 'deh', 'nih', 'tuh', 'kok', 'kan',
+  'di', 'ke', 'ini', 'itu', 'dan', 'atau', 'ada', 'jadi', 'jd', 'tp', 'jg',
+  'dr', 'utk', 'sm', 'lg', 'org', 'bs', 'kyk', 'kl', 'krn', 'apa', 'tau',
+  'tahu', 'kira', 'hari', 'lu', 'lo', 'nya', 'ya', 'yah', 'sakit', 'lelah',
+  'kecil', 'besar', 'lama', 'baru', 'terus', 'trs', 'bang', 'kak', 'mas', 'mbak',
+]);
+
+const EN_LANG_WORDS = new Set([
+  'the', 'and', 'you', 'that', 'this', 'with', 'have', 'from', 'they', 'would',
+  'there', 'their', 'what', 'about', 'which', 'when', 'just', 'know', 'people',
+  'into', 'your', 'some', 'could', 'them', 'than', 'then', 'because', 'really',
+  'actually', 'honestly', 'feels', 'feeling', 'someone', 'everyone', 'anyone',
+  'never', 'always', 'should', 'doesn', 'don', 'didn', 'won', 'isn', 'aren',
+  'wasn', 'weren', 'been', 'being', 'doing', 'going', 'think', 'want', 'need',
+  'today', 'tonight', 'yesterday', 'sometimes', 'everything', 'nothing',
+  'something', 'myself', 'yourself', 'without', 'through', 'before', 'after',
+  'while', 'where', 'still', 'much', 'very', 'more', 'most', 'only', 'even',
+  'why', 'how', 'who', 'here', 'work', 'life', 'tired', 'happy', 'lonely',
+]);
+
+function detectTextRegion(rawText) {
+  const cleaned = String(rawText || '')
+    .toLowerCase()
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/@anon\s*#\d{2,4}/gi, ' ');
+
+  const tokens = cleaned.match(/[a-z]+/g) || [];
+  if (tokens.length < 2) return null;
+
+  let idStrong = 0;
+  let idTotal = 0;
+  let enTotal = 0;
+
+  for (const tok of tokens) {
+    if (ID_STRONG_WORDS.has(tok)) {
+      idStrong += 1;
+      idTotal += 1;
+    } else if (ID_SUPPORT_WORDS.has(tok)) {
+      idTotal += 1;
+    } else if (EN_LANG_WORDS.has(tok)) {
+      enTotal += 1;
+    }
+  }
+
+  if (idStrong >= 1 && idTotal >= 2 && idTotal > enTotal) return 'id';
+  if (idStrong >= 1 && tokens.length >= 2 && enTotal === 0) return 'id';
+  if (enTotal >= 2 && enTotal > idTotal) return 'global';
+  return null;
 }
 
 function saveRegion(region) {
@@ -4654,6 +4823,9 @@ const state = {
     topic: 'Curhat',
     cardStyle: 'twitter', // 'twitter' | 'highlight'
     targetRegion: getSavedRegion(), // 'global' | 'id'
+    targetRegionManual: false,
+    autoSwitchedFrom: null,
+    detectedLang: null,
     allowDm: true,
     error: '',
     submitting: false,
@@ -5223,6 +5395,8 @@ function renderFeedView() {
           </div>
         </div>
 
+        <div id="composer-lang-hint-slot">${renderComposerLangHint()}</div>
+
         <div class="composer-footer">
           <label class="dm-toggle-label" for="allow-dm-checkbox">
             <span class="toggle-switch">
@@ -5247,8 +5421,10 @@ function renderFeedView() {
               ${state.composer.submitting ? 'disabled' : ''}
             >
               ${icons.send}
-              <span>${escapeHtml(
-                state.composer.submitting ? t.submittingPost : t.submitPost
+              <span id="composer-submit-label">${escapeHtml(
+                state.composer.submitting
+                  ? t.submittingPost
+                  : t.submitPostTo(state.composer.targetRegion)
               )}</span>
             </button>
           </div>
@@ -6345,6 +6521,87 @@ function updateComposerCharCounter() {
   }`;
 }
 
+function renderComposerLangHint() {
+  const t = getCopy(state.region);
+  const { targetRegion, autoSwitchedFrom, detectedLang, targetRegionManual } =
+    state.composer;
+
+  if (autoSwitchedFrom && autoSwitchedFrom !== targetRegion) {
+    return `<div class="composer-lang-hint" role="status">
+      <span>${escapeHtml(t.langAutoSwitched(targetRegion))}</span>
+      <button
+        type="button"
+        class="composer-lang-hint-btn"
+        data-action="set-composer-region"
+        data-region="${escapeHtml(autoSwitchedFrom)}"
+      >${escapeHtml(t.langAutoUndo(autoSwitchedFrom))}</button>
+    </div>`;
+  }
+
+  if (targetRegionManual && detectedLang && detectedLang !== targetRegion) {
+    return `<div class="composer-lang-hint is-warn" role="status">
+      <span>${escapeHtml(t.langMismatchHint(detectedLang))}</span>
+      <button
+        type="button"
+        class="composer-lang-hint-btn"
+        data-action="set-composer-region"
+        data-region="${escapeHtml(detectedLang)}"
+      >${escapeHtml(t.langSwitchBtn(detectedLang))}</button>
+    </div>`;
+  }
+
+  return '';
+}
+
+function syncComposerRegionUI() {
+  const t = getCopy(state.region);
+  const target = state.composer.targetRegion;
+
+  document
+    .querySelectorAll('[data-action="set-composer-region"].composer-region-btn')
+    .forEach((btn) => {
+      const isMatch = btn.dataset.region === target;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-pressed', String(isMatch));
+    });
+
+  const submitLabel = document.getElementById('composer-submit-label');
+  if (submitLabel && !state.composer.submitting) {
+    submitLabel.textContent = t.submitPostTo(target);
+  }
+
+  const hintSlot = document.getElementById('composer-lang-hint-slot');
+  if (hintSlot) {
+    hintSlot.innerHTML = renderComposerLangHint();
+  }
+}
+
+function syncComposerLanguageDetection() {
+  const text = state.composer.text.trim();
+  if (!text) {
+    state.composer.detectedLang = null;
+    if (!state.composer.targetRegionManual && state.composer.autoSwitchedFrom) {
+      state.composer.targetRegion = state.composer.autoSwitchedFrom;
+      state.composer.autoSwitchedFrom = null;
+    }
+    syncComposerRegionUI();
+    return;
+  }
+
+  const detected = detectTextRegion(text);
+  state.composer.detectedLang = detected;
+
+  if (!state.composer.targetRegionManual && detected) {
+    if (detected !== state.composer.targetRegion) {
+      const original = state.composer.autoSwitchedFrom || state.composer.targetRegion;
+      state.composer.targetRegion = detected;
+      state.composer.autoSwitchedFrom = detected === original ? null : original;
+    }
+  }
+
+  syncComposerRegionUI();
+}
+
 function updateComposerErrorUI() {
   const slot = document.getElementById('composer-error-slot');
   if (!slot) return;
@@ -6458,6 +6715,9 @@ async function handleCreatePost() {
     upsertPost(created);
     state.composer.text = '';
     state.composer.error = '';
+    state.composer.targetRegionManual = false;
+    state.composer.autoSwitchedFrom = null;
+    state.composer.detectedLang = null;
 
     const switchedRegion = targetRegion !== state.region;
     if (switchedRegion) {
@@ -7352,6 +7612,8 @@ function bindGlobalEvents() {
         if (nextRegion !== state.region) {
           state.region = nextRegion;
           state.composer.targetRegion = nextRegion;
+          state.composer.targetRegionManual = false;
+          state.composer.autoSwitchedFrom = null;
           saveRegion(nextRegion);
           state.composer.error = '';
           renderAll();
@@ -7433,7 +7695,9 @@ function bindGlobalEvents() {
       case 'set-composer-region':
         state.composer.targetRegion =
           actionEl.dataset.region === 'id' ? 'id' : 'global';
-        renderFeedView();
+        state.composer.targetRegionManual = true;
+        state.composer.autoSwitchedFrom = null;
+        syncComposerRegionUI();
         break;
 
       case 'set-sort':
@@ -7553,6 +7817,7 @@ function bindGlobalEvents() {
         updateComposerErrorUI();
       }
       updateComposerCharCounter();
+      syncComposerLanguageDetection();
       return;
     }
 
