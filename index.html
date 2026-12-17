@@ -2634,9 +2634,16 @@ const DICTIONARY = {
     pushEnableBtn: 'Aktifkan',
     pushDisableBtn: 'Nonaktifkan',
     pushEnablingBtn: 'Mengaktifkan...',
+    pushTestBtn: 'Tes Push',
     toastPushEnabled: 'Notifikasi layar kunci berhasil diaktifkan!',
     toastPushDisabled: 'Notifikasi layar kunci dinonaktifkan.',
     toastPushDenied: 'Izin notifikasi ditolak oleh browser.',
+    toastPushTestSent: 'Tes push terkirim dari server! Cek notifikasi HP kamu.',
+    deleteReplyTitle: 'Hapus komentarmu ini',
+    deleteReplyModalTitle: 'Hapus Komentar?',
+    deleteReplyModalDesc:
+      'Komentar ini akan dihapus permanen dari thread untuk semua orang.',
+    toastReplyDeleted: 'Komentar berhasil dihapus.',
 
     dmHeader: 'DM Anonim',
     dmCount: (n) => `${n} obrolan`,
@@ -2831,9 +2838,16 @@ const DICTIONARY = {
     pushEnableBtn: 'Enable',
     pushDisableBtn: 'Disable',
     pushEnablingBtn: 'Enabling...',
+    pushTestBtn: 'Test Push',
     toastPushEnabled: 'Lock-screen push alerts enabled!',
     toastPushDisabled: 'Lock-screen push alerts disabled.',
     toastPushDenied: 'Notification permission was denied by your browser.',
+    toastPushTestSent: 'Test push sent from server! Check your device alerts.',
+    deleteReplyTitle: 'Delete your comment',
+    deleteReplyModalTitle: 'Delete Comment?',
+    deleteReplyModalDesc:
+      'This comment will be permanently removed from the thread for everyone.',
+    toastReplyDeleted: 'Comment deleted.',
 
     dmHeader: 'Anonymous DM',
     dmCount: (n) => `${n} ${n === 1 ? 'chat' : 'chats'}`,
@@ -4088,6 +4102,20 @@ class HushfrenDataService {
       throw new Error('Data langganan push tidak lengkap.');
     }
 
+    // 1. Prefer SECURITY DEFINER RPC so same-device session rotation never hits RLS conflict
+    const { error: rpcErr } = await this.supabase.rpc(
+      'upsert_push_subscription',
+      {
+        p_anon_label: this.session.anonLabel,
+        p_endpoint: endpoint,
+        p_p256dh: p256dh,
+        p_auth: auth,
+      }
+    );
+
+    if (!rpcErr) return true;
+
+    // 2. Fallback to direct table upsert if RPC hasn't been installed yet
     const { error } = await this.supabase
       .from('push_subscriptions')
       .upsert(
@@ -4115,6 +4143,83 @@ class HushfrenDataService {
       .eq('user_uid', this.session.uid);
     if (error) throw new Error(parseServerError(error));
     return true;
+  }
+
+  async sendTestPush(endpoint) {
+    if (this.mode === 'demo') {
+      return { matched: 1, sent: 1, errors: [] };
+    }
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/send-push`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: SUPABASE_ANON_KEY,
+      },
+      body: JSON.stringify({
+        type: 'TEST',
+        user_uid: this.session.uid,
+        endpoint: endpoint || '',
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+    return data;
+  }
+
+  async deleteReply(postId, replyId) {
+    if (this.mode === 'demo') {
+      const list = this.demoStore.replies[postId] || [];
+      const idx = list.findIndex((r) => r.id === replyId);
+      if (idx < 0) throw new Error('Komentar tidak ditemukan.');
+      if (list[idx].author_uid !== this.session.uid) {
+        throw new Error('Kamu hanya bisa menghapus komentar milikmu sendiri.');
+      }
+      list.splice(idx, 1);
+      const post = this.demoStore.posts.find((p) => p.id === postId);
+      if (post) {
+        post.replies_count = Math.max(0, (post.replies_count || 1) - 1);
+        this.demoListeners?.onPostUpdate?.({ ...post });
+      }
+      this.demoListeners?.onReplyDelete?.({ id: replyId, post_id: postId });
+      return true;
+    }
+
+    const { data: rpcData, error: rpcErr } = await this.supabase.rpc(
+      'delete_own_reply',
+      { target_reply_id: replyId }
+    );
+
+    if (!rpcErr) {
+      if (rpcData === false) {
+        throw new Error('Komentar tidak ditemukan atau bukan milikmu.');
+      }
+      return true;
+    }
+
+    const isMissingFn =
+      rpcErr.code === 'PGRST202' ||
+      /could not find the function|does not exist/i.test(rpcErr.message || '');
+
+    if (isMissingFn) {
+      const { data: delData, error: delErr } = await this.supabase
+        .from('replies')
+        .delete()
+        .eq('id', replyId)
+        .eq('author_uid', this.session.uid)
+        .select('id');
+
+      if (!delErr && Array.isArray(delData) && delData.length > 0) {
+        return true;
+      }
+
+      throw new Error(
+        'Fungsi delete_own_reply belum dipasang di Supabase. Jalankan SQL delete_own_reply di Supabase SQL Editor.'
+      );
+    }
+
+    throw new Error(parseServerError(rpcErr));
   }
 
   async createReply({ postId, content }) {
@@ -4448,6 +4553,15 @@ class HushfrenDataService {
       )
       .on(
         'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'replies' },
+        (payload) => {
+          if (payload.old?.id) {
+            handlers.onReplyDelete?.(payload.old);
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'conversations' },
         (payload) => {
           if (payload.new) {
@@ -4587,7 +4701,10 @@ const state = {
 
   deleteModal: {
     open: false,
+    kind: 'post', // 'post' | 'reply'
     post: null,
+    reply: null,
+    postId: null,
     submitting: false,
   },
 
@@ -5353,7 +5470,15 @@ function renderReplyThread(postId) {
                   <span class="reply-actions-right">
                     ${
                       isOwnReply
-                        ? ''
+                        ? `<button
+                            type="button"
+                            class="reply-report-btn"
+                            data-action="open-delete-reply-modal"
+                            data-post-id="${escapeHtml(postId)}"
+                            data-reply-id="${escapeHtml(r.id)}"
+                            title="${escapeHtml(t.deleteReplyTitle)}"
+                            aria-label="${escapeHtml(t.deleteReplyTitle)}"
+                          >${icons.trash}</button>`
                         : `<button
                             type="button"
                             class="reply-tag-btn"
@@ -5709,7 +5834,10 @@ function closeAllModals() {
   state.consentModal.pendingAction = null;
   state.safetyModal.open = false;
   state.deleteModal.open = false;
+  state.deleteModal.kind = 'post';
   state.deleteModal.post = null;
+  state.deleteModal.reply = null;
+  state.deleteModal.postId = null;
   state.deleteModal.submitting = false;
   renderDmModal();
 }
@@ -5720,16 +5848,21 @@ function renderDmModal() {
 
   const t = getCopy(state.region);
 
-  // 0. Delete Own Post Confirmation Modal
-  if (state.deleteModal.open && state.deleteModal.post) {
-    const post = state.deleteModal.post;
+  // 0. Delete Own Post or Comment Confirmation Modal
+  const delTarget =
+    state.deleteModal.kind === 'reply'
+      ? state.deleteModal.reply
+      : state.deleteModal.post;
+  if (state.deleteModal.open && delTarget) {
+    const isReply = state.deleteModal.kind === 'reply';
     const busy = state.deleteModal.submitting;
+    const rawContent = delTarget.content || '';
     root.innerHTML = `
       <div class="modal-backdrop" data-action="close-modal-backdrop">
         <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
           <div class="modal-header">
             <h2 class="modal-title" id="delete-modal-title">${escapeHtml(
-              t.deleteModalTitle
+              isReply ? t.deleteReplyModalTitle : t.deleteModalTitle
             )}</h2>
             <button type="button" class="icon-btn-subtle" data-action="close-modal" aria-label="Close modal" ${
               busy ? 'disabled' : ''
@@ -5738,12 +5871,14 @@ function renderDmModal() {
             </button>
           </div>
 
-          <p class="modal-desc">${escapeHtml(t.deleteModalDesc)}</p>
+          <p class="modal-desc">${escapeHtml(
+            isReply ? t.deleteReplyModalDesc : t.deleteModalDesc
+          )}</p>
 
           <div class="modal-quote">"${escapeHtml(
-            post.content.length > 140
-              ? `${post.content.slice(0, 140)}…`
-              : post.content
+            rawContent.length > 140
+              ? `${rawContent.slice(0, 140)}…`
+              : rawContent
           )}"</div>
 
           <div class="modal-actions" style="justify-content:flex-end;">
@@ -6045,9 +6180,14 @@ function renderPushControlCard(t) {
 
   const actionBtn =
     status === 'on'
-      ? `<button type="button" class="btn-secondary" data-action="disable-push" ${
-          busy ? 'disabled' : ''
-        }>${escapeHtml(busy ? '...' : t.pushDisableBtn)}</button>`
+      ? `<div style="display:flex;gap:8px;flex-wrap:wrap;">
+           <button type="button" class="btn-secondary" data-action="test-push" ${
+             busy ? 'disabled' : ''
+           }>${escapeHtml(busy ? '...' : t.pushTestBtn)}</button>
+           <button type="button" class="btn-secondary" data-action="disable-push" ${
+             busy ? 'disabled' : ''
+           }>${escapeHtml(busy ? '...' : t.pushDisableBtn)}</button>
+         </div>`
       : status === 'off'
         ? `<button type="button" class="btn-primary" data-action="enable-push" ${
             busy ? 'disabled' : ''
@@ -6435,18 +6575,81 @@ function openDeletePostModal(postId) {
   if (!post || post.author_uid !== state.session.uid) return;
   state.deleteModal = {
     open: true,
+    kind: 'post',
     post,
+    reply: null,
+    postId: post.id,
+    submitting: false,
+  };
+  renderDmModal();
+}
+
+function openDeleteReplyModal(postId, replyId) {
+  const list = state.repliesByPost[postId] || [];
+  const reply = list.find((r) => r.id === replyId);
+  if (!reply || reply.author_uid !== state.session.uid) return;
+  state.deleteModal = {
+    open: true,
+    kind: 'reply',
+    post: null,
+    reply,
+    postId,
     submitting: false,
   };
   renderDmModal();
 }
 
 async function handleConfirmDeletePost() {
-  const post = state.deleteModal.post;
-  if (!state.deleteModal.open || !post || state.deleteModal.submitting) return;
-  if (post.author_uid !== state.session.uid) return;
-
+  const dm = state.deleteModal;
+  if (!dm.open || dm.submitting) return;
   const t = getCopy(state.region);
+
+  if (dm.kind === 'reply') {
+    const reply = dm.reply;
+    const postId = dm.postId;
+    if (!reply || !postId || reply.author_uid !== state.session.uid) return;
+
+    state.deleteModal.submitting = true;
+    renderDmModal();
+
+    try {
+      await dataService.deleteReply(postId, reply.id);
+      if (state.repliesByPost[postId]) {
+        state.repliesByPost[postId] = state.repliesByPost[postId].filter(
+          (r) => r.id !== reply.id
+        );
+      }
+      const parentPost = state.posts.find((p) => p.id === postId);
+      if (parentPost) {
+        parentPost.replies_count = Math.max(
+          0,
+          (parentPost.replies_count || 1) - 1
+        );
+      }
+      state.notifications = state.notifications.filter(
+        (n) => n.replyId !== reply.id
+      );
+      state.deleteModal = {
+        open: false,
+        kind: 'post',
+        post: null,
+        reply: null,
+        postId: null,
+        submitting: false,
+      };
+      renderAll();
+      showToast(t.toastReplyDeleted, 'success');
+    } catch (err) {
+      state.deleteModal.submitting = false;
+      renderDmModal();
+      showToast(err.message, 'error');
+    }
+    return;
+  }
+
+  const post = dm.post;
+  if (!post || post.author_uid !== state.session.uid) return;
+
   state.deleteModal.submitting = true;
   renderDmModal();
 
@@ -6457,7 +6660,14 @@ async function handleConfirmDeletePost() {
       target.is_hidden = true;
     }
     state.expandedPostIds.delete(post.id);
-    state.deleteModal = { open: false, post: null, submitting: false };
+    state.deleteModal = {
+      open: false,
+      kind: 'post',
+      post: null,
+      reply: null,
+      postId: null,
+      submitting: false,
+    };
     renderAll();
     showToast(t.toastPostDeleted, 'success');
   } catch (err) {
@@ -7043,8 +7253,8 @@ async function handleDisablePush() {
   if (state.activeTab === 'notif') renderNotifView();
 
   try {
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.getSubscription();
+    const reg = await ensureSwRegistration();
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
     if (sub) {
       const endpoint = sub.endpoint;
       await sub.unsubscribe();
@@ -7054,6 +7264,40 @@ async function handleDisablePush() {
     showToast(t.toastPushDisabled);
   } catch (err) {
     showToast(err.message || 'Gagal menonaktifkan push notification.', 'error');
+  } finally {
+    state.push.busy = false;
+    if (state.activeTab === 'notif') renderNotifView();
+  }
+}
+
+async function handleTestPush() {
+  if (state.push.busy) return;
+  const t = getCopy(state.region);
+  state.push.busy = true;
+  if (state.activeTab === 'notif') renderNotifView();
+
+  try {
+    const reg = await ensureSwRegistration();
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (!sub) {
+      state.push.status = 'off';
+      showToast('Push belum aktif di browser ini. Klik Aktifkan dulu.', 'error');
+      return;
+    }
+    await dataService.savePushSubscription(sub);
+    const res = await dataService.sendTestPush(sub.endpoint);
+    if (res.sent > 0) {
+      showToast(t.toastPushTestSent, 'success');
+    } else if (Array.isArray(res.errors) && res.errors.length > 0) {
+      showToast(`Push gagal: ${res.errors[0]}`, 'error');
+    } else {
+      showToast(
+        'Server send-push belum diperbarui atau perangkat tidak cocok. Update Edge Function send-push di Supabase.',
+        'error'
+      );
+    }
+  } catch (err) {
+    showToast(`Tes push gagal: ${err.message}`, 'error');
   } finally {
     state.push.busy = false;
     if (state.activeTab === 'notif') renderNotifView();
@@ -7129,6 +7373,14 @@ function bindGlobalEvents() {
 
       case 'disable-push':
         handleDisablePush();
+        break;
+
+      case 'test-push':
+        handleTestPush();
+        break;
+
+      case 'open-delete-reply-modal':
+        openDeleteReplyModal(actionEl.dataset.postId, actionEl.dataset.replyId);
         break;
 
       case 'reply-to-comment': {
@@ -7472,6 +7724,27 @@ async function bootstrap() {
         if (state.activeTab === 'feed' && state.expandedPostIds.has(reply.post_id)) {
           renderFeedList();
         }
+      },
+      onReplyDelete: (oldReply) => {
+        if (!oldReply?.id) return;
+        const pid = oldReply.post_id;
+        if (pid && state.repliesByPost[pid]) {
+          state.repliesByPost[pid] = state.repliesByPost[pid].filter(
+            (r) => r.id !== oldReply.id
+          );
+        } else {
+          for (const key of Object.keys(state.repliesByPost)) {
+            state.repliesByPost[key] = state.repliesByPost[key].filter(
+              (r) => r.id !== oldReply.id
+            );
+          }
+        }
+        state.notifications = state.notifications.filter(
+          (n) => n.replyId !== oldReply.id
+        );
+        renderBottomNav();
+        if (state.activeTab === 'feed') renderFeedList();
+        else if (state.activeTab === 'notif') renderNotifView();
       },
       onConversationChange: (conv) => {
         const hadReq = state.conversations.some((c) => c.id === conv.id);
