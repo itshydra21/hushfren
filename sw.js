@@ -1,8 +1,7 @@
-const CACHE_NAME = 'hushfren-shell-v3';
+const CACHE_NAME = 'hushfren-shell-v4';
 const SHELL_ASSETS = [
   '/',
-  '/index.html',
-  '/privacy.html',
+  '/privacy',
   '/manifest.webmanifest',
   '/icon-192.png',
   '/icon-512.png',
@@ -12,7 +11,18 @@ const SHELL_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(
+        SHELL_ASSETS.map((asset) =>
+          fetch(asset, { cache: 'reload' }).then((res) => {
+            if (res && res.ok && !res.redirected) {
+              return cache.put(asset, res);
+            }
+            return undefined;
+          })
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -45,12 +55,13 @@ self.addEventListener('fetch', (event) => {
   if (
     request.mode === 'navigate' ||
     url.pathname.endsWith('.html') ||
-    url.pathname === '/'
+    url.pathname === '/' ||
+    url.pathname === '/privacy'
   ) {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response && response.ok) {
+          if (response && response.ok && !response.redirected) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
@@ -59,7 +70,7 @@ self.addEventListener('fetch', (event) => {
         .catch(() =>
           caches
             .match(request)
-            .then((cached) => cached || caches.match('/index.html'))
+            .then((cached) => cached || caches.match('/'))
         )
     );
     return;
@@ -70,7 +81,7 @@ self.addEventListener('fetch', (event) => {
     caches.match(request).then((cached) => {
       const fetchPromise = fetch(request)
         .then((response) => {
-          if (response && response.ok) {
+          if (response && response.ok && !response.redirected) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
