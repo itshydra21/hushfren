@@ -13,6 +13,8 @@
       window.HUSHFREN_CONFIG = {
         SUPABASE_URL: 'https://hcczskxqgebnwquzdhkh.supabase.co',
         SUPABASE_ANON_KEY: 'sb_publishable_X7ol0OC-VGKIe_B4WQK4Fg_q5piV5YJ',
+        VAPID_PUBLIC_KEY:
+          'BBtghnp1vkk4ON5gHJRjbj4EkiHr8U7bXo9-nCUmMmP9UD5wGl497DtYEAXu2JK33w_f5SEcyRPCrBJX8vJA8Nk',
       };
     </script>
 
@@ -1775,6 +1777,125 @@ input:focus-visible {
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16), var(--shadow-md);
 }
 
+.push-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+}
+
+.push-card.is-enabled {
+  border-color: rgba(15, 118, 110, 0.28);
+  background: linear-gradient(180deg, #ffffff 0%, #f4fbf9 100%);
+}
+
+.push-card-info {
+  flex: 1;
+  min-width: 200px;
+}
+
+.push-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  margin-bottom: 3px;
+}
+
+.push-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+}
+
+.push-card.is-enabled .push-status-dot {
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.push-card-desc {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  line-height: 1.42;
+}
+
+.reply-actions-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.reply-tag-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  background: transparent;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.reply-tag-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.reply-mention {
+  display: inline-block;
+  padding: 0 6px;
+  margin-right: 2px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.84em;
+}
+
+.reply-target-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  margin-bottom: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.reply-target-clear {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  background: rgba(15, 118, 110, 0.12);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.reply-target-clear:hover {
+  background: rgba(15, 118, 110, 0.22);
+}
+
 /* ==========================================================================
    MODAL (START NEW DM REQUEST)
    ========================================================================== */
@@ -2489,11 +2610,33 @@ const DICTIONARY = {
     notifUnreadCount: (n) => `${n} baru`,
     notifMarkAllRead: 'Tandai dibaca',
     notifRepliedToYou: 'membalas postinganmu',
+    notifMentionedYou: 'membalas komentarmu',
     notifOnPostPrefix: 'Pada post:',
     notifEmptyTitle: 'Belum ada notifikasi',
     notifEmptyDesc:
-      'Saat seseorang membalas postingan milikmu, notifikasinya akan langsung muncul di sini.',
+      'Saat seseorang membalas postingan atau komentarmu, notifikasinya akan langsung muncul di sini.',
     toastNewReply: (alias) => `${alias} membalas postinganmu!`,
+    toastNewMention: (alias) => `${alias} membalas komentarmu!`,
+    replyToUserBtn: 'Balas',
+    replyToUserTitle: (alias) => `Balas komentar ${alias}`,
+    replyingToBanner: (alias) => `Membalas ${alias}`,
+    pushCardTitle: 'Notifikasi Layar Kunci (Push)',
+    pushCardDescOff:
+      'Aktifkan agar tetap dapat notif saat ada balasan atau DM walau browser ditutup.',
+    pushCardDescOn:
+      'Aktif di perangkat ini. Kamu akan menerima notif saat ada balasan baru atau DM.',
+    pushCardDescDenied:
+      'Izin notifikasi diblokir browser. Buka pengaturan situs browser untuk mengizinkan.',
+    pushCardDescIos:
+      'Di iPhone/iPad, pasang Hushfren ke Layar Utama (Share → Add to Home Screen) dulu agar Push aktif.',
+    pushCardDescUnsupported:
+      'Browser ini belum mendukung Web Push. Notifikasi di dalam aplikasi tetap aktif.',
+    pushEnableBtn: 'Aktifkan',
+    pushDisableBtn: 'Nonaktifkan',
+    pushEnablingBtn: 'Mengaktifkan...',
+    toastPushEnabled: 'Notifikasi layar kunci berhasil diaktifkan!',
+    toastPushDisabled: 'Notifikasi layar kunci dinonaktifkan.',
+    toastPushDenied: 'Izin notifikasi ditolak oleh browser.',
 
     dmHeader: 'DM Anonim',
     dmCount: (n) => `${n} obrolan`,
@@ -2664,11 +2807,33 @@ const DICTIONARY = {
     notifUnreadCount: (n) => `${n} new`,
     notifMarkAllRead: 'Mark all read',
     notifRepliedToYou: 'replied to your post',
+    notifMentionedYou: 'replied to your comment',
     notifOnPostPrefix: 'On post:',
     notifEmptyTitle: 'No notifications yet',
     notifEmptyDesc:
-      'When someone replies to one of your posts, it will show up right here.',
+      'When someone replies to your post or tags your comment, it will show up right here.',
     toastNewReply: (alias) => `${alias} replied to your post!`,
+    toastNewMention: (alias) => `${alias} replied to your comment!`,
+    replyToUserBtn: 'Reply',
+    replyToUserTitle: (alias) => `Reply to ${alias}'s comment`,
+    replyingToBanner: (alias) => `Replying to ${alias}`,
+    pushCardTitle: 'Lock-Screen Push Alerts',
+    pushCardDescOff:
+      'Enable to receive alerts for replies & DMs even when Hushfren is closed.',
+    pushCardDescOn:
+      'Active on this device. You will be alerted for new replies & DMs.',
+    pushCardDescDenied:
+      'Notifications are blocked by your browser. Allow them in site settings.',
+    pushCardDescIos:
+      'On iPhone/iPad, add Hushfren to your Home Screen (Share → Add to Home Screen) first to enable Push.',
+    pushCardDescUnsupported:
+      'This browser does not support Web Push. In-app alerts remain active.',
+    pushEnableBtn: 'Enable',
+    pushDisableBtn: 'Disable',
+    pushEnablingBtn: 'Enabling...',
+    toastPushEnabled: 'Lock-screen push alerts enabled!',
+    toastPushDisabled: 'Lock-screen push alerts disabled.',
+    toastPushDenied: 'Notification permission was denied by your browser.',
 
     dmHeader: 'Anonymous DM',
     dmCount: (n) => `${n} ${n === 1 ? 'chat' : 'chats'}`,
@@ -3013,6 +3178,33 @@ function escapeHtml(str) {
  */
 function formatSafeText(str) {
   return escapeHtml(str).replace(/\n/g, '<br />');
+}
+
+function formatReplyText(str) {
+  return formatSafeText(str).replace(
+    /@(Anon #\d{2,4})\b/gi,
+    '<span class="reply-mention">@$1</span>'
+  );
+}
+
+function extractMentionedAliases(str) {
+  const matches = String(str || '').match(/@(Anon #\d{2,4})\b/gi) || [];
+  const unique = new Set();
+  for (const m of matches) {
+    unique.add(m.replace(/^@/, '').toLowerCase());
+  }
+  return [...unique];
+}
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; i += 1) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
 }
 
 // Penyimpanan lokal untuk post/balasan yang dilaporkan, blokir pengguna, dan persetujuan UGC
@@ -3854,6 +4046,77 @@ class HushfrenDataService {
     return data || [];
   }
 
+  async fetchMentionReplies(anonLabel) {
+    if (!anonLabel) return [];
+
+    if (this.mode === 'demo') {
+      const needle = `@${anonLabel}`.toLowerCase();
+      const merged = [];
+      for (const list of Object.values(this.demoStore.replies || {})) {
+        for (const r of list) {
+          if (String(r.content || '').toLowerCase().includes(needle)) {
+            merged.push(r);
+          }
+        }
+      }
+      return merged.sort(
+        (a, b) => new Date(b.created_at) - new Date(a.created_at)
+      );
+    }
+
+    const { data, error } = await this.supabase
+      .from('replies')
+      .select('*')
+      .ilike('content', `%@${anonLabel}%`)
+      .order('created_at', { ascending: false })
+      .limit(30);
+
+    if (error) throw new Error(parseServerError(error));
+    return data || [];
+  }
+
+  async savePushSubscription(subscription) {
+    if (this.mode === 'demo') return true;
+    const json =
+      typeof subscription?.toJSON === 'function'
+        ? subscription.toJSON()
+        : subscription;
+    const endpoint = json?.endpoint;
+    const p256dh = json?.keys?.p256dh;
+    const auth = json?.keys?.auth;
+    if (!endpoint || !p256dh || !auth) {
+      throw new Error('Data langganan push tidak lengkap.');
+    }
+
+    const { error } = await this.supabase
+      .from('push_subscriptions')
+      .upsert(
+        {
+          user_uid: this.session.uid,
+          anon_label: this.session.anonLabel,
+          endpoint,
+          p256dh,
+          auth,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'endpoint' }
+      );
+
+    if (error) throw new Error(parseServerError(error));
+    return true;
+  }
+
+  async deletePushSubscription(endpoint) {
+    if (this.mode === 'demo' || !endpoint) return true;
+    const { error } = await this.supabase
+      .from('push_subscriptions')
+      .delete()
+      .eq('endpoint', endpoint)
+      .eq('user_uid', this.session.uid);
+    if (error) throw new Error(parseServerError(error));
+    return true;
+  }
+
   async createReply({ postId, content }) {
     const check = validateContent(content, 'reply');
     if (!check.ok) {
@@ -4281,6 +4544,7 @@ const state = {
   repliesByPost: {}, // { [postId]: Reply[] }
   loadingRepliesFor: new Set(),
   replyDrafts: {}, // { [postId]: string }
+  replyTargets: {}, // { [postId]: { alias: string, authorUid: string | null } }
   replyErrors: {}, // { [postId]: string }
   replySubmitting: new Set(),
 
@@ -4330,6 +4594,10 @@ const state = {
   notifications: [],
   seenNotifIds: getSeenNotifIds(),
   highlightedPostId: null,
+  push: {
+    status: 'checking', // 'checking' | 'unsupported' | 'ios_install_required' | 'denied' | 'off' | 'on'
+    busy: false,
+  },
 
   deferredInstallPrompt: null,
 
@@ -5052,10 +5320,16 @@ function renderReplyThread(postId) {
   );
   const loading = state.loadingRepliesFor.has(postId);
   const draft = state.replyDrafts[postId] || '';
+  const replyTarget = state.replyTargets[postId] || null;
   const err = state.replyErrors[postId] || '';
   const submitting = state.replySubmitting.has(postId);
+  const effectiveLen =
+    replyTarget &&
+    !draft.trim().toLowerCase().startsWith(`@${replyTarget.alias.toLowerCase()}`)
+      ? draft.length + replyTarget.alias.length + 2
+      : draft.length;
   const counterCls =
-    draft.length > LIMITS.reply ? 'over' : draft.length >= 240 ? 'warn' : '';
+    effectiveLen > LIMITS.reply ? 'over' : effectiveLen >= 240 ? 'warn' : '';
 
   const listHtml = loading
     ? `<p class="reply-empty">${escapeHtml(t.loadingReplies)}</p>`
@@ -5076,21 +5350,32 @@ function renderReplyThread(postId) {
                       formatRelativeTime(r.created_at, state.region)
                     )}</span>
                   </span>
-                  ${
-                    isOwnReply
-                      ? ''
-                      : `<button
-                          type="button"
-                          class="reply-report-btn"
-                          data-action="report-reply"
-                          data-post-id="${escapeHtml(postId)}"
-                          data-reply-id="${escapeHtml(r.id)}"
-                          title="${escapeHtml(t.reportReplyTitle)}"
-                          aria-label="${escapeHtml(t.reportReplyTitle)}"
-                        >${icons.flag}</button>`
-                  }
+                  <span class="reply-actions-right">
+                    ${
+                      isOwnReply
+                        ? ''
+                        : `<button
+                            type="button"
+                            class="reply-tag-btn"
+                            data-action="reply-to-comment"
+                            data-post-id="${escapeHtml(postId)}"
+                            data-alias="${escapeHtml(r.anon_label)}"
+                            data-author-uid="${escapeHtml(r.author_uid || '')}"
+                            title="${escapeHtml(t.replyToUserTitle(r.anon_label))}"
+                          >↩ ${escapeHtml(t.replyToUserBtn)}</button>
+                          <button
+                            type="button"
+                            class="reply-report-btn"
+                            data-action="report-reply"
+                            data-post-id="${escapeHtml(postId)}"
+                            data-reply-id="${escapeHtml(r.id)}"
+                            title="${escapeHtml(t.reportReplyTitle)}"
+                            aria-label="${escapeHtml(t.reportReplyTitle)}"
+                          >${icons.flag}</button>`
+                    }
+                  </span>
                 </div>
-                <p class="reply-text">${formatSafeText(r.content)}</p>
+                <p class="reply-text">${formatReplyText(r.content)}</p>
               </div>
             </div>
           `;
@@ -5098,11 +5383,25 @@ function renderReplyThread(postId) {
             .join('')}
         </div>`;
 
+  const replyTargetHtml = replyTarget
+    ? `<div class="reply-target-chip">
+         <span>↩ ${escapeHtml(t.replyingToBanner(replyTarget.alias))}</span>
+         <button
+           type="button"
+           class="reply-target-clear"
+           data-action="clear-reply-target"
+           data-post-id="${escapeHtml(postId)}"
+           aria-label="Cancel reply target"
+         >✕</button>
+       </div>`
+    : '';
+
   return `
     <div class="reply-thread" data-thread-post-id="${escapeHtml(postId)}">
       ${listHtml}
 
       <form class="reply-form" data-reply-form-post-id="${escapeHtml(postId)}" novalidate>
+        ${replyTargetHtml}
         <div class="reply-input-row">
           <textarea
             class="reply-input"
@@ -5733,6 +6032,44 @@ function renderDmModal() {
   });
 }
 
+function renderPushControlCard(t) {
+  const { status, busy } = state.push;
+  if (status === 'checking') return '';
+
+  const isOn = status === 'on';
+  let desc = t.pushCardDescOff;
+  if (isOn) desc = t.pushCardDescOn;
+  else if (status === 'denied') desc = t.pushCardDescDenied;
+  else if (status === 'ios_install_required') desc = t.pushCardDescIos;
+  else if (status === 'unsupported') desc = t.pushCardDescUnsupported;
+
+  const actionBtn =
+    status === 'on'
+      ? `<button type="button" class="btn-secondary" data-action="disable-push" ${
+          busy ? 'disabled' : ''
+        }>${escapeHtml(busy ? '...' : t.pushDisableBtn)}</button>`
+      : status === 'off'
+        ? `<button type="button" class="btn-primary" data-action="enable-push" ${
+            busy ? 'disabled' : ''
+          }>${icons.bell}<span>${escapeHtml(
+            busy ? t.pushEnablingBtn : t.pushEnableBtn
+          )}</span></button>`
+        : '';
+
+  return `
+    <div class="push-card ${isOn ? 'is-enabled' : ''}">
+      <div class="push-card-info">
+        <div class="push-card-title">
+          <span class="push-status-dot" aria-hidden="true"></span>
+          <span>${escapeHtml(t.pushCardTitle)}</span>
+        </div>
+        <p class="push-card-desc">${escapeHtml(desc)}</p>
+      </div>
+      ${actionBtn}
+    </div>
+  `;
+}
+
 function renderNotifView() {
   const main = document.getElementById('main-content');
   if (!main) return;
@@ -5756,6 +6093,8 @@ function renderNotifView() {
             .map((n) => {
               const isUnread = !state.seenNotifIds.has(n.id);
               const regionFlag = n.postRegion === 'id' ? '🇮🇩' : '🌐';
+              const actionPhrase =
+                n.type === 'mention' ? t.notifMentionedYou : t.notifRepliedToYou;
               const snippet =
                 n.postSnippet.length > 90
                   ? `${n.postSnippet.slice(0, 90)}…`
@@ -5772,7 +6111,7 @@ function renderNotifView() {
                     <div class="notif-meta-row">
                       <span class="notif-headline">
                         <strong>${escapeHtml(n.replyAuthorAlias)}</strong> ${escapeHtml(
-                          t.notifRepliedToYou
+                          actionPhrase
                         )}
                       </span>
                       <span class="notif-time-wrap">
@@ -5782,7 +6121,7 @@ function renderNotifView() {
                         ${isUnread ? '<span class="notif-unread-dot" aria-label="Unread"></span>' : ''}
                       </span>
                     </div>
-                    <p class="notif-reply-text">${formatSafeText(n.replyContent)}</p>
+                    <p class="notif-reply-text">${formatReplyText(n.replyContent)}</p>
                     <div class="notif-post-ref">
                       <span>${regionFlag}</span>
                       <span>${escapeHtml(t.notifOnPostPrefix)}</span>
@@ -5819,6 +6158,7 @@ function renderNotifView() {
             : ''
         }
       </div>
+      ${renderPushControlCard(t)}
       ${bodyHtml}
     </section>
   `;
@@ -6043,8 +6383,16 @@ async function handleToggleReplies(postId) {
 async function handleCreateReply(postId) {
   if (state.replySubmitting.has(postId)) return;
 
-  const rawText = state.replyDrafts[postId] || '';
-  const check = validateContent(rawText, 'reply', state.region);
+  const rawText = (state.replyDrafts[postId] || '').trim();
+  const replyTarget = state.replyTargets[postId] || null;
+  const composedText =
+    replyTarget &&
+    rawText &&
+    !rawText.toLowerCase().startsWith(`@${replyTarget.alias.toLowerCase()}`)
+      ? `@${replyTarget.alias} ${rawText}`
+      : rawText;
+
+  const check = validateContent(composedText, 'reply', state.region);
   if (!check.ok) {
     state.replyErrors[postId] = check.message;
     const slot = document.querySelector(`[data-reply-error-slot="${postId}"]`);
@@ -6072,6 +6420,7 @@ async function handleCreateReply(postId) {
     });
     appendReply(reply);
     state.replyDrafts[postId] = '';
+    delete state.replyTargets[postId];
     state.replyErrors[postId] = '';
   } catch (err) {
     state.replyErrors[postId] = err.message;
@@ -6399,7 +6748,15 @@ function pushReplyNotification(reply, { notifyToast = false } = {}) {
   if (state.hiddenReplyIds.has(reply.id)) return false;
 
   const post = state.posts.find((p) => p.id === reply.post_id);
-  if (!post || post.is_hidden || post.author_uid !== state.session.uid) {
+  if (!post || post.is_hidden) return false;
+
+  const isOwnPost = post.author_uid === state.session.uid;
+  const myAliasLower = String(state.session.anonLabel || '').toLowerCase();
+  const isMentioned =
+    Boolean(myAliasLower) &&
+    extractMentionedAliases(reply.content).includes(myAliasLower);
+
+  if (!isOwnPost && !isMentioned) {
     return false;
   }
 
@@ -6407,9 +6764,11 @@ function pushReplyNotification(reply, { notifyToast = false } = {}) {
     return false;
   }
 
+  const notifType = isOwnPost ? 'reply' : 'mention';
+
   state.notifications.unshift({
     id: reply.id,
-    type: 'reply',
+    type: notifType,
     postId: post.id,
     postRegion: post.region || 'id',
     postSnippet: post.content || '',
@@ -6429,7 +6788,12 @@ function pushReplyNotification(reply, { notifyToast = false } = {}) {
     state.seenNotifIds = markNotifIdsSeen([reply.id]);
   } else if (notifyToast && !state.seenNotifIds.has(reply.id)) {
     const t = getCopy(state.region);
-    showToast(t.toastNewReply(reply.anon_label || 'Anon'));
+    const alias = reply.anon_label || 'Anon';
+    showToast(
+      notifType === 'mention'
+        ? t.toastNewMention(alias)
+        : t.toastNewReply(alias)
+    );
   }
 
   renderBottomNav();
@@ -6450,11 +6814,15 @@ async function syncOwnPostReplyNotifications() {
     )
     .map((p) => p.id);
 
-  if (ownPostIds.length === 0) return;
-
   try {
-    const replies = await dataService.fetchRepliesForPosts(ownPostIds);
-    for (const reply of replies) {
+    const [ownReplies, mentionReplies] = await Promise.all([
+      ownPostIds.length > 0
+        ? dataService.fetchRepliesForPosts(ownPostIds)
+        : Promise.resolve([]),
+      dataService.fetchMentionReplies(state.session.anonLabel),
+    ]);
+
+    for (const reply of [...ownReplies, ...mentionReplies]) {
       pushReplyNotification(reply, { notifyToast: false });
     }
     renderBottomNav();
@@ -6483,13 +6851,14 @@ function handleMarkAllNotifsRead() {
   if (state.activeTab === 'notif') renderNotifView();
 }
 
-async function handleOpenNotification(notifId) {
-  const notif = state.notifications.find((n) => n.id === notifId);
-  if (!notif) return;
+async function jumpToPost(postId) {
+  if (!postId) return;
+  const post = state.posts.find((p) => p.id === postId && !p.is_hidden);
+  if (!post) return;
 
-  markPostNotifsRead(notif.postId);
+  markPostNotifsRead(postId);
 
-  const targetRegion = notif.postRegion === 'global' ? 'global' : 'id';
+  const targetRegion = post.region === 'global' ? 'global' : 'id';
   if (targetRegion !== state.region) {
     state.region = targetRegion;
     state.composer.targetRegion = targetRegion;
@@ -6498,20 +6867,18 @@ async function handleOpenNotification(notifId) {
 
   state.topicFilter = 'Semua';
   state.activeTab = 'feed';
-  state.expandedPostIds.add(notif.postId);
-  state.highlightedPostId = notif.postId;
+  state.expandedPostIds.add(postId);
+  state.highlightedPostId = postId;
 
-  if (!state.repliesByPost[notif.postId]) {
-    state.loadingRepliesFor.add(notif.postId);
+  if (!state.repliesByPost[postId]) {
+    state.loadingRepliesFor.add(postId);
     renderAll();
     try {
-      state.repliesByPost[notif.postId] = await dataService.fetchReplies(
-        notif.postId
-      );
+      state.repliesByPost[postId] = await dataService.fetchReplies(postId);
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
-      state.loadingRepliesFor.delete(notif.postId);
+      state.loadingRepliesFor.delete(postId);
       renderAll();
     }
   } else {
@@ -6519,18 +6886,154 @@ async function handleOpenNotification(notifId) {
   }
 
   window.requestAnimationFrame(() => {
-    const card = document.querySelector(
-      `.post-card[data-post-id="${notif.postId}"]`
-    );
+    const card = document.querySelector(`.post-card[data-post-id="${postId}"]`);
     card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
   window.setTimeout(() => {
-    if (state.highlightedPostId === notif.postId) {
+    if (state.highlightedPostId === postId) {
       state.highlightedPostId = null;
       if (state.activeTab === 'feed') renderFeedList();
     }
   }, 2600);
+}
+
+async function handleOpenNotification(notifId) {
+  const notif = state.notifications.find((n) => n.id === notifId);
+  if (!notif) return;
+  await jumpToPost(notif.postId);
+}
+
+function handleDeepLinkUrl(urlStr) {
+  try {
+    const url = new URL(urlStr, window.location.origin);
+    const postId = url.searchParams.get('post');
+    const tab = url.searchParams.get('tab');
+
+    if (postId) {
+      jumpToPost(postId);
+      window.history.replaceState({}, '', '/');
+      return;
+    }
+
+    if (tab === 'dm' || tab === 'notif') {
+      state.activeTab = tab;
+      renderAll();
+      window.history.replaceState({}, '', '/');
+    }
+  } catch {
+    // Ignore malformed URLs
+  }
+}
+
+async function initPushState() {
+  const vapidKey = window.HUSHFREN_CONFIG?.VAPID_PUBLIC_KEY || '';
+  const isIos =
+    /iPad|iPhone|iPod/.test(navigator.userAgent || '') && !window.MSStream;
+  const isStandalone =
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  if (!('serviceWorker' in navigator) || !('Notification' in window)) {
+    state.push.status = isIos && !isStandalone ? 'ios_install_required' : 'unsupported';
+    if (state.activeTab === 'notif') renderNotifView();
+    return;
+  }
+
+  if (isIos && !isStandalone) {
+    state.push.status = 'ios_install_required';
+    if (state.activeTab === 'notif') renderNotifView();
+    return;
+  }
+
+  if (!('PushManager' in window) || !vapidKey) {
+    state.push.status = 'unsupported';
+    if (state.activeTab === 'notif') renderNotifView();
+    return;
+  }
+
+  if (Notification.permission === 'denied') {
+    state.push.status = 'denied';
+    if (state.activeTab === 'notif') renderNotifView();
+    return;
+  }
+
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      state.push.status = 'on';
+      // Keep Supabase push_subscriptions synced with current anon_label
+      dataService.savePushSubscription(sub).catch(() => {});
+    } else {
+      state.push.status = 'off';
+    }
+  } catch {
+    state.push.status = 'unsupported';
+  }
+
+  if (state.activeTab === 'notif') renderNotifView();
+}
+
+async function handleEnablePush() {
+  if (state.push.busy) return;
+  const t = getCopy(state.region);
+  const vapidKey = window.HUSHFREN_CONFIG?.VAPID_PUBLIC_KEY || '';
+  if (!vapidKey) return;
+
+  state.push.busy = true;
+  if (state.activeTab === 'notif') renderNotifView();
+
+  try {
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+      state.push.status = permission === 'denied' ? 'denied' : 'off';
+      showToast(t.toastPushDenied, 'error');
+      return;
+    }
+
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(vapidKey),
+      });
+    }
+
+    await dataService.savePushSubscription(sub);
+    state.push.status = 'on';
+    showToast(t.toastPushEnabled, 'success');
+  } catch (err) {
+    showToast(err.message || 'Gagal mengaktifkan push notification.', 'error');
+  } finally {
+    state.push.busy = false;
+    if (state.activeTab === 'notif') renderNotifView();
+  }
+}
+
+async function handleDisablePush() {
+  if (state.push.busy) return;
+  const t = getCopy(state.region);
+  state.push.busy = true;
+  if (state.activeTab === 'notif') renderNotifView();
+
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      const endpoint = sub.endpoint;
+      await sub.unsubscribe();
+      await dataService.deletePushSubscription(endpoint).catch(() => {});
+    }
+    state.push.status = 'off';
+    showToast(t.toastPushDisabled);
+  } catch (err) {
+    showToast(err.message || 'Gagal menonaktifkan push notification.', 'error');
+  } finally {
+    state.push.busy = false;
+    if (state.activeTab === 'notif') renderNotifView();
+  }
 }
 
 // =============================================================================
@@ -6595,6 +7098,37 @@ function bindGlobalEvents() {
       case 'mark-all-notifs-read':
         handleMarkAllNotifsRead();
         break;
+
+      case 'enable-push':
+        handleEnablePush();
+        break;
+
+      case 'disable-push':
+        handleDisablePush();
+        break;
+
+      case 'reply-to-comment': {
+        const postId = actionEl.dataset.postId;
+        const alias = actionEl.dataset.alias;
+        const authorUid = actionEl.dataset.authorUid || null;
+        if (!postId || !alias) break;
+        state.replyTargets[postId] = { alias, authorUid };
+        renderFeedList();
+        window.requestAnimationFrame(() => {
+          const input = document.querySelector(`[data-reply-input="${postId}"]`);
+          input?.focus();
+        });
+        break;
+      }
+
+      case 'clear-reply-target': {
+        const postId = actionEl.dataset.postId;
+        if (postId) {
+          delete state.replyTargets[postId];
+          renderFeedList();
+        }
+        break;
+      }
 
       case 'set-card-style':
         state.composer.cardStyle = actionEl.dataset.style;
@@ -6845,6 +7379,11 @@ function initPwa() {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     });
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data?.type === 'HUSHFREN_OPEN_URL' && event.data?.url) {
+        handleDeepLinkUrl(event.data.url);
+      }
+    });
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -6939,6 +7478,8 @@ async function bootstrap() {
 
     renderAll();
     syncOwnPostReplyNotifications();
+    initPushState();
+    handleDeepLinkUrl(window.location.href);
   } catch (err) {
     state.ready = true;
     state.connectionStatus = 'disconnected';

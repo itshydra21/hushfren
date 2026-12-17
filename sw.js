@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hushfren-shell-v2';
+const CACHE_NAME = 'hushfren-shell-v3';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -42,7 +42,11 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Network-first for HTML navigations so app updates always arrive immediately
-  if (request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/') {
+  if (
+    request.mode === 'navigate' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname === '/'
+  ) {
     event.respondWith(
       fetch(request)
         .then((response) => {
@@ -52,7 +56,11 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('/index.html')))
+        .catch(() =>
+          caches
+            .match(request)
+            .then((cached) => cached || caches.match('/index.html'))
+        )
     );
     return;
   }
@@ -71,5 +79,67 @@ self.addEventListener('fetch', (event) => {
         .catch(() => cached);
       return cached || fetchPromise;
     })
+  );
+});
+
+// =============================================================================
+// WEB PUSH NOTIFICATIONS (VAPID)
+// =============================================================================
+
+self.addEventListener('push', (event) => {
+  let payload = {
+    title: 'Hushfren',
+    body: 'You have a new notification.',
+    url: '/',
+    tag: 'hushfren-general',
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      payload = { ...payload, ...parsed };
+    } catch {
+      payload.body = event.data.text() || payload.body;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: payload.icon || '/icon-192.png',
+      badge: payload.badge || '/icon-192.png',
+      tag: payload.tag || 'hushfren-general',
+      renotify: true,
+      data: {
+        url: payload.url || '/',
+      },
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = new URL(
+    event.notification?.data?.url || '/',
+    self.location.origin
+  ).href;
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clientList) => {
+        for (const client of clientList) {
+          if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+            client.postMessage({ type: 'HUSHFREN_OPEN_URL', url: targetUrl });
+            return client.focus();
+          }
+        }
+        if (self.clients.openWindow) {
+          return self.clients.openWindow(targetUrl);
+        }
+        return undefined;
+      })
   );
 });

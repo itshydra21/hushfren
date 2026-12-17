@@ -31,9 +31,13 @@
 - **Two Card Styles**
   - **Texting** — clean, lightweight timeline text posts.
   - **Highlight Card** — soft pastel gradient quote cards set in *Newsreader* serif typography.
-- **Real-Time Feed, Popular Ranking & Reply Threads**
+- **Real-Time Feed, Popular Ranking & Per-Comment `@Anon` Replies**
   - Live updates for new posts, likes (via RPC), post deletions, and chronological reply threads through Supabase Realtime WebSockets.
-  - Sort by **Latest** or **Popular** (`likes + replies`) and filter by topic chips.
+  - Tap **Reply** on any comment to tag `@Anon #XXXX` directly (styled as mention pills) and notify that commenter automatically.
+  - Choose your target timeline (**Global** or **Indonesia**) directly inside the composer before publishing, sort by **Latest** or **Popular** (`likes + replies`), and filter by topic chips.
+- **Notifications Tab & Optional Lock-Screen Web Push (`Feed | Alerts | DM`)**
+  - In-app **Notifications** tab with real-time toasts, unread badge, catch-up sync for post replies & `@Anon` comment mentions, and tap-to-jump straight to the post thread.
+  - Optional free **Web Push (VAPID)** support via Service Worker (`sw.js`), `supabase/push_notifications.sql`, and `supabase/functions/send-push/index.ts`.
 - **Consistent Browser-Bound Anonymous Profile**
   - Automatic 4-digit anonymous alias (`Anon #1000–#9999`) with deterministic avatar colors backed by Supabase Anonymous Sign-Ins.
   - Persists reliably per browser via `localStorage`, a 1-year first-party cookie backup, and deterministic local fallback so participants stay recognizable across reloads, replies, and DMs without accounts.
@@ -57,9 +61,9 @@
 | Layer | Technology |
 | :--- | :--- |
 | **Frontend** | Standalone single-file `index.html` (Vanilla JS, semantic HTML, responsive CSS) |
-| **PWA & Offline Shell** | `manifest.webmanifest`, `sw.js`, standard & maskable PNG icons |
+| **PWA & Push Shell** | `manifest.webmanifest`, `sw.js` (App-Shell + Web Push VAPID), standard & maskable PNG icons |
 | **Typography & Theme** | `Plus Jakarta Sans` + `Newsreader`, warm editorial paper (`#F6F4EF`) & deep pine-teal (`#0F766E`) |
-| **Backend & Realtime** | [Supabase](https://supabase.com/) (PostgreSQL, Row-Level Security, Realtime WebSockets, RPC & triggers) |
+| **Backend & Realtime** | [Supabase](https://supabase.com/) (PostgreSQL, Row-Level Security, Realtime WebSockets, RPC, Edge Functions & triggers) |
 | **Authentication** | Supabase Anonymous Sign-Ins (zero PII) |
 | **Hosting** | Cloudflare Pages ([`hushfren.pages.dev`](https://hushfren.pages.dev)) |
 
@@ -69,16 +73,19 @@
 
 ```text
 hushfren/
-├── index.html              # Complete standalone application (markup, styles, i18n, Supabase client & UI)
-├── privacy.html            # Public bilingual Privacy Policy & UGC Community Guidelines
-├── manifest.webmanifest    # PWA manifest (standalone mode, icons, theme colors)
-├── sw.js                   # Service Worker (app-shell caching, Supabase realtime passthrough)
-├── icon-192.png            # PWA icon (192x192)
-├── icon-512.png            # PWA icon (512x512)
-├── icon-512-maskable.png   # Android adaptive maskable icon (512x512)
-├── apple-touch-icon.png    # iOS Home Screen icon (1024x1024)
-├── og-image.png            # Open Graph / X social link preview card (1200x630)
-└── README.md               # Project overview & documentation
+├── index.html                           # Complete standalone application (markup, styles, i18n, Supabase client & UI)
+├── privacy.html                         # Public bilingual Privacy Policy & UGC Community Guidelines
+├── manifest.webmanifest                 # PWA manifest (standalone mode, icons, theme colors)
+├── sw.js                                # Service Worker (app-shell caching + Web Push handlers)
+├── supabase/
+│   ├── push_notifications.sql           # SQL table & RLS policies for push_subscriptions
+│   └── functions/send-push/index.ts     # Supabase Edge Function for free VAPID Web Push alerts
+├── icon-192.png                         # PWA icon (192x192)
+├── icon-512.png                         # PWA icon (512x512)
+├── icon-512-maskable.png                # Android adaptive maskable icon (512x512)
+├── apple-touch-icon.png                 # iOS Home Screen icon (1024x1024)
+├── og-image.png                         # Open Graph / X social link preview card (1200x630)
+└── README.md                            # Project overview & documentation
 ```
 
 ---
