@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hushfren-shell-v1';
+const CACHE_NAME = 'hushfren-shell-v2';
 const SHELL_ASSETS = [
   '/',
   '/index.html',

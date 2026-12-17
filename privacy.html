@@ -157,7 +157,7 @@
           </span>
           <span>Hushfren</span>
         </a>
-        <a class="back-btn" href="/">← Back to Hushfren</a>
+        <a class="back-btn" id="back-btn" href="/">← Back to Hushfren</a>
       </div>
 
       <article class="card">
@@ -168,23 +168,24 @@
 
         <section id="content-en">
           <h1>Privacy Policy &amp; Community Guidelines</h1>
-          <p class="meta">Effective Date: December 16, 2026 · Applies to Hushfren (https://hushfren.pages.dev)</p>
+          <p class="meta">Last updated: December 17, 2026 · Applies to Hushfren (https://hushfren.pages.dev)</p>
 
           <h2>1. Zero Personal Data Collected</h2>
           <p>
-            Hushfren is designed to minimize data collection. We do <strong>not</strong> require or collect your real name, email address, phone number, profile photo, or password. Each visitor is assigned a temporary anonymous session ID (e.g., <code>Anon #42</code>) via Supabase Anonymous Authentication.
+            Hushfren is designed to minimize data collection. We do <strong>not</strong> require or collect your real name, email address, phone number, profile photo, or password. Each visitor uses an anonymous session via Supabase Anonymous Authentication with a consistent browser-bound alias (e.g., <code>Anon #4827</code>) so replies and DMs remain recognizable without creating an account.
           </p>
 
           <h2>2. Data Stored to Run the Service</h2>
           <ul>
             <li><strong>User-Generated Content (UGC):</strong> Public timeline posts, replies, like counts, and opt-in 1-on-1 DM messages that you choose to submit are stored in our Supabase PostgreSQL database.</li>
-            <li><strong>Local Browser Preferences:</strong> Your selected timeline region, anonymous alias, liked/reported content IDs, blocked user list, and community guidelines acceptance are stored locally in your browser (<code>localStorage</code>).</li>
+            <li><strong>Local Browser Storage &amp; First-Party Cookie:</strong> Your selected timeline region, anonymous alias (stored in <code>localStorage</code> and backed up in a first-party <code>hushfren_anon</code> cookie — never used for cross-site tracking), liked/reported content IDs, blocked user list, and community guidelines acceptance are kept locally in your browser.</li>
             <li><strong>Infrastructure Logs:</strong> Standard network connection metadata (such as IP address for security and DDoS protection) may be transiently processed by our hosting and backend providers (Cloudflare Pages and Supabase).</li>
           </ul>
 
-          <h2>3. Privacy &amp; DM Security</h2>
+          <h2>3. Privacy, Own-Post Deletion &amp; DM Security</h2>
           <ul>
             <li>All traffic between your device and Hushfren is encrypted in transit via HTTPS/TLS.</li>
+            <li>You can delete your own posts directly from the timeline using the <strong>Delete</strong> button (verified server-side against your anonymous session ID).</li>
             <li>1-on-1 DMs are strictly opt-in (via the <em>Allow DM</em> toggle) and protected by Supabase Row-Level Security (RLS) so other users cannot access conversations they do not participate in.</li>
             <li><strong>Transparency Note:</strong> Public posts and replies are visible to all visitors. DMs are protected by RLS rather than end-to-end encryption — please do not share sensitive personal details, passwords, or financial information.</li>
           </ul>
@@ -202,13 +203,13 @@
           <h2>5. Moderation, Reporting &amp; User Blocking</h2>
           <ul>
             <li><strong>Automated Filtering &amp; Rate Limits:</strong> Client-side and server-side database triggers automatically reject spam patterns, disallowed content, oversized payloads, and excessive posting rates.</li>
-            <li><strong>In-App Report &amp; Block:</strong> Users can report any post or reply with a specific reason (immediately hiding it) and block any author to immediately hide all posts, replies, and DMs from that user.</li>
+            <li><strong>In-App Report &amp; Block:</strong> Users can report any post or reply with a specific reason (immediately hiding it) and block any author to immediately hide all posts, replies, and DMs from that user. Blocked users can be managed or unblocked anytime inside <em>Privacy &amp; Rules</em>.</li>
             <li><strong>Safety &amp; Takedown Contact:</strong> For urgent content removal or safety reports, please open a report at <a href="https://github.com/itshydra21/hushfren/issues" target="_blank" rel="noopener">github.com/itshydra21/hushfren/issues</a>.</li>
           </ul>
 
           <h2>6. Age Requirement &amp; Data Reset</h2>
           <p>
-            Hushfren is intended for users aged <strong>13 and older</strong> (or the minimum digital consent age in your jurisdiction). Because sessions are anonymous, clearing your browser site data resets your anonymous identity and local blocklist immediately.
+            Hushfren is intended for users aged <strong>13 and older</strong> (or the minimum digital consent age in your jurisdiction). Clearing your browser site data and cookies removes your active Supabase anonymous DM session and local blocklist immediately.
           </p>
 
           <div class="callout">
@@ -218,23 +219,24 @@
 
         <section id="content-id" class="hidden">
           <h1>Kebijakan Privasi &amp; Aturan Komunitas</h1>
-          <p class="meta">Berlaku sejak: 16 Desember 2026 · Berlaku untuk Hushfren (https://hushfren.pages.dev)</p>
+          <p class="meta">Diperbarui: 17 Desember 2026 · Berlaku untuk Hushfren (https://hushfren.pages.dev)</p>
 
           <h2>1. Tidak Mengumpulkan Data Pribadi</h2>
           <p>
-            Hushfren dirancang dengan prinsip minim data. Kami <strong>tidak</strong> meminta atau mengumpulkan nama asli, alamat email, nomor telepon, foto profil, maupun kata sandi. Setiap pengunjung mendapatkan ID sesi anonim sementara (misal <code>Anon #42</code>) melalui Supabase Anonymous Authentication.
+            Hushfren dirancang dengan prinsip minim data. Kami <strong>tidak</strong> meminta atau mengumpulkan nama asli, alamat email, nomor telepon, foto profil, maupun kata sandi. Setiap pengunjung menggunakan sesi anonim melalui Supabase Anonymous Authentication dengan alias konsisten berbasis browser (misal <code>Anon #4827</code>) agar percakapan dan DM tetap mudah dikenali tanpa perlu membuat akun.
           </p>
 
           <h2>2. Data yang Disimpan untuk Menjalankan Layanan</h2>
           <ul>
             <li><strong>Konten Buatan Pengguna (UGC):</strong> Postingan timeline publik, balasan, jumlah like, dan pesan DM 1-on-1 yang kamu kirimkan disimpan di database PostgreSQL Supabase.</li>
-            <li><strong>Preferensi Lokal Browser:</strong> Pilihan timeline (Global/Indonesia), alias anonim, daftar konten yang dilike/dilaporkan, daftar pengguna yang diblokir, serta persetujuan aturan komunitas disimpan secara lokal di browser kamu (<code>localStorage</code>).</li>
+            <li><strong>Penyimpanan Lokal Browser &amp; Cookie First-Party:</strong> Pilihan timeline (Global/Indonesia), alias anonim (disimpan di <code>localStorage</code> serta dicadangkan di cookie first-party <code>hushfren_anon</code> — tidak pernah dipakai untuk pelacakan lintas situs), daftar konten yang dilike/dilaporkan, daftar pengguna yang diblokir, serta persetujuan aturan komunitas disimpan secara lokal di browser kamu.</li>
             <li><strong>Log Infrastruktur:</strong> Metadata jaringan standar (seperti alamat IP untuk keamanan dan perlindungan DDoS) dapat diproses sementara oleh penyedia layanan hosting dan backend kami (Cloudflare Pages dan Supabase).</li>
           </ul>
 
-          <h2>3. Privasi &amp; Keamanan DM</h2>
+          <h2>3. Privasi, Hapus Postingan Sendiri &amp; Keamanan DM</h2>
           <ul>
             <li>Seluruh komunikasi antara perangkat kamu dan Hushfren terenkripsi saat dikirim melalui HTTPS/TLS.</li>
+            <li>Kamu bisa menghapus postingan milikmu sendiri langsung dari timeline lewat tombol <strong>Hapus</strong> (diverifikasi di sisi server berdasarkan ID sesi anonim pembuat).</li>
             <li>DM 1-on-1 bersifat opsional (melalui tombol <em>Izinkan DM</em>) dan dilindungi oleh Supabase Row-Level Security (RLS) sehingga pengguna lain tidak dapat melihat percakapan yang bukan miliknya.</li>
             <li><strong>Catatan Transparansi:</strong> Postingan dan balasan di Feed bersifat publik dan dapat dibaca semua pengunjung. DM dilindungi oleh RLS dan belum terenkripsi <em>end-to-end</em> — mohon tidak membagikan informasi sensitif, password, atau data pribadi penting.</li>
           </ul>
@@ -252,13 +254,13 @@
           <h2>5. Moderasi, Pelaporan &amp; Pemblokiran Pengguna</h2>
           <ul>
             <li><strong>Filter Otomatis &amp; Rate Limit:</strong> Validasi di sisi aplikasi dan trigger database server secara otomatis menolak pola spam, kata kunci terlarang, teks melebihi batas, dan pengiriman beruntun berlebihan.</li>
-            <li><strong>Lapor &amp; Blokir di Aplikasi:</strong> Pengguna dapat melaporkan postingan maupun balasan beserta alasannya (langsung disembunyikan) serta memblokir pembuat konten untuk langsung menyembunyikan seluruh postingan, balasan, dan DM dari pengguna tersebut.</li>
+            <li><strong>Lapor &amp; Blokir di Aplikasi:</strong> Pengguna dapat melaporkan postingan maupun balasan beserta alasannya (langsung disembunyikan) serta memblokir pembuat konten untuk langsung menyembunyikan seluruh postingan, balasan, dan DM dari pengguna tersebut. Daftar blokir bisa dikelola atau dibuka kapan saja melalui menu <em>Privasi &amp; Aturan</em>.</li>
             <li><strong>Kontak Moderasi &amp; Penghapusan Konten:</strong> Untuk laporan mendesak atau permintaan penghapusan konten bermasalah, silakan kirim laporan di <a href="https://github.com/itshydra21/hushfren/issues" target="_blank" rel="noopener">github.com/itshydra21/hushfren/issues</a>.</li>
           </ul>
 
           <h2>6. Batas Usia &amp; Reset Sesi</h2>
           <p>
-            Hushfren ditujukan bagi pengguna berusia <strong>13 tahun ke atas</strong> (atau sesuai batas usia persetujuan digital di negara masing-masing). Karena bersifat anonim, menghapus data situs/cache browser akan langsung mereset identitas anonim dan daftar blokir lokal kamu.
+            Hushfren ditujukan bagi pengguna berusia <strong>13 tahun ke atas</strong> (atau sesuai batas usia persetujuan digital di negara masing-masing). Menghapus data situs dan cookie browser akan langsung mereset sesi DM anonim Supabase dan daftar blokir lokal kamu.
           </p>
 
           <div class="callout">
@@ -273,6 +275,7 @@
       const btnId = document.getElementById('btn-id');
       const secEn = document.getElementById('content-en');
       const secId = document.getElementById('content-id');
+      const backBtn = document.getElementById('back-btn');
 
       function setLang(lang) {
         const isId = lang === 'id';
@@ -280,6 +283,9 @@
         btnId.classList.toggle('active', isId);
         secEn.classList.toggle('hidden', isId);
         secId.classList.toggle('hidden', !isId);
+        if (backBtn) {
+          backBtn.textContent = isId ? '← Kembali ke Hushfren' : '← Back to Hushfren';
+        }
         document.documentElement.lang = isId ? 'id' : 'en';
       }
 

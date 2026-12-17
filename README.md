@@ -1,40 +1,54 @@
+<div align="center">
+
 # Hushfren
 
-> Real-time anonymous timeline & safe 1-on-1 DM — zero-build single-file web app powered by Supabase.
+**Real-time anonymous social timeline & safe 1-on-1 DM — zero-build single-file PWA powered by Supabase.**
 
-[![Live Site](https://img.shields.io/badge/Live-hushfren.pages.dev-0F766E?style=flat-square)](https://hushfren.pages.dev)
-[![Stack](https://img.shields.io/badge/Frontend-Single--File%20HTML%2FCSS%2FJS-17171A?style=flat-square)](#tech-stack)
-[![Backend](https://img.shields.io/badge/Backend-Supabase%20Realtime-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](#tech-stack)
+[![Live App](https://img.shields.io/badge/Live-hushfren.pages.dev-0F766E?style=flat-square)](https://hushfren.pages.dev)
+[![Privacy & Rules](https://img.shields.io/badge/Policy-Privacy%20%26%20UGC%20Rules-17171A?style=flat-square)](https://hushfren.pages.dev/privacy.html)
+[![PWA Ready](https://img.shields.io/badge/PWA-Installable-0F766E?style=flat-square)](#-progressive-web-app-pwa)
+[![Backend](https://img.shields.io/badge/Backend-Supabase%20Realtime-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](#-tech-stack)
 [![Hosting](https://img.shields.io/badge/Hosted%20on-Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white)](https://pages.cloudflare.com/)
 
-**Hushfren** is a calm, warm editorial anonymous social web app designed for quick thoughts, discussions, and opt-in private conversations — without accounts, build pipelines, or heavy frameworks.
+<br />
+
+<a href="https://hushfren.pages.dev">
+  <img src="./og-image.png" alt="Hushfren — Real-Time Anonymous Timeline & Safe 1-on-1 DM" width="760" />
+</a>
+
+</div>
 
 ---
+
+**Hushfren** is a calm, warm editorial anonymous social web app built for honest thoughts, real-time reply threads, and opt-in private conversations — with zero sign-up, zero build pipelines, and full mobile PWA support.
 
 ## ✨ Key Features
 
 - **Dual Timelines & Bilingual UI (`🌐 | 🇮🇩`)**
-  Switch seamlessly between the **Global** timeline (default, English) and **Indonesia** timeline (Bahasa Indonesia) directly from the header. Topics automatically adapt:
+  Switch seamlessly between the **Global** timeline (default, English) and **Indonesia** timeline (Bahasa Indonesia) right from the header. Topics adapt automatically:
   - Global: `All` · `Vent` · `Opinion` · `Work` · `Random`
   - Indonesia: `Semua` · `Curhat` · `Opini` · `Kerja` · `Random`
 - **Two Card Styles**
   - **Texting** — clean, lightweight timeline text posts.
   - **Highlight Card** — soft pastel gradient quote cards set in *Newsreader* serif typography.
-- **Real-Time Feed & Reply Threads**
-  - Live updates for new posts, likes (via RPC), and chronological reply threads through Supabase Realtime WebSockets.
-  - Sort by **Latest** or **Popular** (likes + replies), filter by topic chips, and locally hide reported posts.
+- **Real-Time Feed, Popular Ranking & Reply Threads**
+  - Live updates for new posts, likes (via RPC), post deletions, and chronological reply threads through Supabase Realtime WebSockets.
+  - Sort by **Latest** or **Popular** (`likes + replies`) and filter by topic chips.
+- **Consistent Browser-Bound Anonymous Profile**
+  - Automatic 4-digit anonymous alias (`Anon #1000–#9999`) with deterministic avatar colors backed by Supabase Anonymous Sign-Ins.
+  - Persists reliably per browser via `localStorage`, a 1-year first-party cookie backup, and deterministic local fallback so participants stay recognizable across reloads, replies, and DMs without accounts.
+- **Own-Post Deletion**
+  - Post authors see a **Delete** button (with confirmation modal) instead of *Report* on their own posts, backed by the server-side `delete_own_post` RPC with instant real-time removal across all connected devices.
 - **Safe Anonymous 1-on-1 DM**
   - Authors choose per-post whether to enable **Allow DM**.
-  - Incoming messages arrive as **DM Requests** with explicit **Accept** (`ACTIVE`) or **Decline & Block** (`BLOCKED`) controls, plus an unread badge in the bottom navigation bar.
-- **Ephemeral Anonymous Identity**
-  - Automatic session alias (`Anon #XX`) with deterministic color avatars backed by Supabase Anonymous Sign-Ins.
-- **Client + Server Moderation & UGC Safety**
-  - Enforces character limits (280 chars for posts/replies, 500 chars for DMs), anti-spam checks (repeated characters & excessive hashtags), keyword filtering, and server-side rate limiting.
+  - Incoming messages arrive as **DM Requests** with explicit **Accept** (`ACTIVE`) or **Decline & Block** (`BLOCKED`) controls, plus an unread request badge in the bottom navigation bar.
+- **UGC Safety, Moderation & Policy Compliance**
+  - Client + server-side validation: character limits (280 chars for posts/replies, 500 chars for DMs), anti-spam checks, keyword filtering, and server-side rate limiting.
   - First-time **Community Guidelines** acceptance gate before posting, replying, or sending DMs.
-  - **Report & Block** flow with structured violation reasons for both posts and replies, instant local hiding, full user blocking across feed/replies/DMs, and unblock management inside the **Privacy & Rules** panel.
-  - Public bilingual **Privacy Policy & Community Guidelines** page (`/privacy.html`).
+  - Structured **Report & Block** modal (5 violation reasons) for both posts and replies, instant local hiding, full cross-app user blocking (feed, replies & DMs), and unblock management inside **Privacy & Rules**.
+  - Public bilingual **Privacy Policy & Community Guidelines** page at [`/privacy.html`](https://hushfren.pages.dev/privacy.html).
 - **Installable Progressive Web App (PWA)**
-  - Includes web app manifest (`manifest.webmanifest`), maskable Android icons, offline-resilient app-shell Service Worker (`sw.js`), and in-app **Install App** prompt — ready for Android Home Screen or Google Play TWA packaging.
+  - Includes `manifest.webmanifest`, standard & Android adaptive maskable icons, offline-resilient app-shell Service Worker (`sw.js`, never intercepting Supabase Realtime), and an in-app **Install App** prompt — ready for Home Screen install or Google Play TWA packaging.
 
 ---
 
@@ -46,7 +60,7 @@
 | **PWA & Offline Shell** | `manifest.webmanifest`, `sw.js`, standard & maskable PNG icons |
 | **Typography & Theme** | `Plus Jakarta Sans` + `Newsreader`, warm editorial paper (`#F6F4EF`) & deep pine-teal (`#0F766E`) |
 | **Backend & Realtime** | [Supabase](https://supabase.com/) (PostgreSQL, Row-Level Security, Realtime WebSockets, RPC & triggers) |
-| **Authentication** | Supabase Anonymous Sign-Ins |
+| **Authentication** | Supabase Anonymous Sign-Ins (zero PII) |
 | **Hosting** | Cloudflare Pages ([`hushfren.pages.dev`](https://hushfren.pages.dev)) |
 
 ---
@@ -62,8 +76,8 @@ hushfren/
 ├── icon-192.png            # PWA icon (192x192)
 ├── icon-512.png            # PWA icon (512x512)
 ├── icon-512-maskable.png   # Android adaptive maskable icon (512x512)
+├── apple-touch-icon.png    # iOS Home Screen icon (1024x1024)
 ├── og-image.png            # Open Graph / X social link preview card (1200x630)
-├── apple-touch-icon.png    # Home screen app icon (1024x1024)
 └── README.md               # Project overview & documentation
 ```
 
@@ -78,8 +92,53 @@ No bundler or install step is required.
    git clone https://github.com/itshydra21/hushfren.git
    cd hushfren
    ```
-2. *(Optional)* To connect your own Supabase project, update `window.HUSHFREN_CONFIG` at the top of `index.html` with your `SUPABASE_URL` and `SUPABASE_ANON_KEY`, enable **Anonymous Sign-Ins**, and configure the database tables (`posts`, `replies`, `conversations`, `messages`), RLS policies, and Realtime publication.
-3. Open `index.html` directly in a browser or serve it locally:
+2. Serve locally (recommended so PWA manifest & Service Worker paths resolve cleanly):
    ```bash
    npx serve .
    ```
+3. *(Optional — Self-Hosting with Your Own Supabase Project)*
+   - Update `window.HUSHFREN_CONFIG` at the top of `index.html` with your `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
+   - Enable **Anonymous Sign-Ins** in Supabase Dashboard (`Authentication → Providers → Anonymous Sign-Ins`).
+   - Provision the `posts`, `replies`, `conversations`, and `messages` tables with RLS policies, Realtime publication, `increment_post_like(target_post_id uuid)`, and the owner-scoped post deletion RPC:
+     ```sql
+     create or replace function public.delete_own_post(target_post_id uuid)
+     returns boolean
+     language plpgsql
+     security definer
+     set search_path = public
+     as $$
+     declare
+       affected integer;
+     begin
+       if auth.uid() is null then
+         raise exception 'Unauthorized';
+       end if;
+
+       update public.posts
+       set is_hidden = true
+       where id = target_post_id
+         and author_uid = auth.uid()
+         and is_hidden = false;
+
+       get diagnostics affected = row_count;
+       return affected > 0;
+     end;
+     $$;
+
+     grant execute on function public.delete_own_post(uuid) to authenticated;
+     ```
+
+---
+
+## 📱 Progressive Web App (PWA)
+
+- **Android (Chrome / Edge):** Open [`hushfren.pages.dev`](https://hushfren.pages.dev) and tap **Install App** in the footer (or browser menu `⋮ → Add to Home screen`).
+- **iOS (Safari):** Tap **Share → Add to Home Screen**.
+
+---
+
+## 🛡️ Security & Privacy Notes
+
+- Hushfren never asks for names, emails, phone numbers, or passwords.
+- All traffic is encrypted in transit via HTTPS/TLS, and 1-on-1 DMs are isolated by Supabase Row-Level Security (RLS) rather than end-to-end encryption.
+- Found abusive content or a bug? Use the in-app **Report & Block** controls or open an issue on [GitHub Issues](https://github.com/itshydra21/hushfren/issues).
