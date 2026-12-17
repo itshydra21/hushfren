@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hushfren-shell-v4';
+const CACHE_NAME = 'hushfren-shell-v5';
 const SHELL_ASSETS = [
   '/',
   '/privacy',
@@ -117,14 +117,14 @@ self.addEventListener('push', (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: payload.icon || '/icon-192.png',
-      badge: payload.badge || '/icon-192.png',
-      tag: payload.tag || 'hushfren-general',
+    self.registration.showNotification(String(payload.title || 'Hushfren'), {
+      body: String(payload.body || 'You have a new notification.'),
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      tag: String(payload.tag || 'hushfren-general'),
       renotify: true,
       data: {
-        url: payload.url || '/',
+        url: typeof payload.url === 'string' ? payload.url : '/',
       },
     })
   );
@@ -132,10 +132,18 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = new URL(
-    event.notification?.data?.url || '/',
-    self.location.origin
-  ).href;
+  let targetUrl = `${self.location.origin}/`;
+  try {
+    const parsed = new URL(
+      event.notification?.data?.url || '/',
+      self.location.origin
+    );
+    if (parsed.origin === self.location.origin) {
+      targetUrl = parsed.href;
+    }
+  } catch {
+    // Fallback to app root on malformed URLs
+  }
 
   event.waitUntil(
     self.clients

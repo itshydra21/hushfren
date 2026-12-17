@@ -5,7 +5,7 @@
 **Real-time anonymous social timeline, alerts & safe 1-on-1 DM — zero-build single-file PWA powered by Supabase.**
 
 [![Live App](https://img.shields.io/badge/Live-hushfren.pages.dev-0F766E?style=flat-square)](https://hushfren.pages.dev)
-[![Release](https://img.shields.io/badge/Release-v1.4.0-0F766E?style=flat-square)](./CHANGELOG.md)
+[![Release](https://img.shields.io/badge/Release-v1.4.1-0F766E?style=flat-square)](./CHANGELOG.md)
 [![Privacy & Rules](https://img.shields.io/badge/Policy-Privacy%20%26%20UGC%20Rules-17171A?style=flat-square)](https://hushfren.pages.dev/privacy)
 [![PWA Ready](https://img.shields.io/badge/PWA-Installable-0F766E?style=flat-square)](#-progressive-web-app-pwa)
 [![Backend](https://img.shields.io/badge/Backend-Supabase%20Realtime-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](#-tech-stack)
@@ -79,6 +79,7 @@ hushfren/
 ├── privacy.html                         # Public bilingual Privacy Policy & UGC Community Guidelines
 ├── manifest.webmanifest                 # PWA manifest (standalone mode, icons, theme colors)
 ├── sw.js                                # Service Worker (app-shell caching + Web Push handlers)
+├── _headers                             # Cloudflare Pages HTTP security headers (CSP, HSTS, X-Frame-Options)
 ├── supabase/
 │   ├── push_notifications.sql           # push_subscriptions table, RLS, service_role grants, RPCs & pg_net triggers
 │   └── functions/send-push/index.ts     # Native Web Crypto VAPID Web Push Edge Function

@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [1.4.1] - 2026-12-17
+
+### Security
+- Added Cloudflare Pages `_headers` with strict **Content-Security-Policy (CSP)**, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`, and `Cache-Control: no-cache` for `/sw.js`.
+- Pinned `@supabase/supabase-js` CDN script to exact version `2.120.1` with **SHA-384 Subresource Integrity (SRI)** and `crossorigin="anonymous"`.
+- Enforced same-origin URL validation in Service Worker (`sw.js` `hushfren-shell-v5` `notificationclick`) and `handleDeepLinkUrl`, plus `escapeCssValue()` escaping on dynamic `querySelector` attribute lookups.
+
+---
+
 ## [1.4.0] - 2026-12-17
 
 ### Added

@@ -64,7 +64,11 @@
       href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"
+      integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ"
+      crossorigin="anonymous"
+    ></script>
     <style>
 :root {
   /* Core Palette - Warm Editorial Paper & Deep Pine Ink */
@@ -3185,6 +3189,14 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function escapeCssValue(str) {
+  const s = String(str ?? '');
+  if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+    return CSS.escape(s);
+  }
+  return s.replace(/["\\]/g, '\\$&');
 }
 
 /**
@@ -6535,7 +6547,7 @@ async function handleCreateReply(postId) {
   const check = validateContent(composedText, 'reply', state.region);
   if (!check.ok) {
     state.replyErrors[postId] = check.message;
-    const slot = document.querySelector(`[data-reply-error-slot="${postId}"]`);
+    const slot = document.querySelector(`[data-reply-error-slot="${escapeCssValue(postId)}"]`);
     if (slot) {
       slot.innerHTML = `<div class="composer-error" role="alert">${icons.alert}<span>${escapeHtml(
         check.message
@@ -7096,7 +7108,7 @@ async function jumpToPost(postId) {
   }
 
   window.requestAnimationFrame(() => {
-    const card = document.querySelector(`.post-card[data-post-id="${postId}"]`);
+    const card = document.querySelector(`.post-card[data-post-id="${escapeCssValue(postId)}"]`);
     card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
@@ -7117,6 +7129,7 @@ async function handleOpenNotification(notifId) {
 function handleDeepLinkUrl(urlStr) {
   try {
     const url = new URL(urlStr, window.location.origin);
+    if (url.origin !== window.location.origin) return;
     const postId = url.searchParams.get('post');
     const tab = url.searchParams.get('tab');
 
@@ -7391,7 +7404,7 @@ function bindGlobalEvents() {
         state.replyTargets[postId] = { alias, authorUid };
         renderFeedList();
         window.requestAnimationFrame(() => {
-          const input = document.querySelector(`[data-reply-input="${postId}"]`);
+          const input = document.querySelector(`[data-reply-input="${escapeCssValue(postId)}"]`);
           input?.focus();
         });
         break;
@@ -7547,7 +7560,7 @@ function bindGlobalEvents() {
       const postId = e.target.dataset.replyInput;
       state.replyDrafts[postId] = e.target.value;
       const len = e.target.value.length;
-      const counter = document.querySelector(`[data-reply-counter="${postId}"]`);
+      const counter = document.querySelector(`[data-reply-counter="${escapeCssValue(postId)}"]`);
       if (counter) {
         counter.textContent = `${len}/${LIMITS.reply}`;
         counter.className = `char-counter ${
@@ -7556,7 +7569,7 @@ function bindGlobalEvents() {
       }
       if (state.replyErrors[postId]) {
         state.replyErrors[postId] = '';
-        const slot = document.querySelector(`[data-reply-error-slot="${postId}"]`);
+        const slot = document.querySelector(`[data-reply-error-slot="${escapeCssValue(postId)}"]`);
         if (slot) slot.innerHTML = '';
       }
       return;
