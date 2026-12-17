@@ -623,6 +623,53 @@ input:focus-visible {
   color: #ffffff;
 }
 
+.composer-region-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.composer-region-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.composer-region-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.composer-region-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  background: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.composer-region-btn:hover {
+  color: var(--ink-primary);
+}
+
+.composer-region-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px rgba(15, 118, 110, 0.28);
+}
+
 .composer-footer {
   margin-top: 12px;
   padding-top: 12px;
@@ -2329,7 +2376,12 @@ const DICTIONARY = {
     modalCancel: 'Batal',
     modalSend: 'Kirim Permintaan',
 
+    postToLabel: 'Post ke:',
     toastPublished: 'Postingan anonim berhasil dipublikasikan!',
+    toastPublishedTo: (region) =>
+      region === 'id'
+        ? 'Postingan diterbitkan ke Timeline Indonesia 🇮🇩!'
+        : 'Postingan diterbitkan ke Timeline Global 🌐!',
     toastPostDeleted: 'Postingan berhasil dihapus.',
     toastAlreadyLiked: 'Kamu sudah menyukai postingan ini.',
     toastReported: 'Konten dilaporkan & langsung disembunyikan dari tampilanmu.',
@@ -2487,7 +2539,12 @@ const DICTIONARY = {
     modalCancel: 'Cancel',
     modalSend: 'Send Request',
 
+    postToLabel: 'Post to:',
     toastPublished: 'Anonymous post published!',
+    toastPublishedTo: (region) =>
+      region === 'id'
+        ? 'Published to Indonesia Timeline 🇮🇩!'
+        : 'Published to Global Timeline 🌐!',
     toastPostDeleted: 'Post deleted.',
     toastAlreadyLiked: 'You already liked this post.',
     toastReported: 'Content reported & immediately hidden from your view.',
@@ -3993,6 +4050,7 @@ const state = {
     text: '',
     topic: 'Curhat',
     cardStyle: 'twitter', // 'twitter' | 'highlight'
+    targetRegion: getSavedRegion(), // 'global' | 'id'
     allowDm: true,
     error: '',
     submitting: false,
@@ -4484,6 +4542,30 @@ function renderFeedView() {
               >${escapeHtml(getTopicLabel(topic, state.region))}</button>
             `
             ).join('')}
+          </div>
+
+          <div class="composer-region-picker" role="group" aria-label="Target timeline">
+            <span class="composer-region-label">${escapeHtml(t.postToLabel)}</span>
+            <div class="composer-region-pills">
+              <button
+                type="button"
+                class="composer-region-btn ${
+                  state.composer.targetRegion === 'global' ? 'active' : ''
+                }"
+                data-action="set-composer-region"
+                data-region="global"
+                aria-pressed="${state.composer.targetRegion === 'global'}"
+              >🌐 Global</button>
+              <button
+                type="button"
+                class="composer-region-btn ${
+                  state.composer.targetRegion === 'id' ? 'active' : ''
+                }"
+                data-action="set-composer-region"
+                data-region="id"
+                aria-pressed="${state.composer.targetRegion === 'id'}"
+              >🇮🇩 Indonesia</button>
+            </div>
           </div>
         </div>
 
@@ -5517,24 +5599,40 @@ async function handleCreatePost() {
   state.composer.submitting = true;
   renderFeedView();
 
+  const targetRegion =
+    state.composer.targetRegion === 'id' ? 'id' : 'global';
+
   try {
     const created = await dataService.createPost({
       content: check.cleaned,
       topicTag: state.composer.topic,
       cardStyle: state.composer.cardStyle,
       allowDm: state.composer.allowDm,
-      region: state.region,
+      region: targetRegion,
     });
 
     upsertPost(created);
     state.composer.text = '';
     state.composer.error = '';
-    showToast(t.toastPublished, 'success');
+
+    const switchedRegion = targetRegion !== state.region;
+    if (switchedRegion) {
+      state.region = targetRegion;
+      saveRegion(targetRegion);
+    }
+
+    const activeCopy = getCopy(state.region);
+    showToast(
+      switchedRegion
+        ? activeCopy.toastPublishedTo(targetRegion)
+        : activeCopy.toastPublished,
+      'success'
+    );
   } catch (err) {
     state.composer.error = err.message;
   } finally {
     state.composer.submitting = false;
-    renderFeedView();
+    renderAll();
   }
 }
 
@@ -5973,6 +6071,7 @@ function bindGlobalEvents() {
         const nextRegion = actionEl.dataset.region === 'global' ? 'global' : 'id';
         if (nextRegion !== state.region) {
           state.region = nextRegion;
+          state.composer.targetRegion = nextRegion;
           saveRegion(nextRegion);
           state.composer.error = '';
           renderAll();
@@ -6000,6 +6099,12 @@ function bindGlobalEvents() {
 
       case 'set-composer-topic':
         state.composer.topic = actionEl.dataset.topic;
+        renderFeedView();
+        break;
+
+      case 'set-composer-region':
+        state.composer.targetRegion =
+          actionEl.dataset.region === 'id' ? 'id' : 'global';
         renderFeedView();
         break;
 
