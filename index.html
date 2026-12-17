@@ -3076,18 +3076,22 @@ function getSavedRegion() {
 }
 
 const ID_STRONG_WORDS = new Set([
-  'aku', 'kamu', 'gue', 'gua', 'gw', 'banget', 'bgt', 'nggak', 'ngga', 'enggak',
-  'tidak', 'bukan', 'udah', 'sudah', 'belum', 'blm', 'kalo', 'kalau', 'tapi',
-  'juga', 'aja', 'saja', 'padahal', 'sebenernya', 'sebenarnya', 'curhat',
-  'capek', 'cape', 'kangen', 'sedih', 'seneng', 'bingung', 'takut', 'kerja',
-  'kantor', 'kuliah', 'teman', 'temen', 'pacar', 'keluarga', 'rumah', 'malem',
-  'malam', 'pagi', 'siang', 'sore', 'selalu', 'pernah', 'emang', 'memang',
-  'cuma', 'cuman', 'harus', 'malah', 'karena', 'soalnya', 'gimana', 'kenapa',
-  'knp', 'siapa', 'dimana', 'kapan', 'semua', 'banyak', 'dikit', 'sendiri',
-  'sendirian', 'rasanya', 'ngerasa', 'merasa', 'punya', 'pengen', 'ingin',
-  'bilang', 'cerita', 'pikir', 'hidup', 'waktu', 'tahun', 'bulan', 'minggu',
-  'lebih', 'paling', 'bener', 'beneran', 'wkwk', 'wkwkwk', 'gabut', 'orang',
-  'buat', 'dari', 'untuk', 'sama', 'mau', 'bisa', 'lagi', 'kayak', 'gitu',
+  'aku', 'kamu', 'kita', 'kami', 'mereka', 'gue', 'gua', 'gw', 'banget', 'bgt',
+  'nggak', 'ngga', 'enggak', 'tidak', 'bukan', 'udah', 'sudah', 'belum', 'blm',
+  'kalo', 'kalau', 'tapi', 'juga', 'aja', 'saja', 'padahal', 'sebenernya',
+  'sebenarnya', 'curhat', 'capek', 'cape', 'kangen', 'sedih', 'seneng',
+  'bingung', 'takut', 'kerja', 'kantor', 'kuliah', 'teman', 'temen', 'pacar',
+  'keluarga', 'rumah', 'malem', 'malam', 'pagi', 'siang', 'sore', 'selalu',
+  'pernah', 'emang', 'memang', 'cuma', 'cuman', 'harus', 'malah', 'karena',
+  'soalnya', 'gimana', 'kenapa', 'knp', 'siapa', 'dimana', 'kapan', 'semua',
+  'banyak', 'dikit', 'sendiri', 'sendirian', 'rasanya', 'ngerasa', 'merasa',
+  'punya', 'pengen', 'ingin', 'bilang', 'cerita', 'pikir', 'hidup', 'waktu',
+  'tahun', 'bulan', 'minggu', 'lebih', 'paling', 'bener', 'beneran', 'wkwk',
+  'wkwkwk', 'gabut', 'orang', 'buat', 'dari', 'untuk', 'sama', 'mau', 'bisa',
+  'lagi', 'kayak', 'gitu', 'ngapain', 'enaknya', 'enak', 'selamat', 'semoga',
+  'lancar', 'harimu', 'cara', 'pakenya', 'pakai', 'pake', 'anjay', 'anjir',
+  'bjir', 'coy', 'coyyy', 'jalan', 'halo', 'hai', 'yuk', 'ayok', 'bentar',
+  'sebentar', 'tolong', 'makasih', 'terima', 'kasih', 'maaf', 'sabar', 'semangat',
 ]);
 
 const ID_SUPPORT_WORDS = new Set([
@@ -3109,6 +3113,7 @@ const EN_LANG_WORDS = new Set([
   'something', 'myself', 'yourself', 'without', 'through', 'before', 'after',
   'while', 'where', 'still', 'much', 'very', 'more', 'most', 'only', 'even',
   'why', 'how', 'who', 'here', 'work', 'life', 'tired', 'happy', 'lonely',
+  'hey', 'im', 'first', 'one', 'using', 'use', 'hello', 'guys', 'morning',
 ]);
 
 function detectTextRegion(rawText) {
