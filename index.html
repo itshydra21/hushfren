@@ -6926,6 +6926,17 @@ function handleDeepLinkUrl(urlStr) {
   }
 }
 
+async function ensureSwRegistration() {
+  if (!('serviceWorker' in navigator)) return null;
+  let reg = await navigator.serviceWorker.getRegistration('/sw.js');
+  if (!reg) {
+    reg = await navigator.serviceWorker.register('/sw.js');
+  } else {
+    reg.update().catch(() => {});
+  }
+  return navigator.serviceWorker.ready;
+}
+
 async function initPushState() {
   const vapidKey = window.HUSHFREN_CONFIG?.VAPID_PUBLIC_KEY || '';
   const isIos =
@@ -6959,8 +6970,8 @@ async function initPushState() {
   }
 
   try {
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.getSubscription();
+    const reg = await ensureSwRegistration();
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
     if (sub) {
       state.push.status = 'on';
       // Keep Supabase push_subscriptions synced with current anon_label
@@ -6969,7 +6980,7 @@ async function initPushState() {
       state.push.status = 'off';
     }
   } catch {
-    state.push.status = 'unsupported';
+    state.push.status = 'off';
   }
 
   if (state.activeTab === 'notif') renderNotifView();
@@ -6992,7 +7003,9 @@ async function handleEnablePush() {
       return;
     }
 
-    const reg = await navigator.serviceWorker.ready;
+    const reg = await ensureSwRegistration();
+    if (!reg) throw new Error('Service Worker tidak tersedia di browser ini.');
+
     let sub = await reg.pushManager.getSubscription();
     if (!sub) {
       sub = await reg.pushManager.subscribe({
@@ -7004,6 +7017,17 @@ async function handleEnablePush() {
     await dataService.savePushSubscription(sub);
     state.push.status = 'on';
     showToast(t.toastPushEnabled, 'success');
+
+    // Immediate local confirmation notification so user knows device alerts work
+    reg
+      .showNotification('Hushfren', {
+        body: t.pushCardDescOn,
+        icon: '/icon-192.png',
+        badge: '/icon-192.png',
+        tag: 'hushfren-push-enabled',
+        data: { url: '/?tab=notif' },
+      })
+      .catch(() => {});
   } catch (err) {
     showToast(err.message || 'Gagal mengaktifkan push notification.', 'error');
   } finally {
@@ -7376,9 +7400,7 @@ function bindGlobalEvents() {
 
 function initPwa() {
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    });
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
     navigator.serviceWorker.addEventListener('message', (event) => {
       if (event.data?.type === 'HUSHFREN_OPEN_URL' && event.data?.url) {
         handleDeepLinkUrl(event.data.url);

@@ -172,6 +172,7 @@ Deno.serve(async (req: Request) => {
 
     let sentCount = 0;
     const expiredEndpoints: string[] = [];
+    const errors: string[] = [];
 
     for (const item of targets.values()) {
       const pushPayload = JSON.stringify({
@@ -200,6 +201,9 @@ Deno.serve(async (req: Request) => {
           typeof err === 'object' && err !== null && 'statusCode' in err
             ? Number((err as { statusCode?: number }).statusCode)
             : 0;
+        const msg = err instanceof Error ? err.message : String(err);
+        console.error('[send-push] delivery failed:', statusCode, msg);
+        errors.push(`${statusCode || 'ERR'}: ${msg}`);
         if (statusCode === 404 || statusCode === 410) {
           expiredEndpoints.push(item.sub.endpoint);
         }
@@ -214,7 +218,12 @@ Deno.serve(async (req: Request) => {
     }
 
     return new Response(
-      JSON.stringify({ sent: sentCount, cleaned: expiredEndpoints.length }),
+      JSON.stringify({
+        matched: targets.size,
+        sent: sentCount,
+        cleaned: expiredEndpoints.length,
+        errors,
+      }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
     );
   } catch (err: unknown) {
