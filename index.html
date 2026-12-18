@@ -2094,6 +2094,65 @@ input:focus-visible {
   color: #ffffff;
 }
 
+.social-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 2px rgba(23, 23, 26, 0.03);
+}
+
+.social-toggle-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+  white-space: nowrap;
+}
+
+.social-toggle-link:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.social-toggle-link.is-ig:hover {
+  background: #fdf2f8;
+  color: #be185d;
+}
+
+.social-toggle-link.is-x:hover {
+  background: #17171a;
+  color: #ffffff;
+}
+
+.social-toggle-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.header-social-toggle {
+  padding: 2px;
+  background: var(--bg-muted);
+}
+
+.header-social-toggle .social-toggle-link {
+  width: 28px;
+  height: 26px;
+  padding: 0;
+}
+
 .reply-meta {
   display: flex;
   align-items: center;
@@ -2307,7 +2366,8 @@ input:focus-visible {
     gap: 6px;
   }
 
-  .session-pill {
+  .session-pill,
+  .header-social-toggle {
     display: none;
   }
 
@@ -2530,6 +2590,16 @@ const icons = {
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
     <polyline points="7 10 12 15 17 10"/>
     <line x1="12" y1="15" x2="12" y2="3"/>
+  </svg>`,
+
+  instagram: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+  </svg>`,
+
+  xSocial: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
   </svg>`,
 
   trash: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -5108,6 +5178,41 @@ function renderShell() {
   renderAll();
 }
 
+const SOCIAL_LINKS = {
+  instagram: 'https://www.instagram.com/hushfren_anon?cnvx=MTlhb3dzZ2c4Z2k1OQ==',
+  x: 'https://x.com/Hushfren',
+};
+
+function renderSocialToggle(compact = false) {
+  return `
+    <div class="social-toggle-pill ${compact ? 'header-social-toggle' : ''}" role="group" aria-label="Hushfren social media">
+      <a
+        class="social-toggle-link is-ig"
+        href="${SOCIAL_LINKS.instagram}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Instagram @hushfren_anon"
+        title="Instagram @hushfren_anon"
+      >
+        ${icons.instagram}
+        ${compact ? '' : '<span>Instagram</span>'}
+      </a>
+      <span class="social-toggle-divider" aria-hidden="true"></span>
+      <a
+        class="social-toggle-link is-x"
+        href="${SOCIAL_LINKS.x}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="X / Twitter @Hushfren"
+        title="X / Twitter @Hushfren"
+      >
+        ${icons.xSocial}
+        ${compact ? '' : '<span>X</span>'}
+      </a>
+    </div>
+  `;
+}
+
 function renderSafetyFooter() {
   const el = document.getElementById('app-safety-footer');
   if (!el) return;
@@ -5122,6 +5227,7 @@ function renderSafetyFooter() {
     : '';
 
   el.innerHTML = `
+    ${renderSocialToggle(false)}
     ${installBtnHtml}
     <button type="button" class="safety-footer-btn" data-action="open-safety-modal">
       ${icons.shield}
@@ -5158,6 +5264,7 @@ function renderHeaderMeta() {
        </span>`;
 
   el.innerHTML = `
+    ${renderSocialToggle(true)}
     <div class="header-region-toggle" role="tablist" aria-label="Select timeline & language">
       <button
         type="button"

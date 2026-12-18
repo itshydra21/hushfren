@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [1.4.3] - 2026-12-18
+
+### Added
+- **Official Social Toggle (`Instagram` | `X`)** — added a clean segmented social pill toggle linking to [`@hushfren_anon`](https://www.instagram.com/hushfren_anon?cnvx=MTlhb3dzZ2c4Z2k1OQ==) (Instagram) and [`@Hushfren`](https://x.com/Hushfren) (X / Twitter) in the footer (all devices) and desktop header (hidden on mobile `<= 540px` to keep header layout clean).
+
+---
+
 ## [1.4.2] - 2026-12-17
 
 ### Improved
