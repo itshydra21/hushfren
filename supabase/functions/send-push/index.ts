@@ -398,8 +398,8 @@ Deno.serve(async (req: Request) => {
         body: item.body,
         url: item.url,
         tag: item.tag,
-        icon: '/icon-192.png',
-        badge: '/icon-192.png',
+        icon: '/assets/icons/icon-192.png',
+        badge: '/assets/icons/icon-192.png',
       });
 
       try {

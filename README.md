@@ -5,7 +5,7 @@
 **Real-time anonymous social timeline, alerts & safe 1-on-1 DM — zero-build single-file PWA powered by Supabase.**
 
 [![Live App](https://img.shields.io/badge/Live-hushfren.pages.dev-0F766E?style=flat-square)](https://hushfren.pages.dev)
-[![Release](https://img.shields.io/badge/Release-v1.4.3-0F766E?style=flat-square)](./CHANGELOG.md)
+[![Release](https://img.shields.io/badge/Release-v1.4.4-0F766E?style=flat-square)](./CHANGELOG.md)
 [![Instagram](https://img.shields.io/badge/Instagram-%40hushfren__anon-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://www.instagram.com/hushfren_anon?cnvx=MTlhb3dzZ2c4Z2k1OQ==)
 [![X](https://img.shields.io/badge/X-%40Hushfren-17171A?style=flat-square&logo=x&logoColor=white)](https://x.com/Hushfren)
 [![Privacy & Rules](https://img.shields.io/badge/Policy-Privacy%20%26%20UGC%20Rules-17171A?style=flat-square)](https://hushfren.pages.dev/privacy)
@@ -16,7 +16,7 @@
 <br />
 
 <a href="https://hushfren.pages.dev">
-  <img src="./og-image.png" alt="Hushfren — Real-Time Anonymous Timeline & Safe 1-on-1 DM" width="760" />
+  <img src="./assets/social/og-image.png" alt="Hushfren — Real-Time Anonymous Timeline & Safe 1-on-1 DM" width="760" />
 </a>
 
 </div>
@@ -28,7 +28,7 @@
 ## ✨ Key Features
 
 - **Dual Timelines & Bilingual UI (`🌐 | 🇮🇩`)**
-  Switch seamlessly between the **Global** timeline (default, English) and **Indonesia** timeline (Bahasa Indonesia) right from the header. Topics adapt automatically:
+  Switch seamlessly between the **Global** timeline (English) and **Indonesia** timeline (Bahasa Indonesia) right from the header — with automatic region detection for first-time visitors and smart language auto-routing in the composer. Topics adapt automatically:
   - Global: `All` · `Vent` · `Opinion` · `Work` · `Random`
   - Indonesia: `Semua` · `Curhat` · `Opini` · `Kerja` · `Random`
 - **Two Card Styles**
@@ -40,7 +40,7 @@
   - Choose your target timeline (**Global** or **Indonesia**) directly inside the composer before publishing, sort by **Latest** or **Popular** (`likes + replies`), and filter by topic chips.
 - **Notifications Tab & Lock-Screen Web Push (`Feed | Alerts | DM`)**
   - In-app **Notifications** tab with real-time toasts, unread badge, catch-up sync for post replies & `@Anon` comment mentions, and tap-to-jump straight to the post thread.
-  - Free **Lock-Screen Web Push (VAPID)** powered by a 100% native Web Crypto API (`aes128gcm` + `ES256`) Supabase Edge Function (`supabase/functions/send-push/index.ts`), `pg_net` database triggers (`supabase/push_notifications.sql`), Service Worker push handlers (`sw.js`), and a built-in **Test Push** verification button.
+  - Free **Lock-Screen Web Push (VAPID)** powered by a 100% native Web Crypto API (`aes128gcm` + `ES256`) Supabase Edge Function (`supabase/functions/send-push/index.ts`), `pg_net` database triggers (`supabase/sql/push_notifications.sql`), Service Worker push handlers (`sw.js`), and a built-in **Test Push** verification button.
 - **Consistent Browser-Bound Anonymous Profile**
   - Automatic 4-digit anonymous alias (`Anon #1000–#9999`) with deterministic avatar colors backed by Supabase Anonymous Sign-Ins.
   - Persists reliably per browser via `localStorage`, a 1-year first-party cookie backup, and deterministic local fallback so participants stay recognizable across reloads, replies, and DMs without accounts.
@@ -55,7 +55,7 @@
   - Structured **Report & Block** modal (5 violation reasons) for both posts and replies, instant local hiding, full cross-app user blocking (feed, replies & DMs), and unblock management inside **Privacy & Rules**.
   - Public bilingual **Privacy Policy & Community Guidelines** page at [`/privacy`](https://hushfren.pages.dev/privacy).
 - **Installable Progressive Web App (PWA)**
-  - Includes `manifest.webmanifest`, standard & Android adaptive maskable icons, offline-resilient app-shell Service Worker (`sw.js`, never intercepting Supabase Realtime), and an in-app **Install App** prompt — ready for Home Screen install or Google Play TWA packaging.
+  - Includes `pwa/manifest.webmanifest`, standard & Android adaptive maskable icons (`assets/icons/`), offline-resilient app-shell Service Worker (`sw.js`, never intercepting Supabase Realtime), and an in-app **Install App** prompt — ready for Home Screen install or Google Play TWA packaging.
 
 ---
 
@@ -64,12 +64,12 @@
 | Layer | Technology |
 | :--- | :--- |
 | **Frontend** | Standalone single-file `index.html` (Vanilla JS, semantic HTML, responsive CSS) |
-| **PWA & Push Shell** | `manifest.webmanifest`, `sw.js` (App-Shell + Web Push VAPID), standard & maskable PNG icons |
+| **PWA & Push Shell** | `pwa/manifest.webmanifest`, `sw.js` (App-Shell + Web Push VAPID), standard & maskable icons in `assets/icons/` |
 | **Typography & Theme** | `Plus Jakarta Sans` + `Newsreader`, warm editorial paper (`#F6F4EF`) & deep pine-teal (`#0F766E`) |
 | **Backend & Realtime** | [Supabase](https://supabase.com/) (PostgreSQL, Row-Level Security, Realtime WebSockets, RPC, `pg_net` triggers & Edge Functions) |
 | **Web Push Delivery** | Native Web Crypto API (`aes128gcm` + `ES256`) on Supabase Deno Edge Runtime (zero external push SDKs) |
 | **Authentication** | Supabase Anonymous Sign-Ins (zero PII) |
-| **Hosting** | Cloudflare Pages ([`hushfren.pages.dev`](https://hushfren.pages.dev)) |
+| **Hosting & Security** | Cloudflare Pages ([`hushfren.pages.dev`](https://hushfren.pages.dev)) + `_headers` (CSP, HSTS, SRI) |
 
 ---
 
@@ -77,19 +77,20 @@
 
 ```text
 hushfren/
-├── index.html                           # Complete standalone application (markup, styles, i18n, Supabase client & UI)
-├── privacy.html                         # Public bilingual Privacy Policy & UGC Community Guidelines
-├── manifest.webmanifest                 # PWA manifest (standalone mode, icons, theme colors)
-├── sw.js                                # Service Worker (app-shell caching + Web Push handlers)
-├── _headers                             # Cloudflare Pages HTTP security headers (CSP, HSTS, X-Frame-Options)
+├── assets/
+│   ├── icons/                           # PWA & iOS icons (192px, 512px, maskable, apple-touch)
+│   └── social/
+│       └── og-image.png                 # Open Graph / X social link preview card (1200x630)
+├── privacy/
+│   └── index.html                       # Public bilingual Privacy Policy & UGC Guidelines (/privacy)
+├── pwa/
+│   └── manifest.webmanifest             # PWA manifest (standalone mode, scope "/", theme colors)
 ├── supabase/
-│   ├── push_notifications.sql           # push_subscriptions table, RLS, service_role grants, RPCs & pg_net triggers
-│   └── functions/send-push/index.ts     # Native Web Crypto VAPID Web Push Edge Function
-├── icon-192.png                         # PWA icon (192x192)
-├── icon-512.png                         # PWA icon (512x512)
-├── icon-512-maskable.png                # Android adaptive maskable icon (512x512)
-├── apple-touch-icon.png                 # iOS Home Screen icon (1024x1024)
-├── og-image.png                         # Open Graph / X social link preview card (1200x630)
+│   ├── functions/send-push/index.ts     # Native Web Crypto VAPID Web Push Edge Function
+│   └── sql/push_notifications.sql       # push_subscriptions table, RLS, grants, RPCs & pg_net triggers
+├── _headers                             # Cloudflare Pages HTTP security headers (required at root)
+├── index.html                           # Complete standalone app entry point (required at root)
+├── sw.js                                # Service Worker for "/" scope (required at root)
 ├── CHANGELOG.md                         # Version history and release notes
 └── README.md                            # Project overview & documentation
 ```
@@ -141,7 +142,7 @@ No bundler or install step is required.
      grant execute on function public.delete_own_post(uuid) to authenticated;
      ```
    - **Enable Lock-Screen Web Push & Delete Own Comment:**
-     1. Run [`supabase/push_notifications.sql`](./supabase/push_notifications.sql) in **Supabase → SQL Editor** (update the Edge Function URL in the trigger if using your own project ref).
+     1. Run [`supabase/sql/push_notifications.sql`](./supabase/sql/push_notifications.sql) in **Supabase → SQL Editor** (update the Edge Function URL in the trigger if using your own project ref).
      2. Deploy [`supabase/functions/send-push/index.ts`](./supabase/functions/send-push/index.ts) as a Supabase Edge Function named `send-push` with **Verify JWT** disabled (for `pg_net` webhooks & anonymous Test Push).
      3. Configure Edge Function Secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` (e.g. `mailto:hello@yourdomain.com`).
 

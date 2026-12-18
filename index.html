@@ -33,7 +33,7 @@
       property="og:description"
       content="Real-time anonymous timeline (Global &amp; Indonesia) with Texting &amp; Highlight cards, live reply threads, and safe 1-on-1 DM — zero sign-up."
     />
-    <meta property="og:image" content="https://hushfren.pages.dev/og-image.png" />
+    <meta property="og:image" content="https://hushfren.pages.dev/assets/social/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Hushfren — Real-Time Anonymous Timeline &amp; Safe 1-on-1 DM" />
@@ -45,14 +45,14 @@
       name="twitter:description"
       content="Real-time anonymous timeline (Global &amp; Indonesia) with Texting &amp; Highlight cards, live reply threads, and safe 1-on-1 DM — zero sign-up."
     />
-    <meta name="twitter:image" content="https://hushfren.pages.dev/og-image.png" />
+    <meta name="twitter:image" content="https://hushfren.pages.dev/assets/social/og-image.png" />
 
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="manifest" href="/pwa/manifest.webmanifest" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Hushfren" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
     <link
       rel="icon"
       type="image/svg+xml"
@@ -5233,7 +5233,7 @@ function renderSafetyFooter() {
       ${icons.shield}
       <span>${escapeHtml(t.privacyRulesBtn)}${blockedCount > 0 ? ` (${blockedCount})` : ''}</span>
     </button>
-    <a class="safety-footer-link" href="/privacy.html" target="_blank" rel="noopener">
+    <a class="safety-footer-link" href="/privacy" target="_blank" rel="noopener">
       <span>${escapeHtml(t.privacyFullLink)}</span>
     </a>
   `;
@@ -6298,7 +6298,7 @@ function renderDmModal() {
 
           <p class="modal-desc" style="font-size:0.8rem;">
             ${escapeHtml(t.consentPrivacyNote)}
-            <a class="safety-link-inline" href="/privacy.html" target="_blank" rel="noopener">${escapeHtml(
+            <a class="safety-link-inline" href="/privacy" target="_blank" rel="noopener">${escapeHtml(
               t.privacyFullLink
             )}</a>.
           </p>
@@ -6370,7 +6370,7 @@ function renderDmModal() {
 
           <p class="modal-desc" style="font-size:0.8rem;">
             ${escapeHtml(t.safetyContactNote)}
-            <a class="safety-link-inline" href="/privacy.html" target="_blank" rel="noopener">${escapeHtml(
+            <a class="safety-link-inline" href="/privacy" target="_blank" rel="noopener">${escapeHtml(
               t.privacyFullLink
             )}</a>
           </p>
@@ -7617,8 +7617,8 @@ async function handleEnablePush() {
     reg
       .showNotification('Hushfren', {
         body: t.pushCardDescOn,
-        icon: '/icon-192.png',
-        badge: '/icon-192.png',
+        icon: '/assets/icons/icon-192.png',
+        badge: '/assets/icons/icon-192.png',
         tag: 'hushfren-push-enabled',
         data: { url: '/?tab=notif' },
       })

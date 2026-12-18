@@ -1,12 +1,12 @@
-const CACHE_NAME = 'hushfren-shell-v7';
+const CACHE_NAME = 'hushfren-shell-v8';
 const SHELL_ASSETS = [
   '/',
   '/privacy',
-  '/manifest.webmanifest',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/icon-512-maskable.png',
-  '/apple-touch-icon.png',
+  '/pwa/manifest.webmanifest',
+  '/assets/icons/icon-192.png',
+  '/assets/icons/icon-512.png',
+  '/assets/icons/icon-512-maskable.png',
+  '/assets/icons/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -56,7 +56,8 @@ self.addEventListener('fetch', (event) => {
     request.mode === 'navigate' ||
     url.pathname.endsWith('.html') ||
     url.pathname === '/' ||
-    url.pathname === '/privacy'
+    url.pathname === '/privacy' ||
+    url.pathname === '/privacy/'
   ) {
     event.respondWith(
       fetch(request)
@@ -103,8 +104,8 @@ self.addEventListener('push', (event) => {
     body: 'You have a new notification.',
     url: '/',
     tag: 'hushfren-general',
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
+    icon: '/assets/icons/icon-192.png',
+    badge: '/assets/icons/icon-192.png',
   };
 
   if (event.data) {
@@ -119,8 +120,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(String(payload.title || 'Hushfren'), {
       body: String(payload.body || 'You have a new notification.'),
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      icon: '/assets/icons/icon-192.png',
+      badge: '/assets/icons/icon-192.png',
       tag: String(payload.tag || 'hushfren-general'),
       renotify: true,
       data: {

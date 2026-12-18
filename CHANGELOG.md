@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [1.4.4] - 2026-12-18
+
+### Changed
+- **Tidy Repository Folder Structure** — organized loose root assets and pages into clean folders (`assets/icons/`, `assets/social/`, `privacy/index.html`, `pwa/manifest.webmanifest`, and `supabase/sql/push_notifications.sql`), leaving only essential root web/GitHub entry files (`index.html`, `sw.js`, `_headers`, `README.md`, `CHANGELOG.md`).
+- Updated all manifest, Open Graph, Service Worker (`hushfren-shell-v8`), privacy (`/privacy`), and documentation references to the organized paths.
+
+---
+
 ## [1.4.3] - 2026-12-18
 
 ### Added
