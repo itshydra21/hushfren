@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hushfren — Dashboard Moderasi</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0F766E" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%230F766E'/%3E%3Cg fill='%23F6F4EF'%3E%3Cpath d='M5.8 5.6A1.4 1.4 0 0 1 8.6 5.6V9.6Q6.9 10.3 5.8 12.1Z'/%3E%3Cpath d='M5.8 18.4V15.8Q5.8 10.6 11.3 10.6V13.4Q8.6 13.4 8.6 15.8V18.4A1.4 1.4 0 0 1 5.8 18.4Z'/%3E%3Cpath d='M18.2 5.6V8.2Q18.2 13.4 12.7 13.4V10.6Q15.4 10.6 15.4 8.2V5.6A1.4 1.4 0 0 1 18.2 5.6Z'/%3E%3Cpath d='M18.2 18.4A1.4 1.4 0 0 1 15.4 18.4V14.4Q17.1 13.7 18.2 11.9Z'/%3E%3C/g%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"
+      integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ"
+      crossorigin="anonymous"
+    ></script>
+    <style>
+      :root {
+        --bg: #f6f4ef;
+        --surface: #ffffff;
+        --surface-soft: #faf9f6;
+        --muted: #eeebe4;
+        --ink: #17171a;
+        --ink-2: #595962;
+        --ink-3: #878792;
+        --accent: #0f766e;
+        --accent-soft: #e6f4f2;
+        --danger: #b91c1c;
+        --danger-soft: #fef2f2;
+        --warn: #b45309;
+        --warn-soft: #fef5e7;
+        --border: rgba(23, 23, 26, 0.09);
+      }
+      [data-theme='dark'] {
+        --bg: #111315;
+        --surface: #191c1f;
+        --surface-soft: #202428;
+        --muted: #262b30;
+        --ink: #f2f0eb;
+        --ink-2: #a5a9b2;
+        --ink-3: #787d87;
+        --accent: #14b8a6;
+        --accent-soft: rgba(20, 184, 166, 0.16);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.14);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.14);
+        --border: rgba(255, 255, 255, 0.09);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.5;
+        font-size: 14.5px;
+        min-height: 100dvh;
+      }
+      .wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 56px; }
+      .topbar {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 1.08rem; }
+      .mark {
+        width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: #fff;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .top-actions { display: flex; align-items: center; gap: 8px; }
+      button, input, textarea { font-family: inherit; color: inherit; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+        border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+        font-size: 0.82rem; font-weight: 700; cursor: pointer; text-decoration: none; color: var(--ink);
+      }
+      .btn:hover { filter: brightness(0.96); }
+      .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+      .btn-warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+      .btn-sm { padding: 5px 11px; font-size: 0.76rem; }
+
+      .login-card {
+        max-width: 420px; margin: 64px auto; background: var(--surface);
+        border: 1px solid var(--border); border-radius: 22px; padding: 28px 24px;
+      }
+      .login-card h1 { margin: 0 0 8px; font-size: 1.25rem; }
+      .login-card p { margin: 0 0 18px; color: var(--ink-2); font-size: 0.88rem; }
+      .field {
+        width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border);
+        background: var(--surface-soft); font-size: 0.92rem; margin-bottom: 12px;
+      }
+      .err {
+        padding: 10px 12px; border-radius: 12px; background: var(--danger-soft); color: var(--danger);
+        font-size: 0.82rem; font-weight: 600; margin-bottom: 12px;
+      }
+
+      .kpi-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 10px; margin-bottom: 18px;
+      }
+      .kpi {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 16px; padding: 14px 15px;
+      }
+      .kpi-lbl { font-size: 0.74rem; color: var(--ink-3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+      .kpi-val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; }
+      .kpi-sub { font-size: 0.75rem; color: var(--ink-2); margin-top: 2px; }
+      .kpi.alert .kpi-val { color: var(--danger); }
+
+      .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+      .tab {
+        padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+        background: var(--surface); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      }
+      .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+      .list { display: flex; flex-direction: column; gap: 10px; }
+      .card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 16px; padding: 15px 16px;
+      }
+      .card.hidden-post { opacity: 0.65; border-style: dashed; }
+      .card-head {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 0.8rem; color: var(--ink-2);
+      }
+      .pill {
+        display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+        font-size: 0.72rem; font-weight: 800; background: var(--muted); color: var(--ink);
+      }
+      .pill.red { background: var(--danger-soft); color: var(--danger); }
+      .pill.teal { background: var(--accent-soft); color: var(--accent); }
+      .card-body { font-size: 0.94rem; white-space: pre-wrap; word-break: break-word; margin-bottom: 12px; }
+      .card-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+      .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+      .toolbar .field { margin-bottom: 0; max-width: 280px; padding: 8px 12px; }
+      .empty {
+        text-align: center; padding: 36px 20px; background: var(--surface);
+        border: 1px dashed var(--border); border-radius: 16px; color: var(--ink-2);
+      }
+      .kw-tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+      .kw-chip {
+        display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+        border-radius: 999px; background: var(--muted); font-size: 0.78rem; font-weight: 700;
+      }
+      .kw-chip button {
+        border: none; background: transparent; cursor: pointer; font-weight: 800; color: var(--danger); padding: 0 2px;
+      }
+      .toast {
+        position: fixed; right: 16px; bottom: 16px; background: #17171a; color: #fff;
+        padding: 10px 16px; border-radius: 12px; font-size: 0.84rem; font-weight: 600;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25); z-index: 90;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap" id="app"></div>
+    <script>
+      const SUPABASE_URL = 'https://hcczskxqgebnwquzdhkh.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_X7ol0OC-VGKIe_B4WQK4Fg_q5piV5YJ';
+      const PASSKEY_STORE = 'hushfren_admin_passkey_session';
+      const THEME_STORE = 'hushfren_theme_v1';
+
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      const state = {
+        passkey: sessionStorage.getItem(PASSKEY_STORE) || '',
+        loading: false,
+        error: '',
+        tab: 'reports',
+        filterRegion: 'all',
+        search: '',
+        data: null,
+        theme: localStorage.getItem(THEME_STORE) === 'dark' ? 'dark' : 'light',
+      };
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+      }
+      applyTheme();
+
+      function esc(s) {
+        return String(s ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      let toastTimer = null;
+      function toast(msg) {
+        document.querySelectorAll('.toast').forEach((n) => n.remove());
+        const d = document.createElement('div');
+        d.className = 'toast';
+        d.textContent = msg;
+        document.body.appendChild(d);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => d.remove(), 2600);
+      }
+
+      async function ensureAnonSession() {
+        const { data } = await sb.auth.getSession();
+        if (data?.session) return;
+        const { error } = await sb.auth.signInAnonymously();
+        if (error) throw new Error(error.message);
+      }
+
+      async function loadDashboard() {
+        if (!state.passkey) { render(); return; }
+        state.loading = true;
+        state.error = '';
+        render();
+        try {
+          await ensureAnonSession();
+          const { data, error } = await sb.rpc('admin_get_dashboard', { p_passkey: state.passkey });
+          if (error) throw new Error(error.message);
+          state.data = data;
+          sessionStorage.setItem(PASSKEY_STORE, state.passkey);
+        } catch (err) {
+          state.error = err.message.includes('Invalid admin passkey')
+            ? 'Sandi admin salah. Pastikan kamu sudah menjalankan supabase/sql/moderation_admin.sql.'
+            : err.message;
+          state.data = null;
+          sessionStorage.removeItem(PASSKEY_STORE);
+        } finally {
+          state.loading = false;
+          render();
+        }
+      }
+
+      async function modPost(postId, action, region = null) {
+        try {
+          const { error } = await sb.rpc('admin_moderate_post', {
+            p_passkey: state.passkey, p_post_id: postId, p_action: action, p_region: region,
+          });
+          if (error) throw new Error(error.message);
+          toast(action === 'hide' ? 'Post disembunyikan' : action === 'restore' ? 'Post dipulihkan' : `Dipindah ke ${region === 'id' ? '🇮🇩 ID' : '🌐 Global'}`);
+          await loadDashboard();
+        } catch (err) { toast('Gagal: ' + err.message); }
+      }
+
+      async function delReply(replyId) {
+        try {
+          const { error } = await sb.rpc('admin_delete_reply', { p_passkey: state.passkey, p_reply_id: replyId });
+          if (error) throw new Error(error.message);
+          toast('Komentar dihapus');
+          await loadDashboard();
+        } catch (err) { toast('Gagal: ' + err.message); }
+      }
+
+      async function dismissReports(targetType, targetId) {
+        try {
+          const { error } = await sb.rpc('admin_dismiss_reports', {
+            p_passkey: state.passkey, p_target_type: targetType, p_target_id: targetId,
+          });
+          if (error) throw new Error(error.message);
+          toast('Laporan diabaikan');
+          await loadDashboard();
+        } catch (err) { toast('Gagal: ' + err.message); }
+      }
+
+      async function saveConfig(threshold, keywords) {
+        try {
+          const { error } = await sb.rpc('admin_update_config', {
+            p_passkey: state.passkey, p_threshold: Number(threshold), p_keywords: keywords,
+          });
+          if (error) throw new Error(error.message);
+          toast('Pengaturan auto-moderasi tersimpan!');
+          await loadDashboard();
+        } catch (err) { toast('Gagal: ' + err.message); }
+      }
+
+      function fmtTime(iso) {
+        try { return new Date(iso).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }); }
+        catch { return ''; }
+      }
+
+      function render() {
+        const app = document.getElementById('app');
+        const themeIcon = state.theme === 'dark' ? '☀️ Terang' : '🌙 Gelap';
+
+        if (!state.data) {
+          app.innerHTML = `
+            <div class="topbar">
+              <a class="brand" href="/"><span class="mark">H</span><span>Hushfren Admin</span></a>
+              <div class="top-actions">
+                <button class="btn" id="toggle-theme">${themeIcon}</button>
+                <a class="btn" href="/">← Kembali ke App</a>
+              </div>
+            </div>
+            <form class="login-card" id="login-form">
+              <h1>Dashboard Moderasi</h1>
+              <p>Kelola laporan, pindah channel 🇮🇩/🌐, lihat DAU/WAU/MAU, dan atur filter auto-moderasi tanpa menulis SQL.</p>
+              ${state.error ? `<div class="err">${esc(state.error)}</div>` : ''}
+              <input class="field" id="passkey-input" type="password" placeholder="Masukkan sandi admin..." value="${esc(state.passkey)}" autocomplete="current-password" required />
+              <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;padding:11px;" ${state.loading ? 'disabled' : ''}>
+                ${state.loading ? 'Memeriksa...' : 'Masuk Dashboard'}
+              </button>
+            </form>
+          `;
+          document.getElementById('toggle-theme')?.addEventListener('click', () => {
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            localStorage.setItem(THEME_STORE, state.theme);
+            applyTheme(); render();
+          });
+          document.getElementById('login-form')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.passkey = document.getElementById('passkey-input').value.trim();
+            loadDashboard();
+          });
+          return;
+        }
+
+        const { stats, config, reports, posts, replies } = state.data;
+        let bodyHtml = '';
+
+        if (state.tab === 'reports') {
+          bodyHtml = reports.length === 0
+            ? `<div class="empty">🎉 Tidak ada laporan terbuka saat ini. Timeline aman terkendali!</div>`
+            : `<div class="list">${reports.map((r) => `
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <span class="pill red">${r.report_count} Laporan</span>
+                      <span class="pill">${r.target_type === 'reply' ? '💬 Komentar' : '📝 Post'}</span>
+                      <span class="pill">${r.region === 'id' ? '🇮🇩 ID' : '🌐 Global'}</span>
+                      <strong>${esc(r.anon_label)}</strong>
+                    </div>
+                    <span>${esc((r.reasons || []).join(', '))} · ${esc(fmtTime(r.latest_at))}</span>
+                  </div>
+                  <div class="card-body">${esc(r.content || '(Konten sudah dihapus)')}</div>
+                  <div class="card-actions">
+                    ${r.target_type === 'post'
+                      ? `<button class="btn btn-danger btn-sm" data-act="hide-post" data-id="${esc(r.target_id)}">🗑 Sembunyikan Post</button>`
+                      : `<button class="btn btn-danger btn-sm" data-act="del-reply" data-id="${esc(r.target_id)}">🗑 Hapus Komentar</button>`}
+                    <button class="btn btn-sm" data-act="dismiss-rep" data-type="${esc(r.target_type)}" data-id="${esc(r.target_id)}">✓ Abaikan Laporan</button>
+                  </div>
+                </div>
+              `).join('')}</div>`;
+        } else if (state.tab === 'posts') {
+          const q = state.search.trim().toLowerCase();
+          const filtered = posts.filter((p) => {
+            if (state.filterRegion === 'id' && p.region !== 'id') return false;
+            if (state.filterRegion === 'global' && p.region !== 'global') return false;
+            if (state.filterRegion === 'hidden' && !p.is_hidden) return false;
+            if (q && !String(p.content || '').toLowerCase().includes(q) && !String(p.anon_label || '').toLowerCase().includes(q)) return false;
+            return true;
+          });
+          bodyHtml = `
+            <div class="toolbar">
+              <input class="field" id="post-search" placeholder="Cari teks atau Anon #..." value="${esc(state.search)}" />
+              <button class="btn btn-sm ${state.filterRegion === 'all' ? 'btn-primary' : ''}" data-filter="all">Semua</button>
+              <button class="btn btn-sm ${state.filterRegion === 'id' ? 'btn-primary' : ''}" data-filter="id">🇮🇩 ID</button>
+              <button class="btn btn-sm ${state.filterRegion === 'global' ? 'btn-primary' : ''}" data-filter="global">🌐 Global</button>
+              <button class="btn btn-sm ${state.filterRegion === 'hidden' ? 'btn-primary' : ''}" data-filter="hidden">Disembunyikan</button>
+            </div>
+            ${filtered.length === 0
+              ? `<div class="empty">Tidak ada postingan yang cocok.</div>`
+              : `<div class="list">${filtered.map((p) => `
+                  <div class="card ${p.is_hidden ? 'hidden-post' : ''}">
+                    <div class="card-head">
+                      <div>
+                        <span class="pill teal">${p.region === 'id' ? '🇮🇩 ID' : '🌐 Global'}</span>
+                        <span class="pill">${esc(p.topic_tag)} · ${p.card_style === 'highlight' ? 'Card' : 'Text'}</span>
+                        ${p.is_hidden ? `<span class="pill red">Disembunyikan</span>` : ''}
+                        <strong>${esc(p.anon_label)}</strong>
+                      </div>
+                      <span>♡ ${p.likes_count || 0} · 💬 ${p.replies_count || 0} · ${esc(fmtTime(p.created_at))}</span>
+                    </div>
+                    <div class="card-body">${esc(p.content)}</div>
+                    <div class="card-actions">
+                      ${p.region === 'global'
+                        ? `<button class="btn btn-sm" data-act="move-id" data-id="${esc(p.id)}">Pindah ke 🇮🇩 ID</button>`
+                        : `<button class="btn btn-sm" data-act="move-global" data-id="${esc(p.id)}">Pindah ke 🌐 Global</button>`}
+                      ${p.is_hidden
+                        ? `<button class="btn btn-primary btn-sm" data-act="restore-post" data-id="${esc(p.id)}">↺ Pulihkan</button>`
+                        : `<button class="btn btn-danger btn-sm" data-act="hide-post" data-id="${esc(p.id)}">🗑 Sembunyikan</button>`}
+                    </div>
+                  </div>
+                `).join('')}</div>`}
+          `;
+        } else if (state.tab === 'replies') {
+          bodyHtml = replies.length === 0
+            ? `<div class="empty">Belum ada komentar.</div>`
+            : `<div class="list">${replies.map((rp) => `
+                <div class="card">
+                  <div class="card-head">
+                    <strong>${esc(rp.anon_label)}</strong>
+                    <span>${esc(fmtTime(rp.created_at))}</span>
+                  </div>
+                  <div class="card-body">${esc(rp.content)}</div>
+                  <div class="card-actions">
+                    <button class="btn btn-danger btn-sm" data-act="del-reply" data-id="${esc(rp.id)}">🗑 Hapus Komentar</button>
+                  </div>
+                </div>
+              `).join('')}</div>`;
+        } else {
+          const kws = config?.blocked_keywords || [];
+          bodyHtml = `
+            <div class="card">
+              <h3 style="margin:0 0 6px;">Auto-Hide Berdasarkan Laporan</h3>
+              <p style="margin:0 0 12px;color:var(--ink-2);font-size:0.84rem;">
+                Postingan/komentar akan disembunyikan otomatis begitu dilaporkan oleh sejumlah pengguna unik berikut:
+              </p>
+              <div style="display:flex;gap:8px;align-items:center;margin-bottom:20px;">
+                <input class="field" id="cfg-threshold" type="number" min="1" max="20" value="${Number(config?.auto_hide_threshold || 3)}" style="width:96px;margin:0;" />
+                <span style="font-size:0.84rem;color:var(--ink-2);">pelapor unik</span>
+                <button class="btn btn-primary btn-sm" id="save-threshold">Simpan Batas</button>
+              </div>
+
+              <h3 style="margin:0 0 6px;">Kata Kunci Blokir Otomatis (Server-Side)</h3>
+              <p style="margin:0 0 10px;color:var(--ink-2);font-size:0.84rem;">
+                Postingan atau komentar yang mengandung kata/frasa di bawah akan langsung ditolak oleh server Supabase.
+              </p>
+              <div class="kw-tags">
+                ${kws.map((kw, idx) => `<span class="kw-chip">${esc(kw)} <button type="button" data-del-kw="${idx}" title="Hapus">✕</button></span>`).join('')}
+              </div>
+              <form id="add-kw-form" style="display:flex;gap:8px;margin-top:10px;">
+                <input class="field" id="new-kw-input" placeholder="Tambah kata spam (min. 3 huruf)..." style="margin:0;max-width:300px;" />
+                <button class="btn btn-primary btn-sm" type="submit">+ Tambah</button>
+              </form>
+            </div>
+          `;
+        }
+
+        app.innerHTML = `
+          <div class="topbar">
+            <a class="brand" href="/"><span class="mark">H</span><span>Hushfren Moderasi</span></a>
+            <div class="top-actions">
+              <button class="btn" id="refresh-btn">${state.loading ? 'Memuat...' : '↻ Refresh'}</button>
+              <button class="btn" id="toggle-theme">${themeIcon}</button>
+              <button class="btn btn-danger" id="logout-btn">Keluar</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi ${stats.open_reports > 0 ? 'alert' : ''}">
+              <div class="kpi-lbl">Laporan Masuk</div>
+              <div class="kpi-val">${stats.open_reports}</div>
+              <div class="kpi-sub">Auto-hide ≥ ${config?.auto_hide_threshold || 3}</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">DAU / WAU / MAU</div>
+              <div class="kpi-val">${stats.dau_auth} / ${stats.wau_auth} / ${stats.mau_auth}</div>
+              <div class="kpi-sub">Aktif post: ${stats.dau_contrib} / ${stats.wau_contrib} / ${stats.mau_contrib}</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Postingan Aktif</div>
+              <div class="kpi-val">${stats.visible_posts}</div>
+              <div class="kpi-sub">${stats.hidden_posts} disembunyikan</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Total Komentar</div>
+              <div class="kpi-val">${stats.total_replies}</div>
+              <div class="kpi-sub">Real-time</div>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab ${state.tab === 'reports' ? 'active' : ''}" data-tab="reports">🚨 Laporan (${reports.length})</button>
+            <button class="tab ${state.tab === 'posts' ? 'active' : ''}" data-tab="posts">📝 Postingan (${posts.length})</button>
+            <button class="tab ${state.tab === 'replies' ? 'active' : ''}" data-tab="replies">💬 Komentar (${replies.length})</button>
+            <button class="tab ${state.tab === 'automod' ? 'active' : ''}" data-tab="automod">🤖 Auto-Moderasi</button>
+          </div>
+
+          ${bodyHtml}
+        `;
+
+        document.getElementById('refresh-btn')?.addEventListener('click', loadDashboard);
+        document.getElementById('toggle-theme')?.addEventListener('click', () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          localStorage.setItem(THEME_STORE, state.theme);
+          applyTheme(); render();
+        });
+        document.getElementById('logout-btn')?.addEventListener('click', () => {
+          sessionStorage.removeItem(PASSKEY_STORE);
+          state.passkey = ''; state.data = null; render();
+        });
+        app.querySelectorAll('[data-tab]').forEach((b) =>
+          b.addEventListener('click', () => { state.tab = b.dataset.tab; render(); })
+        );
+        app.querySelectorAll('[data-filter]').forEach((b) =>
+          b.addEventListener('click', () => { state.filterRegion = b.dataset.filter; render(); })
+        );
+        document.getElementById('post-search')?.addEventListener('input', (e) => {
+          state.search = e.target.value; render();
+          const inp = document.getElementById('post-search');
+          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        });
+        app.querySelectorAll('[data-act]').forEach((b) =>
+          b.addEventListener('click', () => {
+            const { act, id, type } = b.dataset;
+            if (act === 'hide-post') modPost(id, 'hide');
+            else if (act === 'restore-post') modPost(id, 'restore');
+            else if (act === 'move-id') modPost(id, 'move_region', 'id');
+            else if (act === 'move-global') modPost(id, 'move_region', 'global');
+            else if (act === 'del-reply') delReply(id);
+            else if (act === 'dismiss-rep') dismissReports(type, id);
+          })
+        );
+        document.getElementById('save-threshold')?.addEventListener('click', () => {
+          const val = document.getElementById('cfg-threshold').value;
+          saveConfig(val, config?.blocked_keywords || []);
+        });
+        app.querySelectorAll('[data-del-kw]').forEach((b) =>
+          b.addEventListener('click', () => {
+            const idx = Number(b.dataset.delKw);
+            const next = (config?.blocked_keywords || []).filter((_, i) => i !== idx);
+            saveConfig(config?.auto_hide_threshold || 3, next);
+          })
+        );
+        document.getElementById('add-kw-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const kw = document.getElementById('new-kw-input').value.trim().toLowerCase();
+          if (kw.length < 3) { toast('Minimal 3 huruf'); return; }
+          const cur = config?.blocked_keywords || [];
+          if (cur.includes(kw)) { toast('Kata sudah ada'); return; }
+          saveConfig(config?.auto_hide_threshold || 3, [...cur, kw]);
+        });
+      }
+
+      if (state.passkey) loadDashboard();
+      else render();
+    </script>
+  </body>
+</html>

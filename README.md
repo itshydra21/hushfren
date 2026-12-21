@@ -5,7 +5,7 @@
 **Real-time anonymous social timeline, alerts & safe 1-on-1 DM — zero-build single-file PWA powered by Supabase.**
 
 [![Live App](https://img.shields.io/badge/Live-hushfren.pages.dev-0F766E?style=flat-square)](https://hushfren.pages.dev)
-[![Release](https://img.shields.io/badge/Release-v1.4.4-0F766E?style=flat-square)](./CHANGELOG.md)
+[![Release](https://img.shields.io/badge/Release-v1.5.0-0F766E?style=flat-square)](./CHANGELOG.md)
 [![Instagram](https://img.shields.io/badge/Instagram-%40hushfren__anon-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://www.instagram.com/hushfren_anon?cnvx=MTlhb3dzZ2c4Z2k1OQ==)
 [![X](https://img.shields.io/badge/X-%40Hushfren-17171A?style=flat-square&logo=x&logoColor=white)](https://x.com/Hushfren)
 [![Privacy & Rules](https://img.shields.io/badge/Policy-Privacy%20%26%20UGC%20Rules-17171A?style=flat-square)](https://hushfren.pages.dev/privacy)
@@ -77,6 +77,8 @@
 
 ```text
 hushfren/
+├── admin/
+│   └── index.html                       # Passkey-protected visual moderation & DAU/WAU/MAU dashboard (/admin)
 ├── assets/
 │   ├── icons/                           # PWA & iOS icons (192px, 512px, maskable, apple-touch)
 │   └── social/
@@ -87,7 +89,9 @@ hushfren/
 │   └── manifest.webmanifest             # PWA manifest (standalone mode, scope "/", theme colors)
 ├── supabase/
 │   ├── functions/send-push/index.ts     # Native Web Crypto VAPID Web Push Edge Function
-│   └── sql/push_notifications.sql       # push_subscriptions table, RLS, grants, RPCs & pg_net triggers
+│   └── sql/
+│       ├── moderation_admin.sql         # Auto-moderation reports, dynamic blocklist & admin RPCs
+│       └── push_notifications.sql       # push_subscriptions table, RLS, grants, RPCs & pg_net triggers
 ├── _headers                             # Cloudflare Pages HTTP security headers (required at root)
 ├── index.html                           # Complete standalone app entry point (required at root)
 ├── sw.js                                # Service Worker for "/" scope (required at root)

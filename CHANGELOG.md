@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [1.5.0] - 2026-12-21
+
+### Added
+- **Auto-Moderation & Visual Admin Dashboard (`/admin`)** — zero-SQL visual moderation dashboard ([`admin/index.html`](./admin/index.html)) backed by passkey-protected RPCs ([`supabase/sql/moderation_admin.sql`](./supabase/sql/moderation_admin.sql)):
+  - Persistent `content_reports` + automatic hiding/deletion once unique reports reach the configurable threshold (default `3`).
+  - Server-side dynamic keyword blocklist trigger editable directly from `/admin`.
+  - Live **DAU / WAU / MAU** overview, 1-click post hide/restore, 1-click channel mover (`🇮🇩 ↔ 🌐`), and 1-click reply deletion.
+- **Smart Push Notification Reminder** — non-intrusive top feed banner prompting users to enable lock-screen Web Push in 1 tap (with 24-hour dismiss cooldown and smart trigger right after publishing).
+- **Post Sharing & Highlight Card PNG Download** — added **Share** (native Web Share API + clipboard fallback) on all Texting & Highlight posts, plus 1-tap **Save / Download** on Highlight Cards exporting a crisp `1080×1350` (4:5) PNG card with Hushfren branding & watermark.
+- **Dark Mode (`🌙` / `☀️`)** — warm Midnight Pine editorial dark theme with anti-flash persistence, dark-pastel Highlight Card gradients, and synchronized theme-color support across both the main app and `/admin`.
+
+---
+
 ## [1.4.4] - 2026-12-18
 
 ### Changed
