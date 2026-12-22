@@ -5,7 +5,7 @@
 **Real-time anonymous social timeline, alerts & safe 1-on-1 DM — zero-build single-file PWA powered by Supabase.**
 
 [![Live App](https://img.shields.io/badge/Live-hushfren.com-0F766E?style=flat-square)](https://hushfren.com)
-[![Release](https://img.shields.io/badge/Release-v1.5.3-0F766E?style=flat-square)](./CHANGELOG.md)
+[![Release](https://img.shields.io/badge/Release-v1.5.4-0F766E?style=flat-square)](./CHANGELOG.md)
 [![Instagram](https://img.shields.io/badge/Instagram-%40hushfren__anon-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://www.instagram.com/hushfren_anon?cnvx=MTlhb3dzZ2c4Z2k1OQ==)
 [![X](https://img.shields.io/badge/X-%40Hushfren-17171A?style=flat-square&logo=x&logoColor=white)](https://x.com/Hushfren)
 [![Privacy & Rules](https://img.shields.io/badge/Policy-Privacy%20%26%20UGC%20Rules-17171A?style=flat-square)](https://hushfren.com/privacy)

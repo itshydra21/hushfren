@@ -3153,6 +3153,14 @@ const DICTIONARY = {
     safetyUnblockBtn: 'Buka Blokir',
     safetyContactNote:
       'Butuh peninjauan moderasi mendesak? Buka halaman Kebijakan Privasi & Kontak Moderasi.',
+    safetyMigrateHeading: 'Pindah dari hushfren.pages.dev',
+    safetyMigrateDesc:
+      'Pernah pakai Hushfren di domain lama? Tarik nomor Anon lama, riwayat DM, dan kepemilikan postinganmu ke hushfren.com dalam 1 klik.',
+    safetyMigrateBtn: 'Pulihkan Anon Lama',
+    toastMigrateRestored: (alias) =>
+      `Profil ${alias} dari domain lama berhasil dipindahkan ke hushfren.com.`,
+    toastMigrateEmpty:
+      'Tidak ditemukan profil Anon lama di browser ini — profilmu saat ini tetap aman.',
     safetyCloseBtn: 'Tutup',
   },
 
@@ -3382,6 +3390,14 @@ const DICTIONARY = {
     safetyUnblockBtn: 'Unblock',
     safetyContactNote:
       'Need urgent moderation review? Visit our Privacy Policy & Moderation Contact page.',
+    safetyMigrateHeading: 'Moving from hushfren.pages.dev',
+    safetyMigrateDesc:
+      'Used Hushfren on the old domain? Restore your previous Anon alias, DM history, and post ownership to hushfren.com in 1 tap.',
+    safetyMigrateBtn: 'Restore Previous Anon',
+    toastMigrateRestored: (alias) =>
+      `Your ${alias} profile was restored to hushfren.com.`,
+    toastMigrateEmpty:
+      'No previous Anon profile found in this browser — your current profile is unchanged.',
     safetyCloseBtn: 'Close',
   },
 };
@@ -3960,6 +3976,268 @@ function addLikedPostId(postId) {
   return set;
 }
 
+// =============================================================================
+// CROSS-DOMAIN ANON IDENTITY MIGRATION (hushfren.pages.dev -> hushfren.com)
+// Menggunakan URL fragment (#hushfren_migrate=...) yang 100% client-side
+// (tidak pernah dikirim ke server) lalu langsung dihapus dari address bar.
+// =============================================================================
+
+const LEGACY_PAGES_HOST = 'hushfren.pages.dev';
+const PRIMARY_DOMAIN_HOST = 'hushfren.com';
+const WWW_DOMAIN_HOST = 'www.hushfren.com';
+const MIGRATE_HASH_PREFIX = '#hushfren_migrate=';
+const MIGRATED_FLAG_KEY = 'hushfren_migrated_from_pages_v1';
+const EXPORTED_FLAG_KEY = 'hushfren_exported_to_com_v1';
+
+let pendingMigratedAuth = null;
+let pendingMigrateNotice = null;
+
+function encodeMigratePayload(obj) {
+  const json = JSON.stringify(obj);
+  const bytes = new TextEncoder().encode(json);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function decodeMigratePayload(encoded) {
+  const normalized = String(encoded || '').replace(/-/g, '+').replace(/_/g, '/');
+  const pad = normalized.length % 4 ? '='.repeat(4 - (normalized.length % 4)) : '';
+  const binary = atob(normalized + pad);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  const json = new TextDecoder().decode(bytes);
+  const parsed = JSON.parse(json);
+  return parsed && typeof parsed === 'object' ? parsed : null;
+}
+
+function findSupabaseStoredTokens() {
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (!k || !/^sb-[a-z0-9-]+-auth-token$/i.test(k)) continue;
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      const session = parsed?.currentSession || parsed?.session || parsed;
+      const access_token =
+        typeof session?.access_token === 'string' ? session.access_token : '';
+      const refresh_token =
+        typeof session?.refresh_token === 'string' ? session.refresh_token : '';
+      const userId =
+        typeof session?.user?.id === 'string' ? session.user.id : '';
+      if (access_token && refresh_token) {
+        return { access_token, refresh_token, userId };
+      }
+    }
+  } catch {
+    // Abaikan jika storage tidak terbaca
+  }
+  return null;
+}
+
+function findStoredAnonAlias(uid) {
+  try {
+    const primary = localStorage.getItem(BROWSER_ANON_LABEL_KEY);
+    if (isValidAnonLabel(primary)) return primary.trim();
+
+    const fromCookie = readAnonCookie();
+    if (fromCookie) return fromCookie;
+
+    if (uid) {
+      const byUid = localStorage.getItem(`hushfren_anon_label_${uid}`);
+      if (isValidAnonLabel(byUid)) return byUid.trim();
+    }
+
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('hushfren_anon_label_')) {
+        const val = localStorage.getItem(k);
+        if (isValidAnonLabel(val)) return val.trim();
+      }
+    }
+  } catch {
+    // Abaikan jika storage tidak terbaca
+  }
+  return null;
+}
+
+function collectLegacyMigrationPayload(force) {
+  const tokens = findSupabaseStoredTokens();
+  const alias = findStoredAnonAlias(tokens?.userId || '');
+  if (!alias && !tokens) return null;
+
+  const payload = { v: 1 };
+  if (force) payload.f = 1;
+  if (alias) payload.a = alias;
+  if (tokens) {
+    payload.at = tokens.access_token;
+    payload.rt = tokens.refresh_token;
+  }
+
+  try {
+    const region = localStorage.getItem(REGION_STORAGE_KEY);
+    if (region === 'id' || region === 'global') payload.r = region;
+
+    const theme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (theme === 'dark' || theme === 'light') payload.t = theme;
+
+    if (localStorage.getItem(UGC_CONSENT_KEY) === '1') payload.c = 1;
+
+    const liked = [...getLikedPostIds()].slice(-100);
+    if (liked.length > 0) payload.l = liked;
+
+    const blocked = Object.fromEntries([...getBlockedUsersMap().entries()].slice(-50));
+    if (Object.keys(blocked).length > 0) payload.b = blocked;
+  } catch {
+    // Abaikan field opsional bila storage dibatasi
+  }
+
+  return payload;
+}
+
+function runCrossDomainMigration() {
+  if (typeof window === 'undefined' || !window.location) return false;
+  const host = window.location.hostname.toLowerCase();
+
+  // 1) Normalize www.hushfren.com -> hushfren.com agar localStorage tidak terpecah
+  if (host === WWW_DOMAIN_HOST) {
+    const target = `https://${PRIMARY_DOMAIN_HOST}${window.location.pathname}${window.location.search}${window.location.hash}`;
+    window.location.replace(target);
+    return true;
+  }
+
+  // 2) Domain lama hushfren.pages.dev -> pindahkan identitas anonim & redirect ke hushfren.com
+  if (host === LEGACY_PAGES_HOST) {
+    const params = new URLSearchParams(window.location.search);
+    const force = params.get('migrate') === '1';
+    params.delete('migrate');
+    const cleanSearch = params.toString() ? `?${params.toString()}` : '';
+    const baseTarget = `https://${PRIMARY_DOMAIN_HOST}${window.location.pathname}${cleanSearch}`;
+
+    let alreadyExported = false;
+    try {
+      alreadyExported = localStorage.getItem(EXPORTED_FLAG_KEY) === '1';
+    } catch {
+      alreadyExported = false;
+    }
+
+    if (!force && alreadyExported) {
+      window.location.replace(`${baseTarget}${window.location.hash}`);
+      return true;
+    }
+
+    const payload = collectLegacyMigrationPayload(force);
+    if (payload) {
+      try {
+        localStorage.setItem(EXPORTED_FLAG_KEY, '1');
+      } catch {
+        // Abaikan jika storage penuh
+      }
+      const encoded = encodeMigratePayload(payload);
+      window.location.replace(`${baseTarget}${MIGRATE_HASH_PREFIX}${encoded}`);
+      return true;
+    }
+
+    if (force) {
+      window.location.replace(`https://${PRIMARY_DOMAIN_HOST}/?migrate_empty=1`);
+      return true;
+    }
+
+    window.location.replace(`${baseTarget}${window.location.hash}`);
+    return true;
+  }
+
+  // 3) Domain utama hushfren.com -> terima & pulihkan identitas anonim dari URL fragment
+  if (host === PRIMARY_DOMAIN_HOST) {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('migrate_empty') === '1') {
+      params.delete('migrate_empty');
+      const cleanSearch = params.toString() ? `?${params.toString()}` : '';
+      try {
+        window.history.replaceState(null, '', `${window.location.pathname}${cleanSearch}`);
+      } catch {}
+      pendingMigrateNotice = { type: 'empty' };
+    }
+
+    const rawHash = window.location.hash || '';
+    if (rawHash.startsWith(MIGRATE_HASH_PREFIX)) {
+      const encoded = rawHash.slice(MIGRATE_HASH_PREFIX.length);
+      try {
+        window.history.replaceState(
+          null,
+          '',
+          `${window.location.pathname}${window.location.search}`
+        );
+      } catch {}
+
+      try {
+        const payload = decodeMigratePayload(encoded);
+        const alreadyMigrated = localStorage.getItem(MIGRATED_FLAG_KEY) === '1';
+        if (payload && (payload.f === 1 || !alreadyMigrated)) {
+          if (isValidAnonLabel(payload.a)) {
+            const cleanAlias = payload.a.trim();
+            localStorage.setItem(BROWSER_ANON_LABEL_KEY, cleanAlias);
+            writeAnonCookie(cleanAlias);
+          }
+
+          if (payload.r === 'id' || payload.r === 'global') {
+            localStorage.setItem(REGION_STORAGE_KEY, payload.r);
+          }
+
+          if (payload.t === 'dark' || payload.t === 'light') {
+            localStorage.setItem(THEME_STORAGE_KEY, payload.t);
+            applyTheme(payload.t);
+          }
+
+          if (payload.c === 1) {
+            localStorage.setItem(UGC_CONSENT_KEY, '1');
+          }
+
+          if (Array.isArray(payload.l) && payload.l.length > 0) {
+            const mergedLikes = getLikedPostIds();
+            for (const id of payload.l) {
+              if (typeof id === 'string' && id) mergedLikes.add(id);
+            }
+            localStorage.setItem(LIKED_POSTS_KEY, JSON.stringify([...mergedLikes]));
+          }
+
+          if (payload.b && typeof payload.b === 'object') {
+            const mergedBlocked = getBlockedUsersMap();
+            for (const [uid, alias] of Object.entries(payload.b)) {
+              if (uid && typeof alias === 'string') mergedBlocked.set(uid, alias);
+            }
+            saveBlockedUsersMap(mergedBlocked);
+          }
+
+          if (typeof payload.at === 'string' && typeof payload.rt === 'string' && payload.at && payload.rt) {
+            pendingMigratedAuth = {
+              access_token: payload.at,
+              refresh_token: payload.rt,
+            };
+          }
+
+          localStorage.setItem(MIGRATED_FLAG_KEY, '1');
+          pendingMigrateNotice = {
+            type: 'restored',
+            alias: isValidAnonLabel(payload.a) ? payload.a.trim() : '',
+          };
+        }
+      } catch {
+        // Abaikan jika payload hash rusak
+      }
+    }
+  }
+
+  return false;
+}
+
+const isCrossDomainRedirecting = runCrossDomainMigration();
+
 
 /**
  * Aturan moderasi client-side Hushfren.
@@ -4131,6 +4409,16 @@ class HushfrenDataService {
         },
       },
     });
+
+    if (pendingMigratedAuth?.access_token && pendingMigratedAuth?.refresh_token) {
+      const migratedTokens = pendingMigratedAuth;
+      pendingMigratedAuth = null;
+      try {
+        await this.supabase.auth.setSession(migratedTokens);
+      } catch {
+        // Jika token lama kedaluwarsa, alias Anon #XXXX tetap terjaga via localStorage & cookie
+      }
+    }
 
     const { data: sessionData, error: sessionErr } =
       await this.supabase.auth.getSession();
@@ -6801,6 +7089,26 @@ function renderDmModal() {
                 </div>`
           }
 
+          ${
+            window.location.hostname.toLowerCase() === PRIMARY_DOMAIN_HOST
+              ? `<div style="margin:14px 0;padding:12px 14px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                  <div style="flex:1;min-width:190px;">
+                    <div style="font-weight:700;font-size:0.84rem;color:var(--accent-ink);margin-bottom:3px;">${escapeHtml(
+                      t.safetyMigrateHeading
+                    )}</div>
+                    <div style="font-size:0.78rem;color:var(--ink-secondary);line-height:1.45;">${escapeHtml(
+                      t.safetyMigrateDesc
+                    )}</div>
+                  </div>
+                  <a
+                    class="btn-secondary"
+                    style="padding:7px 12px;font-size:0.78rem;text-decoration:none;white-space:nowrap;"
+                    href="https://${LEGACY_PAGES_HOST}/?migrate=1"
+                  >${escapeHtml(t.safetyMigrateBtn)}</a>
+                </div>`
+              : ''
+          }
+
           <p class="modal-desc" style="font-size:0.8rem;">
             ${escapeHtml(t.safetyContactNote)}
             <a class="safety-link-inline" href="/privacy" target="_blank" rel="noopener">${escapeHtml(
@@ -8789,6 +9097,7 @@ function initPwa() {
 // =============================================================================
 
 async function bootstrap() {
+  if (isCrossDomainRedirecting) return;
   initPwa();
   renderShell();
 
@@ -8884,6 +9193,19 @@ async function bootstrap() {
     });
 
     renderAll();
+    if (pendingMigrateNotice) {
+      const notice = pendingMigrateNotice;
+      pendingMigrateNotice = null;
+      const copyNow = getCopy(state.region);
+      if (notice.type === 'restored') {
+        showToast(
+          copyNow.toastMigrateRestored(notice.alias || state.session?.anonLabel || 'Anon'),
+          'success'
+        );
+      } else if (notice.type === 'empty') {
+        showToast(copyNow.toastMigrateEmpty);
+      }
+    }
     syncOwnPostReplyNotifications();
     initPushState();
     handleDeepLinkUrl(window.location.href);

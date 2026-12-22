@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [1.5.4] - 2026-12-22
+
+### Added
+- **Seamless Cross-Domain Anon Migration (`hushfren.pages.dev` → `hushfren.com`)** — automatically transfers each returning user's exact `Anon #XXXX` alias, Supabase anonymous session (preserving old post ownership/deletion and DM history), likes, blocked users, theme, and timeline region via client-side URL fragment (never sent to servers, immediately cleared from the address bar), plus a 1-tap **Restore Previous Anon** button inside **Privacy & Rules** and automatic `www.hushfren.com` → `hushfren.com` normalization.
+
+---
+
 ## [1.5.3] - 2026-12-22
 
 ### Changed
