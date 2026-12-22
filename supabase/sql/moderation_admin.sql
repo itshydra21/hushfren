@@ -73,7 +73,11 @@ begin
   from public.moderation_config
   where id = 1;
 
-  if stored_hash is null or crypt(p_passkey, stored_hash) <> stored_hash then
+  if stored_hash is null then
+    raise exception 'Admin config row missing (id=1 not found)';
+  end if;
+
+  if crypt(trim(p_passkey), stored_hash) <> stored_hash then
     raise exception 'Unauthorized: Invalid admin passkey';
   end if;
 end;

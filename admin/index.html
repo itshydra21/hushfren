@@ -304,7 +304,27 @@
               <h1>Dashboard Moderasi</h1>
               <p>Kelola laporan, pindah channel 🇮🇩/🌐, lihat DAU/WAU/MAU, dan atur filter auto-moderasi tanpa menulis SQL.</p>
               ${state.error ? `<div class="err">${esc(state.error)}</div>` : ''}
-              <input class="field" id="passkey-input" type="password" placeholder="Masukkan sandi admin..." value="${esc(state.passkey)}" autocomplete="current-password" required />
+              <div style="position:relative;margin-bottom:12px;">
+                <input
+                  class="field"
+                  id="passkey-input"
+                  type="${state.showPass ? 'text' : 'password'}"
+                  placeholder="Masukkan sandi admin..."
+                  value="${esc(state.passkey)}"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  style="margin-bottom:0;padding-right:48px;"
+                  required
+                />
+                <button
+                  type="button"
+                  id="toggle-pass-vis"
+                  aria-label="Tampilkan atau sembunyikan sandi"
+                  style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;font-size:1.05rem;padding:6px;"
+                >${state.showPass ? '🙈' : '👁'}</button>
+              </div>
               <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;padding:11px;" ${state.loading ? 'disabled' : ''}>
                 ${state.loading ? 'Memeriksa...' : 'Masuk Dashboard'}
               </button>
@@ -314,6 +334,13 @@
             state.theme = state.theme === 'dark' ? 'light' : 'dark';
             localStorage.setItem(THEME_STORE, state.theme);
             applyTheme(); render();
+          });
+          document.getElementById('toggle-pass-vis')?.addEventListener('click', () => {
+            state.passkey = document.getElementById('passkey-input')?.value || '';
+            state.showPass = !state.showPass;
+            render();
+            const inp = document.getElementById('passkey-input');
+            if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
           });
           document.getElementById('login-form')?.addEventListener('submit', (e) => {
             e.preventDefault();
