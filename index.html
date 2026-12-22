@@ -5939,12 +5939,18 @@ function renderFeedList() {
   container.innerHTML = visiblePosts.map((post) => renderPostCard(post)).join('');
 }
 
+function isCurhatPost(post) {
+  const tag = String(post?.topic_tag || '').trim().toLowerCase();
+  return tag === 'curhat' || tag === 'vent';
+}
+
 function renderPostCard(post) {
   const t = getCopy(state.region);
   const isOwn = post.author_uid === state.session.uid;
   const isLiked = state.likedPostIds.has(post.id);
   const isExpanded = state.expandedPostIds.has(post.id);
   const canDm = Boolean(post.allow_dm) && !isOwn;
+  const canShareOrDownload = !isCurhatPost(post);
 
   const bodyHtml =
     post.card_style === 'highlight'
@@ -6020,20 +6026,24 @@ function renderPostCard(post) {
             <span>${escapeHtml(post.allow_dm ? t.dmBtn : t.dmOffBtn)}</span>
           </button>
 
-          <button
-            type="button"
-            class="action-btn"
-            data-action="share-post"
-            data-post-id="${escapeHtml(post.id)}"
-            title="${escapeHtml(t.shareTitle)}"
-            aria-label="${escapeHtml(t.shareTitle)}"
-          >
-            ${icons.share}
-            <span>${escapeHtml(t.shareBtn)}</span>
-          </button>
+          ${
+            canShareOrDownload
+              ? `<button
+                  type="button"
+                  class="action-btn"
+                  data-action="share-post"
+                  data-post-id="${escapeHtml(post.id)}"
+                  title="${escapeHtml(t.shareTitle)}"
+                  aria-label="${escapeHtml(t.shareTitle)}"
+                >
+                  ${icons.share}
+                  <span>${escapeHtml(t.shareBtn)}</span>
+                </button>`
+              : ''
+          }
 
           ${
-            post.card_style === 'highlight'
+            canShareOrDownload && post.card_style === 'highlight'
               ? `<button
                   type="button"
                   class="action-btn download-btn"
@@ -7540,7 +7550,7 @@ async function copyTextFallback(text) {
 
 async function handleSharePost(postId) {
   const post = state.posts.find((p) => p.id === postId);
-  if (!post) return;
+  if (!post || isCurhatPost(post)) return;
   const t = getCopy(state.region);
   const shareUrl = `${window.location.origin}/?post=${encodeURIComponent(post.id)}`;
   const raw = String(post.content || '').trim();
@@ -7615,7 +7625,7 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
 
 function handleDownloadHighlightCard(postId) {
   const post = state.posts.find((p) => p.id === postId);
-  if (!post) return;
+  if (!post || isCurhatPost(post)) return;
   const t = getCopy(state.region);
   const isDark = state.theme === 'dark';
 

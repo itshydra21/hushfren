@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [1.5.1] - 2026-12-22
+
+### Changed
+- **Extra Privacy for `Curhat` / `Vent` Posts** — removed both **Share** (`Bagikan`) and **Download PNG** (`Simpan`) buttons and handler actions from posts tagged `Curhat` / `Vent`, keeping postcard export & sharing strictly for non-vent topics (`Opini`, `Kerja`, `Random`).
+
+---
+
 ## [1.5.0] - 2026-12-21
 
 ### Added

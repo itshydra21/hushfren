@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hushfren-shell-v9';
+const CACHE_NAME = 'hushfren-shell-v10';
 const SHELL_ASSETS = [
   '/',
   '/privacy',
