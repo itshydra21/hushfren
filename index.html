@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Hushfren — Real-Time Anonymous Timeline &amp; Safe DM</title>
+    <title>Hushfren — Platform Curhat &amp; Timeline Anonim Tanpa Login</title>
 
     <!-- ===================================================================
          KONFIGURASI SUPABASE — CUKUP GANTI 2 BARIS DI BAWAH INI!
@@ -27,32 +27,86 @@
 
     <meta
       name="description"
-      content="Hushfren is a real-time anonymous social app with Global &amp; Indonesia timelines, Texting &amp; Highlight cards, Reply Threads, and Anonymous DM powered by Supabase."
+      content="Hushfren adalah platform curhat dan timeline sosial anonim independen (Indonesia &amp; Global) tanpa login, tanpa email, dilengkapi Dark Mode, balasan real-time, dan DM aman pakai izin."
     />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="application-name" content="Hushfren" />
+    <meta name="author" content="Hushfren (Independent Project)" />
     <meta name="theme-color" content="#0F766E" />
     <link rel="canonical" href="https://hushfren.pages.dev/" />
 
     <!-- Open Graph / Social Link Preview (WhatsApp, X/Twitter, Discord, etc.) -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hushfren" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:url" content="https://hushfren.pages.dev/" />
-    <meta property="og:title" content="Hushfren — Real-Time Anonymous Timeline &amp; Safe DM" />
+    <meta property="og:title" content="Hushfren — Platform Curhat &amp; Timeline Anonim Tanpa Login" />
     <meta
       property="og:description"
-      content="Real-time anonymous timeline (Global &amp; Indonesia) with Texting &amp; Highlight cards, live reply threads, and safe 1-on-1 DM — zero sign-up."
+      content="Platform curhat dan timeline sosial anonim independen (Indonesia &amp; Global) tanpa login, tanpa email, dengan Dark Mode, balasan real-time, dan DM aman pakai izin."
     />
     <meta property="og:image" content="https://hushfren.pages.dev/assets/social/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Hushfren — Real-Time Anonymous Timeline &amp; Safe 1-on-1 DM" />
+    <meta property="og:image:alt" content="Hushfren — Platform Curhat &amp; Timeline Anonim Tanpa Login" />
 
     <!-- X / Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Hushfren — Real-Time Anonymous Timeline &amp; Safe DM" />
+    <meta name="twitter:site" content="@Hushfren" />
+    <meta name="twitter:title" content="Hushfren — Platform Curhat &amp; Timeline Anonim Tanpa Login" />
     <meta
       name="twitter:description"
-      content="Real-time anonymous timeline (Global &amp; Indonesia) with Texting &amp; Highlight cards, live reply threads, and safe 1-on-1 DM — zero sign-up."
+      content="Platform curhat dan timeline sosial anonim independen (Indonesia &amp; Global) tanpa login, tanpa email, dengan Dark Mode, balasan real-time, dan DM aman pakai izin."
     />
     <meta name="twitter:image" content="https://hushfren.pages.dev/assets/social/og-image.png" />
+
+    <!-- Structured Data (Schema.org JSON-LD) for Google Search Entity Recognition -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://hushfren.pages.dev/#organization",
+            "name": "Hushfren",
+            "alternateName": ["Hushfren Anon", "Hushfren App"],
+            "url": "https://hushfren.pages.dev/",
+            "logo": "https://hushfren.pages.dev/assets/icons/icon-512.png",
+            "description": "Independent open-source anonymous social timeline web app (Indonesia & Global). Not affiliated with any external company or third-party AI platform.",
+            "sameAs": [
+              "https://www.instagram.com/hushfren_anon",
+              "https://x.com/Hushfren",
+              "https://github.com/itshydra21/hushfren"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://hushfren.pages.dev/#website",
+            "name": "Hushfren",
+            "url": "https://hushfren.pages.dev/",
+            "inLanguage": ["id", "en"],
+            "publisher": { "@id": "https://hushfren.pages.dev/#organization" }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://hushfren.pages.dev/#app",
+            "name": "Hushfren",
+            "url": "https://hushfren.pages.dev/",
+            "applicationCategory": "SocialNetworkingApplication",
+            "operatingSystem": "Web, Android, iOS (PWA)",
+            "isAccessibleForFree": true,
+            "description": "Platform curhat dan timeline sosial anonim real-time tanpa login, tanpa email, dilengkapi Dark Mode, balasan @Anon, notifikasi push, dan DM aman dengan izin.",
+            "creator": { "@id": "https://hushfren.pages.dev/#organization" },
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "IDR"
+            }
+          }
+        ]
+      }
+    </script>
 
     <link rel="manifest" href="/pwa/manifest.webmanifest" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -2660,6 +2714,24 @@ input:focus-visible {
   </head>
   <body>
     <div id="app"></div>
+    <noscript>
+      <main style="max-width:680px;margin:40px auto;padding:24px;font-family:sans-serif;line-height:1.6;">
+        <h1>Hushfren — Platform Curhat &amp; Timeline Anonim Tanpa Login</h1>
+        <p>
+          Hushfren adalah aplikasi web sosial anonim independen (Indonesia &amp; Global) untuk curhat,
+          berbagi opini, dan mengobrol tanpa login, tanpa email, dan tanpa nomor HP. Dilengkapi
+          Dark Mode, balasan real-time, notifikasi push, serta DM aman pakai izin.
+        </p>
+        <p>
+          Hushfren is an independent, open-source anonymous social timeline web app with zero sign-up,
+          not affiliated with any external company or third-party AI platform.
+        </p>
+        <p>
+          Aktifkan JavaScript untuk membuka timeline Hushfren. Info privasi &amp; independensi proyek:
+          <a href="/privacy">Kebijakan Privasi &amp; Aturan Komunitas</a>.
+        </p>
+      </main>
+    </noscript>
 
     <script>
       (() => {

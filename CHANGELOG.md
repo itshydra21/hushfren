@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [1.5.2] - 2026-12-22
+
+### Added
+- **Google SEO & Brand Entity Clarity** — added `robots.txt` (blocking `/admin`), `sitemap.xml`, Schema.org JSON-LD (`Organization`, `WebSite`, `WebApplication` with official `sameAs` links), Indonesian/English SEO metadata, and crawlable `<noscript>` summary in `index.html`.
+- **Official Non-Affiliation Notice (`/privacy`)** — added canonical SEO metadata and an explicit bilingual statement clarifying that Hushfren is an independent open-source project not affiliated with Waroenk AI or any external brand.
+
+---
+
 ## [1.5.1] - 2026-12-22
 
 ### Changed
