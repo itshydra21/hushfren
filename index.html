@@ -4100,6 +4100,28 @@ function collectLegacyMigrationPayload(force) {
   return payload;
 }
 
+function isLikelyCrawler() {
+  try {
+    const ua = String(navigator.userAgent || '');
+    return /bot|crawl|spider|slurp|google|bing|duckduck|yandex|baidu|facebookexternalhit|twitterbot|whatsapp|telegram|lighthouse|pagespeed/i.test(
+      ua
+    );
+  } catch {
+    return false;
+  }
+}
+
+function canWriteLocalStorage() {
+  try {
+    const k = '__hushfren_ls_probe__';
+    localStorage.setItem(k, '1');
+    localStorage.removeItem(k);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function runCrossDomainMigration() {
   if (typeof window === 'undefined' || !window.location) return false;
   const host = window.location.hostname.toLowerCase();
@@ -4111,28 +4133,18 @@ function runCrossDomainMigration() {
     return true;
   }
 
-  // 2) Domain lama hushfren.pages.dev -> pindahkan identitas anonim & redirect ke hushfren.com
+  // 2) Domain lama hushfren.pages.dev -> kirim identitas anonim lama (jika ada) & redirect ke hushfren.com
   if (host === LEGACY_PAGES_HOST) {
     const params = new URLSearchParams(window.location.search);
-    const force = params.get('migrate') === '1';
+    const isAutoCheck = params.get('auto_check') === '1';
+    const isManual = params.get('migrate') === '1';
+    params.delete('auto_check');
     params.delete('migrate');
-    const cleanSearch = params.toString() ? `?${params.toString()}` : '';
-    const baseTarget = `https://${PRIMARY_DOMAIN_HOST}${window.location.pathname}${cleanSearch}`;
 
-    let alreadyExported = false;
-    try {
-      alreadyExported = localStorage.getItem(EXPORTED_FLAG_KEY) === '1';
-    } catch {
-      alreadyExported = false;
-    }
-
-    if (!force && alreadyExported) {
-      window.location.replace(`${baseTarget}${window.location.hash}`);
-      return true;
-    }
-
-    const payload = collectLegacyMigrationPayload(force);
+    const payload = collectLegacyMigrationPayload(isManual);
     if (payload) {
+      const cleanSearch = params.toString() ? `?${params.toString()}` : '';
+      const baseTarget = `https://${PRIMARY_DOMAIN_HOST}${window.location.pathname}${cleanSearch}`;
       try {
         localStorage.setItem(EXPORTED_FLAG_KEY, '1');
       } catch {
@@ -4143,25 +4155,30 @@ function runCrossDomainMigration() {
       return true;
     }
 
-    if (force) {
-      window.location.replace(`https://${PRIMARY_DOMAIN_HOST}/?migrate_empty=1`);
-      return true;
+    // Tidak ada data lama di browser ini -> kembali ke hushfren.com & tandai sudah dicek
+    if (isAutoCheck || isManual) {
+      params.set('checked_legacy', '1');
     }
-
-    window.location.replace(`${baseTarget}${window.location.hash}`);
+    const nextSearch = params.toString() ? `?${params.toString()}` : '';
+    window.location.replace(
+      `https://${PRIMARY_DOMAIN_HOST}${window.location.pathname}${nextSearch}${window.location.hash}`
+    );
     return true;
   }
 
-  // 3) Domain utama hushfren.com -> terima & pulihkan identitas anonim dari URL fragment
+  // 3) Domain utama hushfren.com -> terima hasil migrasi, atau cek otomatis 1x ke domain lama
   if (host === PRIMARY_DOMAIN_HOST) {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('migrate_empty') === '1') {
+
+    if (params.get('checked_legacy') === '1' || params.get('migrate_empty') === '1') {
+      params.delete('checked_legacy');
       params.delete('migrate_empty');
       const cleanSearch = params.toString() ? `?${params.toString()}` : '';
       try {
+        localStorage.setItem(MIGRATED_FLAG_KEY, '1');
         window.history.replaceState(null, '', `${window.location.pathname}${cleanSearch}`);
       } catch {}
-      pendingMigrateNotice = { type: 'empty' };
+      return false;
     }
 
     const rawHash = window.location.hash || '';
@@ -4214,7 +4231,12 @@ function runCrossDomainMigration() {
             saveBlockedUsersMap(mergedBlocked);
           }
 
-          if (typeof payload.at === 'string' && typeof payload.rt === 'string' && payload.at && payload.rt) {
+          if (
+            typeof payload.at === 'string' &&
+            typeof payload.rt === 'string' &&
+            payload.at &&
+            payload.rt
+          ) {
             pendingMigratedAuth = {
               access_token: payload.at,
               refresh_token: payload.rt,
@@ -4222,13 +4244,29 @@ function runCrossDomainMigration() {
           }
 
           localStorage.setItem(MIGRATED_FLAG_KEY, '1');
-          pendingMigrateNotice = {
-            type: 'restored',
-            alias: isValidAnonLabel(payload.a) ? payload.a.trim() : '',
-          };
         }
       } catch {
         // Abaikan jika payload hash rusak
+      }
+      return false;
+    }
+
+    // Cek otomatis 1x saja untuk user manusia (bukan bot/Googlebot) yang belum pernah sinkron
+    if (canWriteLocalStorage() && !isLikelyCrawler()) {
+      let alreadyChecked = false;
+      try {
+        alreadyChecked = localStorage.getItem(MIGRATED_FLAG_KEY) === '1';
+      } catch {
+        alreadyChecked = true;
+      }
+
+      if (!alreadyChecked) {
+        const checkParams = new URLSearchParams(window.location.search);
+        checkParams.set('auto_check', '1');
+        window.location.replace(
+          `https://${LEGACY_PAGES_HOST}${window.location.pathname}?${checkParams.toString()}`
+        );
+        return true;
       }
     }
   }
@@ -7087,26 +7125,6 @@ function renderDmModal() {
                     )
                     .join('')}
                 </div>`
-          }
-
-          ${
-            window.location.hostname.toLowerCase() === PRIMARY_DOMAIN_HOST
-              ? `<div style="margin:14px 0;padding:12px 14px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                  <div style="flex:1;min-width:190px;">
-                    <div style="font-weight:700;font-size:0.84rem;color:var(--accent-ink);margin-bottom:3px;">${escapeHtml(
-                      t.safetyMigrateHeading
-                    )}</div>
-                    <div style="font-size:0.78rem;color:var(--ink-secondary);line-height:1.45;">${escapeHtml(
-                      t.safetyMigrateDesc
-                    )}</div>
-                  </div>
-                  <a
-                    class="btn-secondary"
-                    style="padding:7px 12px;font-size:0.78rem;text-decoration:none;white-space:nowrap;"
-                    href="https://${LEGACY_PAGES_HOST}/?migrate=1"
-                  >${escapeHtml(t.safetyMigrateBtn)}</a>
-                </div>`
-              : ''
           }
 
           <p class="modal-desc" style="font-size:0.8rem;">

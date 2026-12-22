@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [1.5.5] - 2026-12-22
+
+### Improved
+- **Zero-Click Automatic Anon Sync on `hushfren.com`** — first-time visits on `hushfren.com` automatically run a silent one-time check against `hushfren.pages.dev` (skipping search crawlers/Googlebot and browsers with disabled storage) to pull any existing `Anon #XXXX`, Supabase session, DMs, and post ownership seamlessly with zero buttons or user prompts. Removed the manual restore button from the Privacy modal to keep the UI clean.
+
+---
+
 ## [1.5.4] - 2026-12-22
 
 ### Added
