@@ -4,18 +4,18 @@
 
 **Real-time anonymous social timeline, alerts & safe 1-on-1 DM — zero-build single-file PWA powered by Supabase.**
 
-[![Live App](https://img.shields.io/badge/Live-hushfren.pages.dev-0F766E?style=flat-square)](https://hushfren.pages.dev)
-[![Release](https://img.shields.io/badge/Release-v1.5.0-0F766E?style=flat-square)](./CHANGELOG.md)
+[![Live App](https://img.shields.io/badge/Live-hushfren.com-0F766E?style=flat-square)](https://hushfren.com)
+[![Release](https://img.shields.io/badge/Release-v1.5.3-0F766E?style=flat-square)](./CHANGELOG.md)
 [![Instagram](https://img.shields.io/badge/Instagram-%40hushfren__anon-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://www.instagram.com/hushfren_anon?cnvx=MTlhb3dzZ2c4Z2k1OQ==)
 [![X](https://img.shields.io/badge/X-%40Hushfren-17171A?style=flat-square&logo=x&logoColor=white)](https://x.com/Hushfren)
-[![Privacy & Rules](https://img.shields.io/badge/Policy-Privacy%20%26%20UGC%20Rules-17171A?style=flat-square)](https://hushfren.pages.dev/privacy)
+[![Privacy & Rules](https://img.shields.io/badge/Policy-Privacy%20%26%20UGC%20Rules-17171A?style=flat-square)](https://hushfren.com/privacy)
 [![PWA Ready](https://img.shields.io/badge/PWA-Installable-0F766E?style=flat-square)](#-progressive-web-app-pwa)
 [![Backend](https://img.shields.io/badge/Backend-Supabase%20Realtime-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](#-tech-stack)
 [![Hosting](https://img.shields.io/badge/Hosted%20on-Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white)](https://pages.cloudflare.com/)
 
 <br />
 
-<a href="https://hushfren.pages.dev">
+<a href="https://hushfren.com">
   <img src="./assets/social/og-image.png" alt="Hushfren — Real-Time Anonymous Timeline & Safe 1-on-1 DM" width="760" />
 </a>
 
@@ -53,7 +53,7 @@
   - Client + server-side validation: character limits (280 chars for posts/replies, 500 chars for DMs), anti-spam checks, keyword filtering, and server-side rate limiting.
   - First-time **Community Guidelines** acceptance gate before posting, replying, or sending DMs.
   - Structured **Report & Block** modal (5 violation reasons) for both posts and replies, instant local hiding, full cross-app user blocking (feed, replies & DMs), and unblock management inside **Privacy & Rules**.
-  - Public bilingual **Privacy Policy & Community Guidelines** page at [`/privacy`](https://hushfren.pages.dev/privacy).
+  - Public bilingual **Privacy Policy & Community Guidelines** page at [`/privacy`](https://hushfren.com/privacy).
 - **Installable Progressive Web App (PWA)**
   - Includes `pwa/manifest.webmanifest`, standard & Android adaptive maskable icons (`assets/icons/`), offline-resilient app-shell Service Worker (`sw.js`, never intercepting Supabase Realtime), and an in-app **Install App** prompt — ready for Home Screen install or Google Play TWA packaging.
 
@@ -69,7 +69,7 @@
 | **Backend & Realtime** | [Supabase](https://supabase.com/) (PostgreSQL, Row-Level Security, Realtime WebSockets, RPC, `pg_net` triggers & Edge Functions) |
 | **Web Push Delivery** | Native Web Crypto API (`aes128gcm` + `ES256`) on Supabase Deno Edge Runtime (zero external push SDKs) |
 | **Authentication** | Supabase Anonymous Sign-Ins (zero PII) |
-| **Hosting & Security** | Cloudflare Pages ([`hushfren.pages.dev`](https://hushfren.pages.dev)) + `_headers` (CSP, HSTS, SRI) |
+| **Hosting & Security** | Cloudflare Pages ([`hushfren.com`](https://hushfren.com)) + `_headers` (CSP, HSTS, SRI) |
 
 ---
 
@@ -154,7 +154,7 @@ No bundler or install step is required.
 
 ## 📱 Progressive Web App (PWA)
 
-- **Android (Chrome / Edge):** Open [`hushfren.pages.dev`](https://hushfren.pages.dev) and tap **Install App** in the footer (or browser menu `⋮ → Add to Home screen`).
+- **Android (Chrome / Edge):** Open [`hushfren.com`](https://hushfren.com) and tap **Install App** in the footer (or browser menu `⋮ → Add to Home screen`).
 - **iOS (Safari):** Tap **Share → Add to Home Screen** (Web Push on iOS requires installing to the Home Screen first).
 
 ---

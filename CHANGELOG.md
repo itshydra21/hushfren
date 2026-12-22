@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [1.5.3] - 2026-12-22
+
+### Changed
+- **Primary Domain Migration to `https://hushfren.com`** — updated canonical URLs, Open Graph / Twitter Cards, Schema.org JSON-LD entity graph, `robots.txt`, `sitemap.xml`, CSP `_headers`, `/privacy` independence notice, Highlight Card PNG watermark, and documentation to the new primary `.com` domain (keeping `hushfren.pages.dev` working smoothly during DNS transition).
+
+---
+
 ## [1.5.2] - 2026-12-22
 
 ### Added

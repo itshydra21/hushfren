@@ -10,7 +10,7 @@
 // Required Edge Function Secrets:
 //   - VAPID_PUBLIC_KEY
 //   - VAPID_PRIVATE_KEY
-//   - VAPID_SUBJECT (e.g. mailto:hello@hushfren.pages.dev)
+//   - VAPID_SUBJECT (e.g. mailto:hello@hushfren.com)
 // =============================================================================
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -33,7 +33,7 @@ const CORS_HEADERS = {
 const VAPID_PUBLIC_KEY = Deno.env.get('VAPID_PUBLIC_KEY') || '';
 const VAPID_PRIVATE_KEY = Deno.env.get('VAPID_PRIVATE_KEY') || '';
 const VAPID_SUBJECT =
-  Deno.env.get('VAPID_SUBJECT') || 'mailto:hello@hushfren.pages.dev';
+  Deno.env.get('VAPID_SUBJECT') || 'mailto:hello@hushfren.com';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || '';
 const SUPABASE_SERVICE_ROLE_KEY =
