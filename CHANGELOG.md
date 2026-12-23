@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [1.5.6] - 2026-12-23
+
+### Fixed & Hardened
+- **Verified Cross-Domain Session Migration** — `#initSupabase()` now inspects the `{ data, error }` return value of `supabase.auth.setSession()`, verifies the restored UID against the legacy payload's expected UID, avoids overwriting an already-matched active session with stale tokens from `hushfren.pages.dev`, retries once via `refreshSession()`, defers `MIGRATED_FLAG_KEY` on transient network errors so the next visit retries automatically, and logs/surfaces a clear toast notice instead of failing silently if an old refresh token expired.
+- **Session ID Display in Privacy & Rules Modal** — added a compact copyable 8-character Session ID row (and legacy expired session diagnostic when applicable) inside **Privacy & Rules** for easier troubleshooting.
+
+---
+
 ## [1.5.5] - 2026-12-22
 
 ### Improved

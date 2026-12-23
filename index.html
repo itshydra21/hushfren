@@ -3161,6 +3161,14 @@ const DICTIONARY = {
       `Profil ${alias} dari domain lama berhasil dipindahkan ke hushfren.com.`,
     toastMigrateEmpty:
       'Tidak ditemukan profil Anon lama di browser ini — profilmu saat ini tetap aman.',
+    toastMigrateSessionExpired:
+      'Nama Anon kamu tetap aman, tapi token sesi lama sudah kedaluwarsa sehingga riwayat DM lama tidak ikut terbuka. Cek ID Sesi di Privasi & Aturan jika butuh bantuan.',
+    toastMigrateSessionRetry:
+      'Koneksi sempat terputus saat sinkronisasi sesi lama. Muat ulang nanti untuk mencoba lagi otomatis.',
+    safetySessionLabel: 'ID Sesi',
+    safetyLegacySessionNote: (oldId) => `Sesi domain lama (kedaluwarsa): ${oldId}`,
+    safetyCopySessionBtn: 'Salin',
+    toastSessionCopied: 'ID sesi disalin.',
     safetyCloseBtn: 'Tutup',
   },
 
@@ -3398,6 +3406,14 @@ const DICTIONARY = {
       `Your ${alias} profile was restored to hushfren.com.`,
     toastMigrateEmpty:
       'No previous Anon profile found in this browser — your current profile is unchanged.',
+    toastMigrateSessionExpired:
+      'Your Anon alias is preserved, but the previous session token expired so older DMs could not be restored. Check Session ID in Privacy & Rules if you need help.',
+    toastMigrateSessionRetry:
+      'Connection dropped while syncing your previous session. Reload later to retry automatically.',
+    safetySessionLabel: 'Session ID',
+    safetyLegacySessionNote: (oldId) => `Previous domain session (expired): ${oldId}`,
+    safetyCopySessionBtn: 'Copy',
+    toastSessionCopied: 'Session ID copied.',
     safetyCloseBtn: 'Close',
   },
 };
@@ -3988,9 +4004,62 @@ const WWW_DOMAIN_HOST = 'www.hushfren.com';
 const MIGRATE_HASH_PREFIX = '#hushfren_migrate=';
 const MIGRATED_FLAG_KEY = 'hushfren_migrated_from_pages_v1';
 const EXPORTED_FLAG_KEY = 'hushfren_exported_to_com_v1';
+const MIGRATE_STATUS_KEY = 'hushfren_migrate_status_v1';
+const MIGRATE_AUTO_ATTEMPT_KEY = 'hushfren_migrate_auto_attempt_v1';
 
 let pendingMigratedAuth = null;
 let pendingMigrateNotice = null;
+
+function saveMigrateStatus(info) {
+  try {
+    localStorage.setItem(
+      MIGRATE_STATUS_KEY,
+      JSON.stringify({
+        ...info,
+        at: new Date().toISOString(),
+      })
+    );
+  } catch {
+    // Abaikan jika storage dibatasi
+  }
+}
+
+function readMigrateStatus() {
+  try {
+    const raw = localStorage.getItem(MIGRATE_STATUS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function isTransientAuthError(err) {
+  if (!err) return false;
+  const status = Number(err.status ?? err.statusCode ?? -1);
+  if (status === 0 || status >= 500 || status === 429) return true;
+  const msg = String(err.message || err.error_description || err || '');
+  return /failed to fetch|networkerror|load failed|network request failed|timeout|timed out|abort|econnreset|temporarily unavailable/i.test(
+    msg
+  );
+}
+
+function markTabMigrateAttempted() {
+  try {
+    sessionStorage.setItem(MIGRATE_AUTO_ATTEMPT_KEY, '1');
+  } catch {
+    // Abaikan jika sessionStorage tidak tersedia
+  }
+}
+
+function hasTabMigrateAttempted() {
+  try {
+    return sessionStorage.getItem(MIGRATE_AUTO_ATTEMPT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function encodeMigratePayload(obj) {
   const json = JSON.stringify(obj);
@@ -4071,12 +4140,13 @@ function collectLegacyMigrationPayload(force) {
   const alias = findStoredAnonAlias(tokens?.userId || '');
   if (!alias && !tokens) return null;
 
-  const payload = { v: 1 };
+  const payload = { v: 2 };
   if (force) payload.f = 1;
   if (alias) payload.a = alias;
   if (tokens) {
     payload.at = tokens.access_token;
     payload.rt = tokens.refresh_token;
+    if (tokens.userId) payload.u = tokens.userId;
   }
 
   try {
@@ -4176,6 +4246,7 @@ function runCrossDomainMigration() {
       const cleanSearch = params.toString() ? `?${params.toString()}` : '';
       try {
         localStorage.setItem(MIGRATED_FLAG_KEY, '1');
+        saveMigrateStatus({ status: 'no_legacy_data' });
         window.history.replaceState(null, '', `${window.location.pathname}${cleanSearch}`);
       } catch {}
       return false;
@@ -4184,6 +4255,7 @@ function runCrossDomainMigration() {
     const rawHash = window.location.hash || '';
     if (rawHash.startsWith(MIGRATE_HASH_PREFIX)) {
       const encoded = rawHash.slice(MIGRATE_HASH_PREFIX.length);
+      markTabMigrateAttempted();
       try {
         window.history.replaceState(
           null,
@@ -4196,8 +4268,8 @@ function runCrossDomainMigration() {
         const payload = decodeMigratePayload(encoded);
         const alreadyMigrated = localStorage.getItem(MIGRATED_FLAG_KEY) === '1';
         if (payload && (payload.f === 1 || !alreadyMigrated)) {
-          if (isValidAnonLabel(payload.a)) {
-            const cleanAlias = payload.a.trim();
+          const cleanAlias = isValidAnonLabel(payload.a) ? payload.a.trim() : '';
+          if (cleanAlias) {
             localStorage.setItem(BROWSER_ANON_LABEL_KEY, cleanAlias);
             writeAnonCookie(cleanAlias);
           }
@@ -4237,22 +4309,31 @@ function runCrossDomainMigration() {
             payload.at &&
             payload.rt
           ) {
+            // Tunda penulisan MIGRATED_FLAG_KEY sampai setSession() benar-benar terverifikasi di #initSupabase()
             pendingMigratedAuth = {
               access_token: payload.at,
               refresh_token: payload.rt,
+              expectedUserId: typeof payload.u === 'string' ? payload.u : '',
+              alias: cleanAlias,
+              force: payload.f === 1,
             };
+          } else {
+            localStorage.setItem(MIGRATED_FLAG_KEY, '1');
+            saveMigrateStatus({
+              status: 'alias_only',
+              alias: cleanAlias,
+              reason: 'no_tokens_in_legacy_storage',
+            });
           }
-
-          localStorage.setItem(MIGRATED_FLAG_KEY, '1');
         }
-      } catch {
-        // Abaikan jika payload hash rusak
+      } catch (err) {
+        console.warn('[Hushfren] Failed to decode cross-domain migration payload:', err);
       }
       return false;
     }
 
     // Cek otomatis 1x saja untuk user manusia (bukan bot/Googlebot) yang belum pernah sinkron
-    if (canWriteLocalStorage() && !isLikelyCrawler()) {
+    if (canWriteLocalStorage() && !isLikelyCrawler() && !hasTabMigrateAttempted()) {
       let alreadyChecked = false;
       try {
         alreadyChecked = localStorage.getItem(MIGRATED_FLAG_KEY) === '1';
@@ -4261,6 +4342,7 @@ function runCrossDomainMigration() {
       }
 
       if (!alreadyChecked) {
+        markTabMigrateAttempted();
         const checkParams = new URLSearchParams(window.location.search);
         checkParams.set('auto_check', '1');
         window.location.replace(
@@ -4448,13 +4530,123 @@ class HushfrenDataService {
       },
     });
 
+    let migrationDiagnostic = null;
+
     if (pendingMigratedAuth?.access_token && pendingMigratedAuth?.refresh_token) {
-      const migratedTokens = pendingMigratedAuth;
+      const migrated = pendingMigratedAuth;
       pendingMigratedAuth = null;
+
+      let existingUid = '';
       try {
-        await this.supabase.auth.setSession(migratedTokens);
+        const pre = await this.supabase.auth.getSession();
+        existingUid = pre?.data?.session?.user?.id || '';
       } catch {
-        // Jika token lama kedaluwarsa, alias Anon #XXXX tetap terjaga via localStorage & cookie
+        existingUid = '';
+      }
+
+      // Jangan timpa sesi hushfren.com yang sudah aktif pada UID yang sama dengan refresh_token lama dari pages.dev
+      if (migrated.expectedUserId && existingUid === migrated.expectedUserId) {
+        try {
+          localStorage.setItem(MIGRATED_FLAG_KEY, '1');
+        } catch {}
+        saveMigrateStatus({
+          status: 'ok',
+          expectedUid: existingUid,
+          currentUid: existingUid,
+          reason: 'already_matched',
+        });
+      } else {
+        let restoredUid = '';
+        let lastErr = null;
+
+        try {
+          const { data: setData, error: setErr } = await this.supabase.auth.setSession({
+            access_token: migrated.access_token,
+            refresh_token: migrated.refresh_token,
+          });
+          if (!setErr && setData?.session?.user?.id) {
+            restoredUid = setData.session.user.id;
+          } else {
+            lastErr = setErr || new Error('setSession returned empty session');
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+
+        const uidMismatch =
+          restoredUid && migrated.expectedUserId && restoredUid !== migrated.expectedUserId;
+
+        // Coba fallback 1x via refreshSession jika setSession gagal (mis. access_token lama rusak/kedaluwarsa atau gangguan jaringan sesaat)
+        if (!restoredUid || uidMismatch) {
+          if (isTransientAuthError(lastErr)) {
+            await new Promise((resolve) => setTimeout(resolve, 350));
+          }
+          try {
+            const { data: refData, error: refErr } = await this.supabase.auth.refreshSession({
+              refresh_token: migrated.refresh_token,
+            });
+            if (!refErr && refData?.session?.user?.id) {
+              restoredUid = refData.session.user.id;
+              lastErr = null;
+            } else if (refErr) {
+              lastErr = refErr;
+            }
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+
+        const finalMatches =
+          Boolean(restoredUid) &&
+          (!migrated.expectedUserId || restoredUid === migrated.expectedUserId);
+
+        if (finalMatches) {
+          try {
+            localStorage.setItem(MIGRATED_FLAG_KEY, '1');
+          } catch {}
+          saveMigrateStatus({
+            status: 'ok',
+            expectedUid: migrated.expectedUserId || restoredUid,
+            currentUid: restoredUid,
+          });
+        } else {
+          const reason = String(
+            lastErr?.message || lastErr?.error_description || (uidMismatch ? 'uid_mismatch' : 'session_restore_failed')
+          );
+          console.warn('[Hushfren] Cross-domain session restore failed:', {
+            expectedUid: migrated.expectedUserId || null,
+            restoredUid: restoredUid || null,
+            reason,
+          });
+
+          if (isTransientAuthError(lastErr)) {
+            // Gangguan jaringan sementara -> JANGAN set MIGRATED_FLAG_KEY agar kunjungan berikutnya mencoba ulang otomatis
+            migrationDiagnostic = {
+              status: 'retry_pending',
+              expectedUid: migrated.expectedUserId || '',
+              reason,
+            };
+            pendingMigrateNotice = {
+              type: 'session_retry',
+              alias: migrated.alias,
+            };
+          } else {
+            // Token lama sudah kedaluwarsa/terotasi permanen -> set flag agar tidak redirect loop, tapi beri tahu user (tidak diam-diam)
+            try {
+              localStorage.setItem(MIGRATED_FLAG_KEY, '1');
+            } catch {}
+            migrationDiagnostic = {
+              status: 'session_expired',
+              expectedUid: migrated.expectedUserId || '',
+              reason,
+            };
+            pendingMigrateNotice = {
+              type: 'session_expired',
+              alias: migrated.alias,
+              expectedUid: migrated.expectedUserId || '',
+            };
+          }
+        }
       }
     }
 
@@ -4480,6 +4672,13 @@ class HushfrenDataService {
       throw new Error(
         'Gagal membuat sesi anonim Supabase. Periksa pengaturan Anonymous Sign-Ins.'
       );
+    }
+
+    if (migrationDiagnostic) {
+      saveMigrateStatus({
+        ...migrationDiagnostic,
+        currentUid: user.id,
+      });
     }
 
     this.session = {
@@ -7082,6 +7281,14 @@ function renderDmModal() {
   // 3. Privacy, Rules & Blocked Users Modal
   if (state.safetyModal.open) {
     const blockedEntries = [...state.blockedUsers.entries()];
+    const shortSessionId = state.session?.uid ? String(state.session.uid).slice(0, 8) : '';
+    const migrateDiag = readMigrateStatus();
+    const expiredLegacyShort =
+      migrateDiag?.status === 'session_expired' &&
+      migrateDiag.expectedUid &&
+      migrateDiag.expectedUid !== state.session?.uid
+        ? String(migrateDiag.expectedUid).slice(0, 8)
+        : '';
     root.innerHTML = `
       <div class="modal-backdrop" data-action="close-modal-backdrop">
         <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="safety-modal-title">
@@ -7125,6 +7332,30 @@ function renderDmModal() {
                     )
                     .join('')}
                 </div>`
+          }
+
+          ${
+            shortSessionId
+              ? `<div class="blocked-user-row" style="margin-top:12px;margin-bottom:10px;font-size:0.8rem;">
+                  <div>
+                    <span style="color:var(--text-muted);">${escapeHtml(t.safetySessionLabel)}:</span>
+                    <code style="font-weight:700;margin-left:4px;">${escapeHtml(shortSessionId)}</code>
+                    ${
+                      expiredLegacyShort
+                        ? `<div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(
+                            t.safetyLegacySessionNote(expiredLegacyShort)
+                          )}</div>`
+                        : ''
+                    }
+                  </div>
+                  <button
+                    type="button"
+                    class="btn-secondary"
+                    style="padding:4px 10px;font-size:0.75rem;"
+                    data-action="copy-session-id"
+                  >${escapeHtml(t.safetyCopySessionBtn)}</button>
+                </div>`
+              : ''
           }
 
           <p class="modal-desc" style="font-size:0.8rem;">
@@ -8900,6 +9131,22 @@ function bindGlobalEvents() {
         renderDmModal();
         break;
 
+      case 'copy-session-id': {
+        const shortId = state.session?.uid ? String(state.session.uid).slice(0, 8) : '';
+        if (shortId) {
+          const copyNow = getCopy(state.region);
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(shortId).then(
+              () => showToast(copyNow.toastSessionCopied, 'success'),
+              () => showToast(`${copyNow.safetySessionLabel}: ${shortId}`)
+            );
+          } else {
+            showToast(`${copyNow.safetySessionLabel}: ${shortId}`);
+          }
+        }
+        break;
+      }
+
       case 'install-pwa':
         handleInstallPwa();
         break;
@@ -9222,6 +9469,10 @@ async function bootstrap() {
         );
       } else if (notice.type === 'empty') {
         showToast(copyNow.toastMigrateEmpty);
+      } else if (notice.type === 'session_expired') {
+        showToast(copyNow.toastMigrateSessionExpired, 'error');
+      } else if (notice.type === 'session_retry') {
+        showToast(copyNow.toastMigrateSessionRetry);
       }
     }
     syncOwnPostReplyNotifications();
