@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hushfren — Dashboard Moderasi</title>
+    <title>Hushfren HQ</title>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#0F766E" />
     <link
@@ -294,14 +294,14 @@
         if (!state.data) {
           app.innerHTML = `
             <div class="topbar">
-              <a class="brand" href="/"><span class="mark">H</span><span>Hushfren Admin</span></a>
+              <a class="brand" href="/"><span class="mark">H</span><span>Hushfren HQ</span></a>
               <div class="top-actions">
                 <button class="btn" id="toggle-theme">${themeIcon}</button>
                 <a class="btn" href="/">← Kembali ke App</a>
               </div>
             </div>
             <form class="login-card" id="login-form">
-              <h1>Dashboard Moderasi</h1>
+              <h1>Hushfren HQ</h1>
               <p>Kelola laporan, pindah channel 🇮🇩/🌐, lihat DAU/WAU/MAU, dan atur filter auto-moderasi tanpa menulis SQL.</p>
               ${state.error ? `<div class="err">${esc(state.error)}</div>` : ''}
               <div style="position:relative;margin-bottom:12px;">
@@ -464,7 +464,7 @@
 
         app.innerHTML = `
           <div class="topbar">
-            <a class="brand" href="/"><span class="mark">H</span><span>Hushfren Moderasi</span></a>
+            <a class="brand" href="/"><span class="mark">H</span><span>Hushfren HQ</span></a>
             <div class="top-actions">
               <button class="btn" id="refresh-btn">${state.loading ? 'Memuat...' : '↻ Refresh'}</button>
               <button class="btn" id="toggle-theme">${themeIcon}</button>
