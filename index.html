@@ -277,6 +277,77 @@
   color: #fef3c7;
 }
 
+[data-theme='dark'] .topic-pill-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.36);
+}
+
+[data-theme='dark'] .sort-tab-btn.active {
+  background: #272f38;
+  color: var(--ink-primary);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+[data-theme='dark'] .topic-badge[data-topic='Curhat'] {
+  background: rgba(251, 146, 118, 0.16);
+  color: #fdba9a;
+  box-shadow: inset 0 0 0 1px rgba(251, 146, 118, 0.24);
+}
+
+[data-theme='dark'] .topic-badge[data-topic='Opini'] {
+  background: rgba(45, 212, 191, 0.15);
+  color: #5eead4;
+  box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.24);
+}
+
+[data-theme='dark'] .topic-badge[data-topic='Kerja'] {
+  background: rgba(96, 165, 250, 0.15);
+  color: #93c5fd;
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.24);
+}
+
+[data-theme='dark'] .topic-badge[data-topic='Random'] {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fcd34d;
+  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.24);
+}
+
+[data-theme='dark'] .toast {
+  background: #242c35;
+  color: var(--ink-primary);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+[data-theme='dark'] .notif-card.is-unread,
+[data-theme='dark'] .push-card.is-enabled {
+  background: linear-gradient(180deg, #1b2629 0%, #161e22 100%);
+  border-color: rgba(45, 212, 191, 0.32);
+}
+
+[data-theme='dark'] .conv-status-pill.request-in {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+[data-theme='dark'] .toggle-track {
+  background: #353d47;
+}
+
+[data-theme='dark'] .btn-secondary:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+[data-theme='dark'] .btn-danger-soft:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.24);
+}
+
+[data-theme='dark'] .avatar {
+  background: var(--av-dark-bg, #232b34);
+  color: var(--av-dark-fg, #d1d5db);
+  border-color: var(--av-dark-ring, rgba(255, 255, 255, 0.14));
+}
+
 .theme-toggle-btn {
   width: 32px;
   height: 32px;
@@ -709,6 +780,9 @@ input:focus-visible {
   letter-spacing: -0.02em;
   flex-shrink: 0;
   border: 1.5px solid transparent;
+  background: var(--av-bg);
+  color: var(--av-fg);
+  border-color: var(--av-ring);
   user-select: none;
 }
 
@@ -3604,16 +3678,16 @@ const POST_TOPICS = ['Curhat', 'Opini', 'Kerja', 'Random'];
 
 // Palet warna avatar yang harmonis, hangat, dan terbaca jelas pada latar terang
 const AVATAR_PALETTES = [
-  { bg: '#E6F4F1', fg: '#0F6B63', ring: '#BCE3DC' },
-  { bg: '#FDEEE8', fg: '#B5472A', ring: '#F8D1C2' },
-  { bg: '#EBF3FA', fg: '#235A8C', ring: '#C9DFEE' },
-  { bg: '#FEF4DC', fg: '#9A630A', ring: '#F5DD9E' },
-  { bg: '#EEF4E8', fg: '#3E6B2C', ring: '#CFE2BE' },
-  { bg: '#F9ECEF', fg: '#9F2F4C', ring: '#EDCBD4' },
-  { bg: '#EFEFF6', fg: '#484C7A', ring: '#D5D7E8' },
-  { bg: '#F5EFE6', fg: '#78552B', ring: '#E5D4BE' },
-  { bg: '#E8F6F8', fg: '#16687A', ring: '#BFE4EA' },
-  { bg: '#F8EFE9', fg: '#8A4829', ring: '#E9D2C4' },
+  { bg: '#E6F4F1', fg: '#0F6B63', ring: '#BCE3DC', darkBg: '#16312E', darkFg: '#5EEAD4', darkRing: '#22524C' },
+  { bg: '#FDEEE8', fg: '#B5472A', ring: '#F8D1C2', darkBg: '#33201B', darkFg: '#FDBA9A', darkRing: '#56342B' },
+  { bg: '#EBF3FA', fg: '#235A8C', ring: '#C9DFEE', darkBg: '#192938', darkFg: '#93C5FD', darkRing: '#29455E' },
+  { bg: '#FEF4DC', fg: '#9A630A', ring: '#F5DD9E', darkBg: '#322814', darkFg: '#FCD34D', darkRing: '#544220' },
+  { bg: '#EEF4E8', fg: '#3E6B2C', ring: '#CFE2BE', darkBg: '#1D2E1B', darkFg: '#86EFAC', darkRing: '#304E2C' },
+  { bg: '#F9ECEF', fg: '#9F2F4C', ring: '#EDCBD4', darkBg: '#331D25', darkFg: '#FDA4AF', darkRing: '#572F3E' },
+  { bg: '#EFEFF6', fg: '#484C7A', ring: '#D5D7E8', darkBg: '#222336', darkFg: '#C4B5FD', darkRing: '#393B5C' },
+  { bg: '#F5EFE6', fg: '#78552B', ring: '#E5D4BE', darkBg: '#2E251B', darkFg: '#E6C29F', darkRing: '#4D3D2B' },
+  { bg: '#E8F6F8', fg: '#16687A', ring: '#BFE4EA', darkBg: '#162D33', darkFg: '#67E8F9', darkRing: '#244C56' },
+  { bg: '#F8EFE9', fg: '#8A4829', ring: '#E9D2C4', darkBg: '#32221B', darkFg: '#FDBA74', darkRing: '#54382B' },
 ];
 
 function hashString(str) {
@@ -6022,7 +6096,7 @@ function getConnectionStatusUI() {
 function renderAvatar(alias, seed, size = 'md') {
   const meta = getAvatarMeta(alias, seed);
   const sizeClass = size === 'sm' ? 'avatar-sm' : '';
-  return `<span class="avatar ${sizeClass}" style="background:${meta.bg};color:${meta.fg};border-color:${meta.ring};" aria-hidden="true">${escapeHtml(
+  return `<span class="avatar ${sizeClass}" style="--av-bg:${meta.bg};--av-fg:${meta.fg};--av-ring:${meta.ring};--av-dark-bg:${meta.darkBg};--av-dark-fg:${meta.darkFg};--av-dark-ring:${meta.darkRing};" aria-hidden="true">${escapeHtml(
     meta.badge
   )}</span>`;
 }

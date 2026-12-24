@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [1.5.7] - 2026-12-24
+
+### Fixed & Polished
+- **Dark Mode Contrast & Softened Surfaces** — fixed unreadable white-on-white active topic pill (`Curhat`), active sort tab (`Terbaru`/`Populer`), and toast notifications in Dark Mode. Added cohesive dark-mode palettes for topic badges, anonymous avatar circles (instant CSS variable switching between Light & Dark), unread notification cards, enabled push cards, incoming DM request pills, toggle tracks, and secondary/danger button hover states.
+
+---
+
 ## [1.5.6] - 2026-12-23
 
 ### Fixed & Hardened
