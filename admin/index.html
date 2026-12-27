@@ -282,6 +282,24 @@
         } catch (err) { toast('Gagal: ' + err.message); }
       }
 
+      async function toggleDmBlocklist(nextEnabled) {
+        try {
+          const { error } = await sb.rpc('admin_set_dm_blocklist', {
+            p_passkey: state.passkey, p_enabled: Boolean(nextEnabled),
+          });
+          if (error) throw new Error(error.message);
+          toast(nextEnabled ? 'Filter kata kunci DM diaktifkan!' : 'Filter kata kunci DM dijeda (pause).');
+          await loadDashboard();
+        } catch (err) {
+          const msg = String(err.message || '');
+          toast(
+            msg.includes('admin_set_dm_blocklist')
+              ? 'Jalankan dulu supabase/sql/dm_blocklist_trial.sql 1x di Supabase SQL Editor.'
+              : 'Gagal: ' + msg
+          );
+        }
+      }
+
       function fmtTime(iso) {
         try { return new Date(iso).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }); }
         catch { return ''; }
@@ -435,6 +453,8 @@
               `).join('')}</div>`;
         } else {
           const kws = config?.blocked_keywords || [];
+          const dmReady = typeof config?.dm_blocklist_enabled === 'boolean';
+          const dmOn = dmReady ? config.dm_blocklist_enabled : false;
           bodyHtml = `
             <div class="card">
               <h3 style="margin:0 0 6px;">Auto-Hide Berdasarkan Laporan</h3>
@@ -447,9 +467,41 @@
                 <button class="btn btn-primary btn-sm" id="save-threshold">Simpan Batas</button>
               </div>
 
+              <div style="padding:14px 15px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--border);margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <div style="min-width:220px;flex:1;">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                    <strong style="font-size:0.92rem;">Filter Kata Kunci di DM (Trial)</strong>
+                    ${
+                      !dmReady
+                        ? `<span class="pill">Belum aktif di SQL</span>`
+                        : dmOn
+                          ? `<span class="pill teal">Aktif di DM</span>`
+                          : `<span class="pill" style="background:var(--warn-soft);color:var(--warn);">Dijeda (Pause)</span>`
+                    }
+                  </div>
+                  <p style="margin:0;color:var(--ink-2);font-size:0.8rem;">
+                    ${
+                      !dmReady
+                        ? 'Jalankan <code>supabase/sql/dm_blocklist_trial.sql</code> 1× di Supabase SQL Editor untuk mengaktifkan filter DM.'
+                        : dmOn
+                          ? 'Permintaan DM & pesan DM yang mengandung kata di bawah otomatis ditolak server. Klik jeda kapan saja tanpa memengaruhi timeline.'
+                          : 'Sedang dijeda: daftar kata di bawah sementara hanya berlaku untuk Post & Komentar (DM tidak disaring).'
+                    }
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="btn ${dmOn ? 'btn-warn' : 'btn-primary'} btn-sm"
+                  id="toggle-dm-blocklist"
+                  data-next="${dmOn ? 'false' : 'true'}"
+                >
+                  ${dmOn ? '⏸ Jeda Filter DM' : '▶ Aktifkan Filter DM'}
+                </button>
+              </div>
+
               <h3 style="margin:0 0 6px;">Kata Kunci Blokir Otomatis (Server-Side)</h3>
               <p style="margin:0 0 10px;color:var(--ink-2);font-size:0.84rem;">
-                Postingan atau komentar yang mengandung kata/frasa di bawah akan langsung ditolak oleh server Supabase.
+                ${dmOn ? 'Postingan, komentar, dan DM' : 'Postingan atau komentar'} yang mengandung kata/frasa di bawah akan langsung ditolak oleh server Supabase.
               </p>
               <div class="kw-tags">
                 ${kws.map((kw, idx) => `<span class="kw-chip">${esc(kw)} <button type="button" data-del-kw="${idx}" title="Hapus">✕</button></span>`).join('')}
@@ -540,6 +592,10 @@
         document.getElementById('save-threshold')?.addEventListener('click', () => {
           const val = document.getElementById('cfg-threshold').value;
           saveConfig(val, config?.blocked_keywords || []);
+        });
+        document.getElementById('toggle-dm-blocklist')?.addEventListener('click', (e) => {
+          const next = e.currentTarget.dataset.next === 'true';
+          toggleDmBlocklist(next);
         });
         app.querySelectorAll('[data-del-kw]').forEach((b) =>
           b.addEventListener('click', () => {

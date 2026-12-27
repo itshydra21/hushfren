@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [1.5.8] - 2026-12-27
+
+### Added
+- **Trial Server-Side DM Keyword Filter (Pauseable from Hushfren HQ)** — extended Hushfren's centralized dynamic keyword blocklist (`moderation_config.blocked_keywords`) to protect both DM requests (`conversations`) and DM messages (`messages`) on `BEFORE INSERT`, preventing spam/scam previews from creating ghost DM requests or triggering push notifications. Added a 1-tap **Pause / Aktifkan Filter DM** control directly inside **Hushfren HQ (`/admin` → Auto-Moderasi)** plus clean SQL migration and permanent revoke snippets in `supabase/sql/dm_blocklist_trial.sql`.
+
+---
+
 ## [1.5.7] - 2026-12-24
 
 ### Fixed & Polished

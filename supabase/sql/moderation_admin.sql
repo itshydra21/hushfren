@@ -39,6 +39,7 @@ create table if not exists public.moderation_config (
     'slot gacor', 'judol', 'maxwin', 'zeus gacor', 'situs slot',
     'rtp live', 'open bo', 'bo murah', 'pinjol ilegal', 'joki pinjol'
   ],
+  dm_blocklist_enabled boolean not null default true,
   admin_passkey_hash text not null,
   updated_at timestamptz not null default now()
 );
@@ -125,6 +126,81 @@ create trigger trg_dynamic_blocklist_replies
   before insert on public.replies
   for each row
   execute function public.enforce_dynamic_blocklist();
+
+-- 3b. Trigger Auto-Moderasi Kata Terlarang untuk DM (bisa dijeda lewat dm_blocklist_enabled)
+create or replace function public.assert_dm_blocklist_clean(p_text text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_enabled boolean := false;
+  kw text;
+  kw_list text[];
+  haystack text;
+begin
+  select coalesce(dm_blocklist_enabled, false), blocked_keywords
+  into v_enabled, kw_list
+  from public.moderation_config
+  where id = 1;
+
+  if not coalesce(v_enabled, false) then
+    return;
+  end if;
+
+  if kw_list is null or array_length(kw_list, 1) is null then
+    return;
+  end if;
+
+  haystack := lower(coalesce(p_text, ''));
+  if length(trim(haystack)) = 0 then
+    return;
+  end if;
+
+  foreach kw in array kw_list loop
+    if length(trim(kw)) >= 3 and position(lower(trim(kw)) in haystack) > 0 then
+      raise exception 'MODERATION_BLOCKLIST: Pesan DM ditolak oleh sistem moderasi otomatis.';
+    end if;
+  end loop;
+end;
+$$;
+
+create or replace function public.enforce_dynamic_blocklist_messages()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform public.assert_dm_blocklist_clean(new.text);
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_dynamic_blocklist_messages on public.messages;
+create trigger trg_dynamic_blocklist_messages
+  before insert on public.messages
+  for each row
+  execute function public.enforce_dynamic_blocklist_messages();
+
+create or replace function public.enforce_dynamic_blocklist_conversations()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform public.assert_dm_blocklist_clean(new.last_message);
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_dynamic_blocklist_conversations on public.conversations;
+create trigger trg_dynamic_blocklist_conversations
+  before insert on public.conversations
+  for each row
+  execute function public.enforce_dynamic_blocklist_conversations();
 
 -- 4. RPC Publik: Kirim Laporan + Auto-Hide Otomatis bila >= threshold pelapor unik
 create or replace function public.submit_report(
@@ -251,7 +327,8 @@ begin
 
   select jsonb_build_object(
     'auto_hide_threshold', auto_hide_threshold,
-    'blocked_keywords', blocked_keywords
+    'blocked_keywords', blocked_keywords,
+    'dm_blocklist_enabled', coalesce(dm_blocklist_enabled, true)
   ) into v_config
   from public.moderation_config
   where id = 1;
@@ -430,3 +507,27 @@ end;
 $$;
 
 grant execute on function public.admin_update_config(text, integer, text[]) to authenticated;
+
+-- 10. RPC Admin: Pause / Aktifkan ulang Filter Kata Kunci di DM (Mode Trial)
+create or replace function public.admin_set_dm_blocklist(
+  p_passkey text,
+  p_enabled boolean
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+begin
+  perform public.assert_hushfren_admin(p_passkey);
+
+  update public.moderation_config
+  set dm_blocklist_enabled = coalesce(p_enabled, false),
+      updated_at = now()
+  where id = 1;
+
+  return true;
+end;
+$$;
+
+grant execute on function public.admin_set_dm_blocklist(text, boolean) to authenticated;
