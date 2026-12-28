@@ -4,11 +4,12 @@
 
 **Real-time anonymous social timeline, alerts & safe 1-on-1 DM — zero-build single-file PWA powered by Supabase.**
 
-[![Live App](https://img.shields.io/badge/Live-hushfren.com-0F766E?style=flat-square)](https://hushfren.com)
-[![Release](https://img.shields.io/badge/Release-v1.5.7-0F766E?style=flat-square)](./CHANGELOG.md)
-[![Instagram](https://img.shields.io/badge/Instagram-%40hushfren__anon-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://www.instagram.com/hushfren_anon?cnvx=MTlhb3dzZ2c4Z2k1OQ==)
+[![Live App](https://img.shields.io/badge/Live-hushfren.com-0F766E?style=flat-square)](https://hushfren.com/)
+[![About & FAQ](https://img.shields.io/badge/About-Tentang%20%26%20FAQ-0F766E?style=flat-square)](https://hushfren.com/tentang/)
+[![Release](https://img.shields.io/badge/Release-v1.5.9-0F766E?style=flat-square)](https://github.com/itshydra21/hushfren/releases/tag/v1.5.9)
+[![Instagram](https://img.shields.io/badge/Instagram-%40hushfren__anon-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://www.instagram.com/hushfren_anon)
 [![X](https://img.shields.io/badge/X-%40Hushfren-17171A?style=flat-square&logo=x&logoColor=white)](https://x.com/Hushfren)
-[![Privacy & Rules](https://img.shields.io/badge/Policy-Privacy%20%26%20UGC%20Rules-17171A?style=flat-square)](https://hushfren.com/privacy)
+[![Privacy & Rules](https://img.shields.io/badge/Policy-Privacy%20%26%20UGC%20Rules-17171A?style=flat-square)](https://hushfren.com/privacy/)
 [![PWA Ready](https://img.shields.io/badge/PWA-Installable-0F766E?style=flat-square)](#-progressive-web-app-pwa)
 [![Backend](https://img.shields.io/badge/Backend-Supabase%20Realtime-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](#-tech-stack)
 [![Hosting](https://img.shields.io/badge/Hosted%20on-Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflarepages&logoColor=white)](https://pages.cloudflare.com/)
