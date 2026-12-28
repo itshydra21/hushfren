@@ -1,7 +1,8 @@
-const CACHE_NAME = 'hushfren-shell-v17';
+const CACHE_NAME = 'hushfren-shell-v18';
 const SHELL_ASSETS = [
   '/',
-  '/privacy',
+  '/tentang/',
+  '/privacy/',
   '/pwa/manifest.webmanifest',
   '/assets/icons/icon-192.png',
   '/assets/icons/icon-512.png',
@@ -56,6 +57,8 @@ self.addEventListener('fetch', (event) => {
     request.mode === 'navigate' ||
     url.pathname.endsWith('.html') ||
     url.pathname === '/' ||
+    url.pathname === '/tentang' ||
+    url.pathname === '/tentang/' ||
     url.pathname === '/privacy' ||
     url.pathname === '/privacy/'
   ) {

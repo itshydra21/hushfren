@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
+## [1.5.9] - 2026-12-28
+
+### Improved (SEO & Discoverability)
+- **Dedicated Static About & FAQ Page (`/tentang/`)** — added a lightweight pure-HTML page with Schema.org `FAQPage`, `Organization`, and `BreadcrumbList` JSON-LD plus automatic Dark Mode sync so search crawlers can index Hushfren's brand identity, features, and FAQs without waiting for client-side JavaScript.
+- **Technical SEO Polish** — updated root document language to `<html lang="id">`, normalized all internal `/privacy` links to `/privacy/` (eliminating `308` redirects), cross-linked `/` ↔ `/tentang/` ↔ `/privacy/`, updated `sitemap.xml`, and bumped Service Worker cache to `v18`.
+
+---
+
 ## [1.5.8] - 2026-12-27
 
 ### Added

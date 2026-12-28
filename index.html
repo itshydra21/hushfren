@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -2801,8 +2801,9 @@ input:focus-visible {
           not affiliated with any external company or third-party AI platform.
         </p>
         <p>
-          Aktifkan JavaScript untuk membuka timeline Hushfren. Info privasi &amp; independensi proyek:
-          <a href="/privacy">Kebijakan Privasi &amp; Aturan Komunitas</a>.
+          Aktifkan JavaScript untuk membuka timeline Hushfren. Pelajari fitur &amp; FAQ di
+          <a href="/tentang/">Tentang Hushfren</a>, atau baca
+          <a href="/privacy/">Kebijakan Privasi &amp; Aturan Komunitas</a>.
         </p>
       </main>
     </noscript>
@@ -6187,7 +6188,10 @@ function renderSafetyFooter() {
       ${icons.shield}
       <span>${escapeHtml(t.privacyRulesBtn)}${blockedCount > 0 ? ` (${blockedCount})` : ''}</span>
     </button>
-    <a class="safety-footer-link" href="/privacy" target="_blank" rel="noopener">
+    <a class="safety-footer-link" href="/tentang/" target="_blank" rel="noopener">
+      <span>${state.region === 'global' ? 'About Hushfren' : 'Tentang Hushfren'}</span>
+    </a>
+    <a class="safety-footer-link" href="/privacy/" target="_blank" rel="noopener">
       <span>${escapeHtml(t.privacyFullLink)}</span>
     </a>
   `;
@@ -7330,7 +7334,7 @@ function renderDmModal() {
 
           <p class="modal-desc" style="font-size:0.8rem;">
             ${escapeHtml(t.consentPrivacyNote)}
-            <a class="safety-link-inline" href="/privacy" target="_blank" rel="noopener">${escapeHtml(
+            <a class="safety-link-inline" href="/privacy/" target="_blank" rel="noopener">${escapeHtml(
               t.privacyFullLink
             )}</a>.
           </p>
@@ -7434,7 +7438,7 @@ function renderDmModal() {
 
           <p class="modal-desc" style="font-size:0.8rem;">
             ${escapeHtml(t.safetyContactNote)}
-            <a class="safety-link-inline" href="/privacy" target="_blank" rel="noopener">${escapeHtml(
+            <a class="safety-link-inline" href="/privacy/" target="_blank" rel="noopener">${escapeHtml(
               t.privacyFullLink
             )}</a>
           </p>
